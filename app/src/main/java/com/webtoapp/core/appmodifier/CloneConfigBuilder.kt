@@ -1,0 +1,262 @@
+package com.webtoapp.core.appmodifier
+
+import com.google.gson.JsonArray
+import com.google.gson.JsonObject
+import com.webtoapp.data.model.AnnouncementWindow
+import com.webtoapp.data.model.ShowFrequency
+import com.webtoapp.data.model.ShowSchedule
+import com.webtoapp.data.model.SplashOrientation
+import com.webtoapp.data.model.SplashType
+import com.webtoapp.data.model.WindowButtonSpec
+
+object CloneConfigBuilder {
+
+    const val WINDOW_ICON_ASSET = "clone_window_icon.png"
+
+    fun buildJson(config: AppModifyConfig, windowIconAsset: String = ""): String {
+        val root = JsonObject()
+        root.addProperty("targetPackage", config.originalApp.packageName)
+
+        val splash = JsonObject()
+        val splashConfig = config.splashConfig
+        splash.addProperty("enabled", config.splashEnabled && !splashConfig.mediaPath.isNullOrBlank())
+        splash.addProperty("type", if (splashConfig.type == SplashType.VIDEO) "VIDEO" else "IMAGE")
+        splash.addProperty("duration", splashConfig.duration)
+        splash.addProperty("clickToSkip", splashConfig.clickToSkip)
+        splash.addProperty(
+            "orientation",
+            if (splashConfig.orientation == SplashOrientation.LANDSCAPE) "LANDSCAPE" else "PORTRAIT"
+        )
+        splash.addProperty("fillScreen", splashConfig.fillScreen)
+        splash.addProperty("enableAudio", splashConfig.enableAudio)
+        splash.addProperty("showCountdown", splashConfig.showCountdown)
+        splash.addProperty("videoStartMs", splashConfig.videoStartMs)
+        splash.addProperty("videoEndMs", splashConfig.videoEndMs)
+        root.add("splash", splash)
+
+        root.add("activation", activationJson(config))
+        root.add("announcement", announcementJson(config, windowIconAsset))
+        root.add("schedule", scheduleJson(config.announcement.schedule))
+        return root.toString()
+    }
+
+    private fun activationJson(config: AppModifyConfig): JsonObject {
+        val activation = JsonObject()
+        activation.addProperty("enabled", config.activationEnabled)
+        activation.addProperty("requireEveryTime", config.activationRequireEveryTime)
+
+        val codes = JsonArray()
+        config.activationCodes.forEach { code ->
+            val item = JsonObject()
+            item.addProperty("code", code.code)
+            item.addProperty("startsAt", code.startsAt)
+            item.addProperty("expiresAt", code.expiresAt ?: 0L)
+            item.addProperty("usageLimit", code.usageLimit ?: 0)
+            codes.add(item)
+        }
+        activation.add("codes", codes)
+
+        val dialogConfig = config.activationDialogConfig
+        val dialog = JsonObject()
+        dialog.addProperty("title", dialogConfig.title)
+        dialog.addProperty("subtitle", dialogConfig.subtitle)
+        dialog.addProperty("inputLabel", dialogConfig.inputLabel)
+        dialog.addProperty("buttonText", dialogConfig.buttonText)
+        dialog.addProperty("successMessage", dialogConfig.successMessage)
+        dialog.addProperty("failureMessage", dialogConfig.failureMessage)
+        dialog.addProperty("expiredMessage", dialogConfig.expiredMessage)
+        dialog.addProperty("notStartedMessage", dialogConfig.notStartedMessage)
+        dialog.addProperty("usedUpMessage", dialogConfig.usedUpMessage)
+        dialog.addProperty("cancelText", dialogConfig.cancelText)
+        dialog.addProperty("contentIsHtml", dialogConfig.contentIsHtml)
+        activation.add("dialog", dialog)
+
+        val remoteConfig = config.activationRemoteConfig
+        val remote = JsonObject()
+        remote.addProperty("enabled", remoteConfig.enabled)
+        remote.addProperty("verifyUrl", remoteConfig.verifyUrl)
+        remote.addProperty("offlinePolicy", remoteConfig.offlinePolicy.name)
+        remote.addProperty("timeoutMs", remoteConfig.timeoutMs)
+        remote.addProperty("publicKeyBase64", remoteConfig.publicKeyBase64)
+        remote.addProperty("deliverUrl", remoteConfig.deliverUrl)
+        remote.addProperty("encryptUrl", remoteConfig.encryptUrl)
+        remote.addProperty("aesKeyBase64", remoteConfig.aesKeyBase64)
+        remote.addProperty("deviceBound", remoteConfig.deviceBound)
+        remote.addProperty("trustMode", remoteConfig.trustMode.name)
+        remote.addProperty("pinnedCertificate", remoteConfig.pinnedCertificate)
+        remote.addProperty("pinnedCertHost", remoteConfig.pinnedCertHost)
+        activation.add("remote", remote)
+
+        val window = dialogConfig.window ?: defaultActivationWindow(config)
+        activation.add("window", windowJson(window, iconAsset = ""))
+        return activation
+    }
+
+    private fun defaultActivationWindow(config: AppModifyConfig): AnnouncementWindow {
+        val dialogConfig = config.activationDialogConfig
+        val buttons = mutableListOf(
+            WindowButtonSpec(
+                id = "submit",
+                text = dialogConfig.buttonText.ifBlank { "Activate" },
+                style = com.webtoapp.data.model.WindowButtonStyle.PRIMARY,
+                action = com.webtoapp.data.model.WindowActionType.SUBMIT,
+                value = ""
+            )
+        )
+        return AnnouncementWindow(
+            title = dialogConfig.title.ifBlank { "Activation Required" },
+            cornerRadius = 24,
+            widthPercent = 88,
+            closable = dialogConfig.cancelText.isNotBlank(),
+            inputHint = dialogConfig.inputLabel.ifBlank { "Activation Code" },
+            inputSecret = true,
+            buttons = buttons
+        )
+    }
+
+    private fun announcementJson(config: AppModifyConfig, windowIconAsset: String): JsonObject {
+        val announcement = JsonObject()
+        announcement.addProperty("enabled", config.announcementEnabled)
+
+        val window = windowFromAnnouncement(config)
+        announcement.add("window", windowJson(window, iconAsset = windowIconAsset))
+        config.announcement.secondWindow?.let { second ->
+            announcement.add("secondWindow", windowJson(second, iconAsset = ""))
+        }
+        return announcement
+    }
+
+    fun windowFromAnnouncement(config: AppModifyConfig): AnnouncementWindow {
+        val announcement = config.announcement
+        val base = announcement.window
+        val hasLinkButton = base.buttons.any {
+            it.action == com.webtoapp.data.model.WindowActionType.OPEN_URL
+        }
+        val buttons = if (base.buttons.isEmpty()) {
+            val list = mutableListOf(
+                WindowButtonSpec(
+                    id = "close",
+                    text = "OK",
+                    style = com.webtoapp.data.model.WindowButtonStyle.PRIMARY,
+                    action = com.webtoapp.data.model.WindowActionType.CLOSE
+                )
+            )
+            if (!announcement.linkUrl.isNullOrBlank()) {
+                list.add(
+                    WindowButtonSpec(
+                        id = "link",
+                        text = announcement.linkText.orEmpty().ifBlank { "Open" },
+                        style = com.webtoapp.data.model.WindowButtonStyle.TONAL,
+                        action = com.webtoapp.data.model.WindowActionType.OPEN_URL,
+                        value = announcement.linkUrl.orEmpty()
+                    )
+                )
+            }
+            list
+        } else if (!hasLinkButton && !announcement.linkUrl.isNullOrBlank()) {
+            base.buttons + WindowButtonSpec(
+                id = "link",
+                text = announcement.linkText.orEmpty().ifBlank { "Open" },
+                style = com.webtoapp.data.model.WindowButtonStyle.TONAL,
+                action = com.webtoapp.data.model.WindowActionType.OPEN_URL,
+                value = announcement.linkUrl.orEmpty()
+            )
+        } else {
+            base.buttons
+        }
+
+        return base.copy(
+            title = base.title.ifBlank { announcement.title },
+            content = base.content.ifBlank { announcement.content },
+            contentIsHtml = base.contentIsHtml || announcement.contentIsHtml,
+            showIcon = base.showIcon && announcement.showIcon,
+            iconPath = base.iconPath ?: announcement.customIconPath,
+            closable = base.closable && announcement.allowNeverShow && !announcement.requireConfirmation,
+            buttons = buttons
+        )
+    }
+
+    fun windowJson(window: AnnouncementWindow, iconAsset: String): JsonObject {
+        val json = JsonObject()
+        json.addProperty("theme", window.theme.name)
+        json.addProperty("background", window.background.orEmpty())
+        json.addProperty("textColor", window.textColor.orEmpty())
+        json.addProperty("accent", window.accent.orEmpty())
+        json.addProperty("cornerRadius", window.cornerRadius)
+        json.addProperty("widthPercent", window.widthPercent)
+        json.addProperty("heightPercent", window.heightPercent)
+        json.addProperty("draggable", window.draggable)
+        json.addProperty("animation", window.animation.name)
+        json.addProperty("autoCloseSeconds", window.autoCloseSeconds)
+        json.addProperty("countdownVisible", window.countdownVisible)
+        json.addProperty("closable", window.closable)
+        json.addProperty("showIcon", window.showIcon)
+        json.addProperty("iconAsset", iconAsset)
+        json.addProperty("title", window.title)
+        json.addProperty("content", window.content)
+        json.addProperty("contentIsHtml", window.contentIsHtml)
+        json.addProperty("inputHint", window.inputHint)
+        json.addProperty("inputSecret", window.inputSecret)
+
+        val buttons = JsonArray()
+        window.buttons.forEachIndexed { index, button ->
+            val item = JsonObject()
+            item.addProperty("id", button.id.ifBlank { "btn$index" })
+            item.addProperty("text", button.text)
+            item.addProperty("style", button.style.name)
+            item.addProperty("action", button.action.name)
+            item.addProperty("value", button.value)
+            buttons.add(item)
+        }
+        json.add("buttons", buttons)
+        return json
+    }
+
+    private fun scheduleJson(schedule: ShowSchedule): JsonObject {
+        val json = JsonObject()
+        json.addProperty("mode", schedule.mode.name)
+        json.addProperty("delaySeconds", schedule.delaySeconds)
+        json.addProperty("maxShows", schedule.maxShows)
+        json.addProperty("intervalMinutes", schedule.intervalMinutes)
+        json.addProperty("startDay", schedule.startDay)
+        json.addProperty("endDay", schedule.endDay)
+        json.addProperty("weekdaysMask", schedule.weekdaysMask)
+        json.addProperty("timeStartMinute", schedule.timeStartMinute)
+        json.addProperty("timeEndMinute", schedule.timeEndMinute)
+        json.addProperty("paused", schedule.paused)
+        json.addProperty("showOnLaunch", schedule.showOnLaunch)
+        json.addProperty("showOnNoNetwork", schedule.showOnNoNetwork)
+        json.addProperty("networkDelaySeconds", schedule.networkDelaySeconds)
+        json.addProperty("networkReappearMinutes", schedule.networkReappearMinutes)
+        json.addProperty("bypassIntervalOnLaunch", schedule.bypassIntervalOnLaunch)
+        return json
+    }
+
+    fun needsSplashMedia(config: AppModifyConfig): Boolean {
+        return config.splashEnabled && !config.splashConfig.mediaPath.isNullOrBlank()
+    }
+
+    fun getSplashMediaPath(config: AppModifyConfig): String? {
+        return config.splashConfig.mediaPath
+    }
+
+    fun getSplashType(config: AppModifyConfig): String {
+        return if (config.splashConfig.type == SplashType.VIDEO) "VIDEO" else "IMAGE"
+    }
+
+    fun getWindowIconPath(config: AppModifyConfig): String? {
+        val window = windowFromAnnouncement(config)
+        if (!window.showIcon) return null
+        return window.iconPath
+    }
+
+    fun hasAnyModification(config: AppModifyConfig): Boolean {
+        val hasSplash = config.splashEnabled && !config.splashConfig.mediaPath.isNullOrBlank()
+        val hasActivation = config.activationEnabled &&
+            (config.activationCodes.isNotEmpty() || config.activationRemoteConfig.enabled)
+        val hasAnnouncement = config.announcementEnabled && config.announcement.title.isNotBlank()
+        return hasSplash || hasActivation || hasAnnouncement
+    }
+
+    fun frequencyLabel(frequency: ShowFrequency): String = frequency.name
+}

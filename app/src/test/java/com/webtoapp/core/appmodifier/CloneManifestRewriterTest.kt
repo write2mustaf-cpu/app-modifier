@@ -1,0 +1,239 @@
+package com.webtoapp.core.appmodifier
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class CloneManifestRewriterTest {
+
+    private val aliasManifest: ByteArray =
+        javaClass.getResourceAsStream("/alias-launcher-manifest.bin")!!.readBytes()
+    private val sourceManifest: ByteArray =
+        javaClass.getResourceAsStream("/source-manifest.bin")!!.readBytes()
+
+    private fun rewrite(bytes: ByteArray, pkg: String = "com.example.aliasapp") =
+        CloneManifestRewriter().rewrite(bytes, pkg, "$pkg.clone1")
+
+    @Test
+    fun activityAliasLauncherResolvesToItsTargetActivity() {
+        assertEquals("com.example.aliasapp.RealMain", rewrite(aliasManifest).originalLauncherActivity)
+    }
+
+    @Test
+    fun aliasTargetActivityIsExpandedToTheOriginalPackage() {
+        val manifest = ManifestReader(rewrite(aliasManifest).axmlData)
+        val alias = manifest.elements("activity-alias").single()
+
+        assertEquals("com.example.aliasapp.RealMain", alias.attributes["targetActivity"])
+    }
+
+    @Test
+    fun cloneLauncherBecomesTheOnlyLauncherEntry() {
+        val manifest = ManifestReader(rewrite(sourceManifest, "com.webtoapp.appmodifier").axmlData)
+        val launchers = manifest.launcherActivities()
+
+        assertEquals("exactly one activity may own MAIN/LAUNCHER: $launchers", 1, launchers.size)
+        assertEquals("com.webtoapp.clone.CloneLauncherActivity", launchers.single())
+    }
+
+    @Test
+    fun originalLauncherIsResolvedFromTheRealManifest() {
+        assertEquals(
+            "com.webtoapp.ui.MainActivity",
+            rewrite(sourceManifest, "com.webtoapp.appmodifier").originalLauncherActivity
+        )
+    }
+
+    @Test
+    fun providerAuthorityIsRenamedExactlyOnce() {
+        val manifest = ManifestReader(rewrite(sourceManifest, "com.webtoapp.appmodifier").axmlData)
+        val authorities = manifest.elements("provider")
+            .mapNotNull { it.attributes["authorities"] }
+
+        assertTrue("com.webtoapp.appmodifier.clone1.fileprovider" in authorities)
+        assertTrue("com.webtoapp.appmodifier.clone1.androidx-startup" in authorities)
+        assertTrue(
+            "the package must never be substituted twice: $authorities",
+            authorities.none { it.contains(".clone1.clone1") }
+        )
+    }
+
+    @Test
+    fun rewrittenManifestKeepsAValidHeaderAndRenamedPackage() {
+        val output = rewrite(sourceManifest, "com.webtoapp.appmodifier").axmlData
+        val manifest = ManifestReader(output)
+
+        assertEquals(0x00080003, readInt(output, 0))
+        assertEquals(output.size, readInt(output, 4))
+        assertEquals("com.webtoapp.appmodifier.clone1", manifest.attributes("manifest")["package"])
+    }
+
+    private fun readInt(bytes: ByteArray, offset: Int): Int =
+        (bytes[offset].toInt() and 0xFF) or
+            ((bytes[offset + 1].toInt() and 0xFF) shl 8) or
+            ((bytes[offset + 2].toInt() and 0xFF) shl 16) or
+            ((bytes[offset + 3].toInt() and 0xFF) shl 24)
+
+    private class Element(
+        val name: String,
+        val attributes: Map<String, String>,
+        val children: List<Element>
+    )
+
+    private class ManifestReader(private val data: ByteArray) {
+
+        private val strings = readStrings()
+        private val resourceIds = readResourceIds()
+        private val roots = readChunks()
+
+        fun elements(name: String): List<Element> {
+            val found = mutableListOf<Element>()
+            fun walk(element: Element) {
+                if (element.name == name) found.add(element)
+                element.children.forEach(::walk)
+            }
+            roots.forEach(::walk)
+            return found
+        }
+
+        fun attributes(name: String): Map<String, String> = elements(name).first().attributes
+
+        fun launcherActivities(): List<String> {
+            val result = mutableListOf<String>()
+            fun walk(element: Element) {
+                if (element.name == "activity" || element.name == "activity-alias") {
+                    val hasLauncher = element.children.any { filter ->
+                        filter.name == "intent-filter" &&
+                            filter.children.any { it.name == "action" && it.attributes["name"] == ACTION_MAIN } &&
+                            filter.children.any {
+                                it.name == "category" && it.attributes["name"] == CATEGORY_LAUNCHER
+                            }
+                    }
+                    if (hasLauncher) element.attributes["name"]?.let(result::add)
+                }
+                element.children.forEach(::walk)
+            }
+            roots.forEach(::walk)
+            return result
+        }
+
+        private fun readStrings(): List<String> {
+            val headerSize = readShort(10)
+            val count = readInt(16)
+            val flags = readInt(24)
+            val stringsStart = readInt(28)
+            val offsetsStart = 8 + headerSize
+            val dataStart = 8 + stringsStart
+            val utf8 = flags and 0x100 != 0
+            return (0 until count).map { index ->
+                val offset = dataStart + readInt(offsetsStart + index * 4)
+                if (utf8) readUtf8(offset) else readUtf16(offset)
+            }
+        }
+
+        private fun readResourceIds(): List<Int> {
+            var cursor = 8
+            while (cursor + 8 <= data.size) {
+                val type = readShort(cursor)
+                val size = readInt(cursor + 4)
+                if (size <= 0) break
+                if (type == 0x0180) {
+                    val headerSize = readShort(cursor + 2)
+                    val count = (size - headerSize) / 4
+                    return (0 until count).map { readInt(cursor + headerSize + it * 4) }
+                }
+                cursor += size
+            }
+            return emptyList()
+        }
+
+        private fun readUtf8(offset: Int): String {
+            var cursor = offset
+            while (data[cursor].toInt() != 0) cursor++
+            cursor++
+            var length = data[cursor].toInt() and 0xFF
+            cursor++
+            if (length and 0x80 != 0) {
+                length = ((length and 0x7F) shl 8) or (data[cursor].toInt() and 0xFF)
+                cursor++
+            }
+            return String(data, cursor, length, Charsets.UTF_8)
+        }
+
+        private fun readUtf16(offset: Int): String {
+            var cursor = offset
+            var length = readShort(cursor)
+            cursor += 2
+            if (length and 0x8000 != 0) {
+                length = ((length and 0x7FFF) shl 16) or readShort(cursor)
+                cursor += 2
+            }
+            return String(data, cursor, length * 2, Charsets.UTF_16LE)
+        }
+
+        private fun readChunks(): List<Element> {
+            val roots = mutableListOf<Element>()
+            val stack = mutableListOf<MutableList<Element>>()
+            val pending = mutableListOf<Pair<String, Map<String, String>>>()
+            var cursor = 8
+            while (cursor + 8 <= data.size) {
+                val type = readShort(cursor)
+                val size = readInt(cursor + 4)
+                if (size <= 0) break
+                if (type == 0x0102) {
+                    val name = strings[readInt(cursor + 20)]
+                    val attributeStart = readShort(cursor + 24)
+                    val attributeSize = readShort(cursor + 26)
+                    val attributeCount = readShort(cursor + 28)
+                    val attributes = mutableMapOf<String, String>()
+                    for (index in 0 until attributeCount) {
+                        val offset = cursor + 16 + attributeStart + index * attributeSize
+                        val nameIndex = readInt(offset + 4)
+                        val attributeName = if (readInt(offset) == -1) {
+                            strings.getOrNull(nameIndex)
+                        } else {
+                            ANDROID_ATTRIBUTES[resourceIds.getOrNull(nameIndex)]
+                        }
+                        val valueType = data[offset + 15].toInt() and 0xFF
+                        val valueData = readInt(offset + 16)
+                        if (attributeName != null && valueType == 0x03) {
+                            attributes[attributeName] = strings[valueData]
+                        }
+                    }
+                    pending.add(name to attributes)
+                    stack.add(mutableListOf())
+                } else if (type == 0x0103 && pending.isNotEmpty()) {
+                    val (name, attributes) = pending.removeAt(pending.size - 1)
+                    val children = stack.removeAt(stack.size - 1)
+                    val element = Element(name, attributes, children)
+                    if (stack.isEmpty()) roots.add(element) else stack.last().add(element)
+                }
+                cursor += size
+            }
+            return roots
+        }
+
+        private fun readShort(offset: Int): Int =
+            (data[offset].toInt() and 0xFF) or ((data[offset + 1].toInt() and 0xFF) shl 8)
+
+        private fun readInt(offset: Int): Int =
+            (data[offset].toInt() and 0xFF) or
+                ((data[offset + 1].toInt() and 0xFF) shl 8) or
+                ((data[offset + 2].toInt() and 0xFF) shl 16) or
+                ((data[offset + 3].toInt() and 0xFF) shl 24)
+    }
+
+    private companion object {
+        const val ACTION_MAIN = "android.intent.action.MAIN"
+        const val CATEGORY_LAUNCHER = "android.intent.category.LAUNCHER"
+        val ANDROID_ATTRIBUTES = mapOf(
+            0x01010001 to "label",
+            0x01010002 to "icon",
+            0x01010003 to "name",
+            0x01010000 to "theme",
+            0x01010010 to "exported",
+            0x01010018 to "authorities",
+            0x01010202 to "targetActivity"
+        )
+    }
+}

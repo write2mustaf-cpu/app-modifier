@@ -1,0 +1,2 @@
+-keep class com.webtoapp.core.appmodifier.** { *; }
+-keep class com.webtoapp.data.model.** { *; }
