@@ -399,6 +399,9 @@ class AppCloner(private val context: Context) {
                                     modifiedData = rewriteResult.axmlData
                                     originalLauncherActivity = rewriteResult.originalLauncherActivity
                                     AppLogger.d("AppCloner", "Original launcher activity: $originalLauncherActivity")
+                                    if (originalLauncherActivity.isNullOrBlank()) {
+                                        throw IllegalStateException(Strings.appModifierErrorLauncherMissing)
+                                    }
                                 } else if (originalPackageName == "com.webtoapp") {
                                     modifiedData = axmlEditor.modifyPackageName(originalData, newPackageName)
                                 } else {

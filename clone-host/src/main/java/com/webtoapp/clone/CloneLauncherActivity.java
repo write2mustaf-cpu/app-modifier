@@ -42,6 +42,11 @@ public class CloneLauncherActivity extends Activity {
     private String scope = "default";
     private boolean networkWindowShown = false;
     private boolean activationAdvanced = false;
+    private boolean targetLaunched = false;
+
+    private enum Stage { SPLASH, ACTIVATION, ANNOUNCEMENT, DONE }
+
+    private Stage stage = Stage.SPLASH;
 
     static String configOverride;
 
@@ -52,7 +57,7 @@ public class CloneLauncherActivity extends Activity {
             startCloneFlow();
         } catch (Throwable error) {
             CloneDiagnostics.record(this, "onCreate", error);
-            launchTargetAndFinish();
+            openTarget();
         }
     }
 
@@ -61,7 +66,7 @@ public class CloneLauncherActivity extends Activity {
             action.run();
         } catch (Throwable error) {
             CloneDiagnostics.record(this, stage, error);
-            launchTargetAndFinish();
+            openTarget();
         }
     }
 
@@ -75,7 +80,7 @@ public class CloneLauncherActivity extends Activity {
             loaded = fallbackConfig();
         }
         if (loaded == null) {
-            launchTargetAndFinish();
+            openTarget();
             return;
         }
         config = loaded;
@@ -85,10 +90,30 @@ public class CloneLauncherActivity extends Activity {
             setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
         }
 
-        if (config.activationEnabled) {
-            runActivation();
-        } else {
-            afterActivation();
+        advance();
+    }
+
+    private void advance() {
+        if (targetLaunched) return;
+        while (true) {
+            switch (stage) {
+                case SPLASH:
+                    stage = Stage.ACTIVATION;
+                    if (config.splashEnabled && showSplash()) return;
+                    continue;
+                case ACTIVATION:
+                    stage = Stage.ANNOUNCEMENT;
+                    if (config.activationEnabled && runActivation()) return;
+                    continue;
+                case ANNOUNCEMENT:
+                    stage = Stage.DONE;
+                    if (showAnnouncement()) return;
+                    continue;
+                case DONE:
+                default:
+                    openTarget();
+                    return;
+            }
         }
     }
 
@@ -146,24 +171,24 @@ public class CloneLauncherActivity extends Activity {
         return null;
     }
 
-    private void runActivation() {
+    private boolean runActivation() {
         ActivationGuard.State state = ActivationGuard.Store.load(this);
 
         if (config.activationRequireEveryTime) {
             ActivationGuard.Store.clear(this);
             showActivationPrompt("");
-            return;
+            return true;
         }
 
         if (state.activatedAt > 0) {
             if (config.remote.enabled) {
                 reverifyRemote(state);
-            } else {
-                afterActivation();
+                return true;
             }
-            return;
+            return false;
         }
         showActivationPrompt("");
+        return true;
     }
 
     private void reverifyRemote(final ActivationGuard.State state) {
@@ -174,7 +199,7 @@ public class CloneLauncherActivity extends Activity {
                     config.remote.offlinePolicy, state.activatedAt > 0));
             handler.post(() -> safe("activation.remote", () -> {
                 if (ok) {
-                    afterActivation();
+                    advance();
                 } else {
                     ActivationGuard.Store.clear(CloneLauncherActivity.this);
                     showActivationPrompt(config.messageFor(ActivationGuard.EXPIRED));
@@ -232,17 +257,18 @@ public class CloneLauncherActivity extends Activity {
     }
 
     private void showActivationPrompt(final String error) {
+        CloneWindow.dismissActive();
         final WindowSpec spec = activationSpec(error);
         activeWindow = CloneWindow.show(this, spec, 90, handler,
                 new CloneWindow.ActionHandler() {
                     @Override
                     public void onLaunchTarget() {
-                        launchTargetAndFinish();
+                        openTarget();
                     }
 
                     @Override
                     public void onNextWindow(WindowSpec next) {
-                        showSplash();
+                        advance();
                     }
 
                     @Override
@@ -357,24 +383,20 @@ public class CloneLauncherActivity extends Activity {
     private void advanceAfterActivation() {
         if (activationAdvanced) return;
         activationAdvanced = true;
-        afterActivation();
+        advance();
     }
 
-    private void afterActivation() {
-        if (config.announcementEnabled) {
-            startNetworkWatch();
-        }
+    private boolean showAnnouncement() {
+        if (!config.announcementEnabled || config.announcementWindow == null) return false;
+        CloneWindow.dismissActive();
+
+        startNetworkWatch();
 
         final long now = System.currentTimeMillis();
         ShowSchedule.State state = ShowSchedule.Store.load(this, scope);
-        boolean launchAllowed = config.announcementEnabled
-                && config.schedule.showOnLaunch
+        boolean launchAllowed = config.schedule.showOnLaunch
                 && config.schedule.allowsNow(now, state, config.schedule.bypassIntervalOnLaunch);
-
-        if (!launchAllowed) {
-            showSplash();
-            return;
-        }
+        if (!launchAllowed) return false;
 
         long delay = config.schedule.delaySeconds * 1000L;
         if (delay <= 0) {
@@ -385,6 +407,7 @@ public class CloneLauncherActivity extends Activity {
                     () -> safe("announcement.delayed", () -> showAnnouncementWindow(config.announcementWindow, false)),
                     delay);
         }
+        return true;
     }
 
     private void startNetworkWatch() {
@@ -418,14 +441,15 @@ public class CloneLauncherActivity extends Activity {
 
     private void showAnnouncementWindow(WindowSpec spec, final boolean networkTrigger) {
         if (spec == null) {
-            showSplash();
+            if (networkTrigger) return;
+            advance();
             return;
         }
         activeWindow = CloneWindow.show(this, spec, networkTrigger ? 40 : 50, handler,
                 new CloneWindow.ActionHandler() {
                     @Override
                     public void onLaunchTarget() {
-                        launchTargetAndFinish();
+                        openTarget();
                     }
 
                     @Override
@@ -444,18 +468,17 @@ public class CloneLauncherActivity extends Activity {
                 });
         if (activeWindow != null) {
             activeWindow.setOnDismissListener(() -> onWindowClosed(networkTrigger));
-        } else {
-            showSplash();
+        } else if (!networkTrigger) {
+            advance();
         }
     }
 
     private void onWindowClosed(boolean networkTrigger) {
         long now = System.currentTimeMillis();
         ShowSchedule.State state = ShowSchedule.Store.load(this, scope);
-        if (!networkTrigger) {
-            ShowSchedule.Store.recordShown(this, scope, now);
-        }
-        showSplash();
+        if (networkTrigger) return;
+        ShowSchedule.Store.recordShown(this, scope, now);
+        advance();
     }
 
     private View blankView() {
@@ -464,17 +487,11 @@ public class CloneLauncherActivity extends Activity {
         return root;
     }
 
-    private void showSplash() {
-        if (!config.splashEnabled) {
-            launchTargetAndFinish();
-            return;
-        }
+    private boolean showSplash() {
+        if (!config.splashEnabled) return false;
 
         File splashFile = extractSplashMedia(config.splashType);
-        if (splashFile == null) {
-            launchTargetAndFinish();
-            return;
-        }
+        if (splashFile == null) return false;
 
         FrameLayout rootView = new FrameLayout(this);
         rootView.setBackgroundColor(Color.BLACK);
@@ -524,7 +541,7 @@ public class CloneLauncherActivity extends Activity {
         rootView.addView(countdownText, countdownParams);
 
         if (config.splashClickToSkip) {
-            rootView.setOnClickListener(v -> launchTargetAndFinish());
+            rootView.setOnClickListener(v -> advance());
         }
 
         setContentView(rootView);
@@ -543,12 +560,13 @@ public class CloneLauncherActivity extends Activity {
                             countdownText.setText(remaining + "s");
                             handler.postDelayed(this, 1000);
                         } else {
-                            launchTargetAndFinish();
+                            advance();
                         }
                     });
                 }
             });
         }
+        return true;
     }
 
     private void playSplashVideo(File splashFile, SurfaceHolder holder) {
@@ -566,14 +584,15 @@ public class CloneLauncherActivity extends Activity {
                 if (config.splashVideoEndMs > config.splashVideoStartMs) {
                     handler.postDelayed(() -> safe("splash.video.cut", () -> {
                         if (mp.isPlaying()) mp.pause();
-                        launchTargetAndFinish();
+                        advance();
                     }), config.splashVideoEndMs - config.splashVideoStartMs);
                 }
             }));
-            player.setOnCompletionListener(mp -> safe("splash.video.complete", this::launchTargetAndFinish));
+            player.setOnCompletionListener(mp -> safe("splash.video.complete", this::advance));
             player.prepareAsync();
         } catch (Exception e) {
-            launchTargetAndFinish();
+            CloneDiagnostics.record(this, "splash.video", e);
+            advance();
         }
     }
 
@@ -606,23 +625,46 @@ public class CloneLauncherActivity extends Activity {
         }
     }
 
-    private void launchTargetAndFinish() {
+    private void openTarget() {
+        if (targetLaunched) return;
+        targetLaunched = true;
+        releasePlayer();
         try {
-            boolean launched = startDeclaredTarget();
-            if (!launched) {
-                Intent launchIntent = getPackageManager().getLaunchIntentForPackage(getPackageName());
-                if (launchIntent != null && !isSelfComponent(launchIntent)) {
-                    launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-                    startActivity(launchIntent);
-                } else {
-                    CloneDiagnostics.record(this, "launch.noTarget",
-                            new IllegalStateException("clone config carries no original launcher activity"));
-                }
+            if (!startDeclaredTarget() && !startResolvedLauncher()) {
+                CloneDiagnostics.record(this, "launch.noTarget",
+                        new IllegalStateException("no launchable activity for package " + getPackageName()));
             }
         } catch (Throwable error) {
             CloneDiagnostics.record(this, "launch", error);
         }
-        finishAndRemoveTask();
+        finish();
+    }
+
+    private boolean startResolvedLauncher() {
+        try {
+            Intent probe = new Intent(Intent.ACTION_MAIN)
+                    .addCategory(Intent.CATEGORY_LAUNCHER)
+                    .setPackage(getPackageName());
+            java.util.List<android.content.pm.ResolveInfo> candidates =
+                    getPackageManager().queryIntentActivities(probe, 0);
+            for (android.content.pm.ResolveInfo info : candidates) {
+                if (info.activityInfo == null) continue;
+                if (getClass().getName().equals(info.activityInfo.name)) continue;
+                Intent intent = new Intent().setClassName(info.activityInfo.packageName, info.activityInfo.name);
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                startActivity(intent);
+                return true;
+            }
+        } catch (Throwable error) {
+            CloneDiagnostics.record(this, "launch.resolved", error);
+        }
+        return false;
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (!targetLaunched && stage != Stage.DONE) return;
+        super.onBackPressed();
     }
 
     private boolean startDeclaredTarget() {
@@ -634,7 +676,7 @@ public class CloneLauncherActivity extends Activity {
             Intent intent = new Intent();
             intent.setClassName(getPackageName(), target);
             if (isSelfComponent(intent)) return false;
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
             startActivity(intent);
             return true;
         } catch (Throwable error) {

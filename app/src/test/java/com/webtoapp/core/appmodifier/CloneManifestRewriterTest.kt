@@ -37,6 +37,18 @@ class CloneManifestRewriterTest {
     }
 
     @Test
+    fun cloneLauncherSurvivesConfigurationChanges() {
+        val manifest = ManifestReader(rewrite(sourceManifest, "com.webtoapp.appmodifier").axmlData)
+        val launcher = manifest.elements("activity")
+            .first { it.attributes["name"] == "com.webtoapp.clone.CloneLauncherActivity" }
+
+        assertTrue(
+            "the clone launcher must handle rotation itself, otherwise the splash restarts: ${launcher.attributes}",
+            launcher.attributeIds.contains(0x0101001f)
+        )
+    }
+
+    @Test
     fun originalLauncherIsResolvedFromTheRealManifest() {
         assertEquals(
             "com.webtoapp.ui.MainActivity",
@@ -77,7 +89,8 @@ class CloneManifestRewriterTest {
     private class Element(
         val name: String,
         val attributes: Map<String, String>,
-        val children: List<Element>
+        val children: List<Element>,
+        val attributeIds: Set<Int> = emptySet()
     )
 
     private class ManifestReader(private val data: ByteArray) {
@@ -174,7 +187,7 @@ class CloneManifestRewriterTest {
         private fun readChunks(): List<Element> {
             val roots = mutableListOf<Element>()
             val stack = mutableListOf<MutableList<Element>>()
-            val pending = mutableListOf<Pair<String, Map<String, String>>>()
+            val pending = mutableListOf<Triple<String, Map<String, String>, Set<Int>>>()
             var cursor = 8
             while (cursor + 8 <= data.size) {
                 val type = readShort(cursor)
@@ -186,6 +199,7 @@ class CloneManifestRewriterTest {
                     val attributeSize = readShort(cursor + 26)
                     val attributeCount = readShort(cursor + 28)
                     val attributes = mutableMapOf<String, String>()
+                    val attributeIds = mutableSetOf<Int>()
                     for (index in 0 until attributeCount) {
                         val offset = cursor + 16 + attributeStart + index * attributeSize
                         val nameIndex = readInt(offset + 4)
@@ -194,18 +208,19 @@ class CloneManifestRewriterTest {
                         } else {
                             ANDROID_ATTRIBUTES[resourceIds.getOrNull(nameIndex)]
                         }
+                        resourceIds.getOrNull(nameIndex)?.let(attributeIds::add)
                         val valueType = data[offset + 15].toInt() and 0xFF
                         val valueData = readInt(offset + 16)
                         if (attributeName != null && valueType == 0x03) {
                             attributes[attributeName] = strings[valueData]
                         }
                     }
-                    pending.add(name to attributes)
+                    pending.add(Triple(name, attributes, attributeIds))
                     stack.add(mutableListOf())
                 } else if (type == 0x0103 && pending.isNotEmpty()) {
-                    val (name, attributes) = pending.removeAt(pending.size - 1)
+                    val (name, attributes, attributeIds) = pending.removeAt(pending.size - 1)
                     val children = stack.removeAt(stack.size - 1)
-                    val element = Element(name, attributes, children)
+                    val element = Element(name, attributes, children, attributeIds)
                     if (stack.isEmpty()) roots.add(element) else stack.last().add(element)
                 }
                 cursor += size

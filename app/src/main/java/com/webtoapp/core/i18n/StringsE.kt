@@ -522,6 +522,19 @@ object StringsE {
         AppLanguage.KOREAN -> "복제본 생성에 실패했습니다"
     }
 
+    val appModifierErrorLauncherMissing: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "无法在清单中找到启动 Activity，无法创建副本"
+        AppLanguage.ENGLISH -> "No launcher activity found in the manifest, the clone cannot be created"
+        AppLanguage.ARABIC -> "لم يُعثر على شاشة تشغيل في البيان، لا يمكن إنشاء النسخة"
+        AppLanguage.PORTUGUESE -> "Nenhuma atividade inicial no manifesto, o clone não pode ser criado"
+        AppLanguage.SPANISH -> "No se encontró actividad de inicio en el manifiesto, no se puede crear el clon"
+        AppLanguage.FRENCH -> "Aucune activité de lancement dans le manifeste, le clone ne peut pas être créé"
+        AppLanguage.GERMAN -> "Keine Start-Activity im Manifest gefunden, Klon kann nicht erstellt werden"
+        AppLanguage.RUSSIAN -> "В манифесте нет стартовой активности, клон создать нельзя"
+        AppLanguage.JAPANESE -> "マニフェストに起動アクティビティが見つからないため、複製を作成できません"
+        AppLanguage.KOREAN -> "매니페스트에 시작 액티비티가 없어 복제본을 만들 수 없습니다"
+    }
+
     val appModifierErrorRuntimeMissing: String get() = when (Strings.lang) {
         AppLanguage.CHINESE -> "副本运行组件缺失，无法嵌入启动页、激活和公告"
         AppLanguage.ENGLISH -> "The clone runtime is missing, so splash, activation and announcement cannot be embedded"

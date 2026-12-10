@@ -48,6 +48,13 @@ public class CloneWindow {
         return active != null;
     }
 
+    public static void dismissActive() {
+        CloneWindow current = active;
+        active = null;
+        activePriority = 0;
+        if (current != null) current.dismiss();
+    }
+
     public static CloneWindow show(Activity activity, WindowSpec spec, int priority,
                                    Handler handler, ActionHandler actionHandler) {
         if (activity == null || activity.isFinishing() || spec == null) return null;

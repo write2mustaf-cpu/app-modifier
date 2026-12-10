@@ -866,6 +866,8 @@ object Strings {
 
     val appModifierErrorCloneFailed: String get() = StringsE.appModifierErrorCloneFailed
 
+    val appModifierErrorLauncherMissing: String get() = StringsE.appModifierErrorLauncherMissing
+
     val appModifierErrorRuntimeMissing: String get() = StringsE.appModifierErrorRuntimeMissing
     val appModifierRunSettings: String get() = StringsE.appModifierRunSettings
     val appModifierRunSchedule: String get() = StringsE.appModifierRunSchedule

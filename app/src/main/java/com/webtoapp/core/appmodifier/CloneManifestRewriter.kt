@@ -21,6 +21,9 @@ class CloneManifestRewriter {
         private const val ATTR_AUTHORITIES = 0x01010018
         private const val ATTR_EXPORTED = 0x01010010
         private const val ATTR_TARGET_ACTIVITY = 0x01010202
+        private const val ATTR_CONFIG_CHANGES = 0x0101001f
+
+        private const val CONFIG_CHANGES_FLAGS = 0x40003784
 
         private const val CLONE_LAUNCHER_CLASS = "com.webtoapp.clone.CloneLauncherActivity"
     }
@@ -66,46 +69,58 @@ class CloneManifestRewriter {
         val resourceMap = parsed.resourceMap ?: return null
         val nameAttrIndex = resourceMap.indexOf(ATTR_NAME)
         if (nameAttrIndex < 0) return null
+        val targetAttrIndex = resourceMap.indexOf(ATTR_TARGET_ACTIVITY)
 
-        val mainActionIndex = parsed.stringPool.strings.indexOf("android.intent.action.MAIN")
-        val launcherCatIndex = parsed.stringPool.strings.indexOf("android.intent.category.LAUNCHER")
-        val intentFilterStrIndex = parsed.stringPool.strings.indexOf("intent-filter")
-        val actionStrIndex = parsed.stringPool.strings.indexOf("action")
-        val categoryStrIndex = parsed.stringPool.strings.indexOf("category")
-        val activityStrIndex = parsed.stringPool.strings.indexOf("activity")
+        val strings = parsed.stringPool.strings
+        val mainActionIndex = strings.indexOf("android.intent.action.MAIN")
+        val launcherCatIndex = strings.indexOf("android.intent.category.LAUNCHER")
+        val actionStrIndex = strings.indexOf("action")
+        val categoryStrIndex = strings.indexOf("category")
+        if (mainActionIndex < 0 || launcherCatIndex < 0) return null
 
-        if (mainActionIndex < 0 || launcherCatIndex < 0 || intentFilterStrIndex < 0 || activityStrIndex < 0) return null
-
-        var currentActivityName: String? = null
+        var depth = 0
+        var ownerName: String? = null
+        var ownerTarget: String? = null
+        var ownerDepth = -1
 
         for (i in parsed.chunks.indices) {
             val chunk = parsed.chunks[i]
             if (chunk.type == CHUNK_START_ELEMENT) {
-                val elementNameStr = parsed.stringPool.strings.getOrNull(readElementNameIndex(chunk))
-                if (elementNameStr == "activity") {
-                    currentActivityName = readStringAttribute(parsed, chunk, nameAttrIndex)
-                }
-            }
-
-            if (chunk.type == CHUNK_START_ELEMENT && currentActivityName != null) {
-                val elementNameStr = parsed.stringPool.strings.getOrNull(readElementNameIndex(chunk))
-                if (elementNameStr == "intent-filter") {
-                    val hasMainAndLauncher = intentFilterContainsMainAndLauncher(
-                        parsed, i,
-                        actionStrIndex, categoryStrIndex,
-                        mainActionIndex, launcherCatIndex, nameAttrIndex
-                    )
-                    if (hasMainAndLauncher) {
-                        val result = currentActivityName
-                        if (result != null && result.startsWith(".")) {
-                            return originalPackage + result
-                        }
-                        return result
+                val elementName = strings.getOrNull(readElementNameIndex(chunk))
+                if (elementName == "activity" || elementName == "activity-alias") {
+                    ownerName = readStringAttribute(parsed, chunk, nameAttrIndex)
+                    ownerTarget = if (targetAttrIndex >= 0) {
+                        readStringAttribute(parsed, chunk, targetAttrIndex)
+                    } else {
+                        null
                     }
+                    ownerDepth = depth
+                } else if (elementName == "intent-filter" && ownerName != null && depth == ownerDepth + 1) {
+                    val isLauncher = intentFilterContainsMainAndLauncher(
+                        parsed, i, actionStrIndex, categoryStrIndex, mainActionIndex, launcherCatIndex, nameAttrIndex
+                    )
+                    if (isLauncher) {
+                        val component = ownerTarget ?: ownerName
+                        if (component != null) return expandClassName(component, originalPackage)
+                    }
+                }
+                depth++
+            } else if (chunk.type == CHUNK_END_ELEMENT) {
+                depth--
+                if (ownerDepth >= 0 && depth <= ownerDepth) {
+                    ownerName = null
+                    ownerTarget = null
+                    ownerDepth = -1
                 }
             }
         }
         return null
+    }
+
+    private fun expandClassName(name: String, packageName: String): String = when {
+        name.startsWith(".") -> packageName + name
+        !name.contains('.') -> "$packageName.$name"
+        else -> name
     }
 
     private fun removeLauncherIntentFilters(parsed: ParsedAxml) {
@@ -122,23 +137,33 @@ class CloneManifestRewriter {
         if (mainActionIndex < 0 || launcherCatIndex < 0 || intentFilterStrIndex < 0) return
 
         val indicesToRemove = mutableSetOf<Int>()
+        var depth = 0
+        var ownerDepth = -1
         var i = 0
         while (i < parsed.chunks.size) {
             val chunk = parsed.chunks[i]
             if (chunk.type == CHUNK_START_ELEMENT) {
-                val elementNameIndex = readElementNameIndex(chunk)
-                val elementNameStr = parsed.stringPool.strings.getOrNull(elementNameIndex)
+                val elementNameStr = parsed.stringPool.strings.getOrNull(readElementNameIndex(chunk))
 
-                if (elementNameStr == "intent-filter" && intentFilterContainsMainAndLauncher(parsed, i, actionStrIndex, categoryStrIndex, mainActionIndex, launcherCatIndex, nameAttrIndex)) {
+                if (elementNameStr == "activity" || elementNameStr == "activity-alias") {
+                    ownerDepth = depth
+                } else if (elementNameStr == "intent-filter" && ownerDepth >= 0 && depth == ownerDepth + 1 &&
+                    intentFilterContainsMainAndLauncher(parsed, i, actionStrIndex, categoryStrIndex, mainActionIndex, launcherCatIndex, nameAttrIndex)
+                ) {
                     val endIndex = findMatchingEndElementIndex(parsed, i)
                     if (endIndex > i) {
                         for (idx in i..endIndex) {
                             indicesToRemove.add(idx)
                         }
                         i = endIndex + 1
+                        depth++
                         continue
                     }
                 }
+                depth++
+            } else if (chunk.type == CHUNK_END_ELEMENT) {
+                depth--
+                if (ownerDepth >= 0 && depth <= ownerDepth) ownerDepth = -1
             }
             i++
         }
@@ -200,6 +225,14 @@ class CloneManifestRewriter {
         }
 
         val androidNsIndex = getOrAddString(parsed.stringPool, "http://schemas.android.com/apk/res/android")
+        val configChangesAttrIndex = resourceMap.indexOf(ATTR_CONFIG_CHANGES).let { existing ->
+            if (existing >= 0) {
+                existing
+            } else {
+                parsed.resourceMap = resourceMap + ATTR_CONFIG_CHANGES
+                parsed.resourceMap!!.size - 1
+            }
+        }
         val activityStrIndex = getOrAddString(parsed.stringPool, "activity")
         val intentFilterStrIndex = getOrAddString(parsed.stringPool, "intent-filter")
         val actionStrIndex = getOrAddString(parsed.stringPool, "action")
@@ -221,7 +254,8 @@ class CloneManifestRewriter {
             elementNameIndex = activityStrIndex,
             nameAttrIndex = nameAttrIndex,
             nameValueIndex = cloneActivityIndex,
-            exportedAttrIndex = exportedAttrIndex
+            exportedAttrIndex = exportedAttrIndex,
+            configChangesAttrIndex = configChangesAttrIndex
         )
         newChunks.add(activityStart)
 
@@ -243,9 +277,11 @@ class CloneManifestRewriter {
         elementNameIndex: Int,
         nameAttrIndex: Int,
         nameValueIndex: Int,
-        exportedAttrIndex: Int
+        exportedAttrIndex: Int,
+        configChangesAttrIndex: Int
     ): Chunk {
-        val attrCount = 2
+        val withConfigChanges = configChangesAttrIndex >= 0
+        val attrCount = if (withConfigChanges) 3 else 2
         val attrSize = 20
         val headerSize = 16
         val attrStart = 20
@@ -282,6 +318,16 @@ class CloneManifestRewriter {
         buffer.put(0)
         buffer.put(0x12)
         buffer.putInt(-1)
+
+        if (withConfigChanges) {
+            buffer.putInt(androidNsIndex)
+            buffer.putInt(configChangesAttrIndex)
+            buffer.putInt(-1)
+            buffer.putShort(8)
+            buffer.put(0)
+            buffer.put(0x10)
+            buffer.putInt(CONFIG_CHANGES_FLAGS)
+        }
 
         return Chunk(CHUNK_START_ELEMENT, 0, chunkSize, buffer.array())
     }
