@@ -41,6 +41,7 @@ public class CloneInjectedButton extends FrameLayout {
     private static final float PRESS_SCALE = 0.92f;
     private static final int DRAG_SLOP_DP = 6;
     private static final int DROP_ZONE_DP = 72;
+    private static final int ICON_MAX_PX = 128;
 
     private final Paint fillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint borderPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -147,10 +148,26 @@ public class CloneInjectedButton extends FrameLayout {
 
     private Bitmap loadIcon(String asset) {
         if (asset == null || asset.isEmpty()) return null;
+        BitmapFactory.Options bounds = new BitmapFactory.Options();
+        bounds.inJustDecodeBounds = true;
+        decodeAsset(asset, bounds);
+        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null;
+        BitmapFactory.Options options = new BitmapFactory.Options();
+        int sample = 1;
+        int largest = Math.max(bounds.outWidth, bounds.outHeight);
+        while (largest / 2 >= ICON_MAX_PX) {
+            largest /= 2;
+            sample *= 2;
+        }
+        options.inSampleSize = sample;
+        return decodeAsset(asset, options);
+    }
+
+    private Bitmap decodeAsset(String asset, BitmapFactory.Options options) {
         InputStream stream = null;
         try {
             stream = getContext().getAssets().open(asset);
-            return BitmapFactory.decodeStream(stream);
+            return BitmapFactory.decodeStream(stream, null, options);
         } catch (Exception error) {
             return null;
         } finally {

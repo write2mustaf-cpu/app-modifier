@@ -101,6 +101,7 @@ class ClonePipelineTest {
 
     @Test
     fun injectionTargetsAndButtonDesignReachTheExportedApk() = runBlocking {
+        val icon = writeIcon(Color.rgb(10, 200, 30))
         val state = AppModifierEditState(
             newAppName = "Injected",
             newPackageName = "com.webtoapp.appmodifier.clone2",
@@ -113,6 +114,7 @@ class ClonePipelineTest {
             buttonDesign = ButtonDesign(
                 shape = ButtonShape.SQUARE,
                 text = "AI",
+                iconPath = icon.absolutePath,
                 colorStart = "#101820",
                 colorEnd = "#203040",
                 borderColor = "#80FF0000",
@@ -157,6 +159,13 @@ class ClonePipelineTest {
             assertEquals("#80FF0000", config.buttonBorderColor)
             assertEquals(3, config.buttonBorderWidthDp)
             assertEquals(12, config.buttonElevationDp)
+            assertEquals("clone_button_icon.png", config.buttonIconAsset)
+            val iconEntry = zip.getEntry("assets/clone_button_icon.png")
+            assertNotNull("the button icon must be embedded", iconEntry)
+            assertTrue(
+                "the embedded icon must be the picked file",
+                zip.getInputStream(iconEntry).readBytes().contentEquals(icon.readBytes())
+            )
         }
     }
 

@@ -94,6 +94,7 @@ import com.webtoapp.data.model.SplashConfig
 import com.webtoapp.data.model.SplashType
 import com.webtoapp.ui.components.ActivationCodeCard
 import com.webtoapp.ui.components.FloatingButtonCard
+import com.webtoapp.core.appmodifier.ButtonIconStorage
 import com.webtoapp.core.appmodifier.inject.ActivityCatalog
 import com.webtoapp.core.appmodifier.inject.InjectionInspector
 import com.webtoapp.core.appmodifier.inject.InjectionPlanEntry
@@ -737,7 +738,7 @@ private fun AppModifyContent(
     val defaultClonePackage = remember(app.packageName) {
         ClonePackageNames.generate(app.packageName)
     }
-    var editState by remember {
+    var editState by remember(app.packageName) {
         mutableStateOf(
             AppModifierEditState(
                 newAppName = app.appName,
@@ -787,7 +788,7 @@ private fun AppModifyContent(
 
     val activityCatalog = remember { ActivityCatalog(context) }
     var activities by remember(app.packageName) { mutableStateOf<List<TargetActivity>>(emptyList()) }
-    var showActivityPicker by remember { mutableStateOf(false) }
+    var showActivityPicker by remember(app.packageName) { mutableStateOf(false) }
     var injectionPlan by remember(app.packageName) { mutableStateOf<List<InjectionPlanEntry>>(emptyList()) }
 
     LaunchedEffect(app.packageName) {
@@ -815,6 +816,7 @@ private fun AppModifyContent(
         ActivityPickerDialog(
             activities = activities,
             selected = editState.targetActivities,
+            plan = injectionPlan,
             onDismiss = { showActivityPicker = false },
             onConfirm = { picked ->
                 editState = editState.copy(targetActivities = picked)
@@ -944,6 +946,21 @@ private fun AppModifyContent(
             }
         }
     }
+    val buttonIconPickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.GetContent()
+    ) { uri ->
+        uri?.let {
+            scope.launch {
+                val saved = withContext(Dispatchers.IO) {
+                    ButtonIconStorage.saveFromUri(context, it)
+                }
+                if (saved != null) {
+                    update { copy(buttonDesign = buttonDesign.copy(iconPath = saved)) }
+                }
+            }
+        }
+    }
+
     val splashVideoPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent()
     ) { uri ->
@@ -1091,24 +1108,6 @@ private fun AppModifyContent(
                 onOpacityChange = { update { copy(floatingButtonOpacity = it) } }
             )
 
-            InjectionScopeCard(
-                activities = activities,
-                selected = editState.targetActivities,
-                allActivities = editState.injectAllActivities,
-                plan = injectionPlan,
-                buttonEnabled = editState.floatingButtonEnabled,
-                onPick = { showActivityPicker = true },
-                onAllChange = { update { copy(injectAllActivities = it) } }
-            )
-
-            ButtonDesignCard(
-                design = editState.buttonDesign,
-                enabled = editState.floatingButtonEnabled,
-                onDesignChange = { update { copy(buttonDesign = it) } }
-            )
-
-            InjectionReviewCard(injectionPlan)
-
             SplashScreenCard(
                 enabled = editState.splashEnabled,
                 splashConfig = editState.splashConfig,
@@ -1196,6 +1195,28 @@ private fun AppModifyContent(
                 message = Strings.cloneInstallWarning,
                 tone = WtaStatusTone.Warning
             )
+        }
+
+        WtaCreateFlowSection(title = Strings.appModifierInjectSection) {
+            InjectionScopeCard(
+                activities = activities,
+                selected = editState.targetActivities,
+                allActivities = editState.injectAllActivities,
+                plan = injectionPlan,
+                buttonEnabled = editState.floatingButtonEnabled,
+                onPick = { showActivityPicker = true },
+                onAllChange = { update { copy(injectAllActivities = it) } }
+            )
+
+            ButtonDesignCard(
+                design = editState.buttonDesign,
+                enabled = editState.floatingButtonEnabled,
+                onDesignChange = { update { copy(buttonDesign = it) } },
+                onPickIcon = { buttonIconPickerLauncher.launch("image/*") },
+                onClearIcon = { update { copy(buttonDesign = buttonDesign.copy(iconPath = null)) } }
+            )
+
+            InjectionReviewCard(injectionPlan)
         }
     }
 }

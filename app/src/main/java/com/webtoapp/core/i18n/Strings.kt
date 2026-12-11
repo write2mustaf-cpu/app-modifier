@@ -974,6 +974,10 @@ object Strings {
     val appModifierInjectIdleFade: String get() = StringsE.appModifierInjectIdleFade
     val appModifierInjectPreview: String get() = StringsE.appModifierInjectPreview
     val appModifierInjectNeedsButton: String get() = StringsE.appModifierInjectNeedsButton
+    val appModifierInjectNoResults: String get() = StringsE.appModifierInjectNoResults
+    val appModifierInjectNoActivities: String get() = StringsE.appModifierInjectNoActivities
+    val appModifierInjectIcon: String get() = StringsE.appModifierInjectIcon
+    val appModifierInjectIconClear: String get() = StringsE.appModifierInjectIconClear
     fun appModifierInjectCount(selected: Int, total: Int): String = StringsE.appModifierInjectCount(selected, total)
     fun appModifierInjectSelected(count: Int): String = StringsE.appModifierInjectSelected(count)
     val appModifierAiTest: String get() = StringsE.appModifierAiTest

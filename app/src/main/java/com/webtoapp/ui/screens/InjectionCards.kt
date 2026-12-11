@@ -4,6 +4,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -36,6 +37,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -44,6 +47,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.webtoapp.core.appmodifier.ButtonDesign
 import com.webtoapp.core.appmodifier.ButtonShape
+import com.webtoapp.core.appmodifier.inject.ActivityFilter
 import com.webtoapp.core.appmodifier.inject.InjectionPlanEntry
 import com.webtoapp.core.appmodifier.inject.TargetActivity
 import com.webtoapp.core.i18n.Strings
@@ -77,7 +81,26 @@ fun InjectionScopeCard(
             },
             icon = Icons.Outlined.Bolt,
             subtitle = Strings.appModifierInjectScopeHint.ifDescriptionsShown(),
+            enabled = !allActivities && activities.isNotEmpty(),
             onClick = onPick
+        )
+
+        AnimatedVisibility(visible = activities.isEmpty()) {
+            Text(
+                text = Strings.appModifierInjectNoActivities,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.padding(
+                    horizontal = WtaSpacing.RowHorizontal,
+                    vertical = WtaSpacing.ContentGap
+                )
+            )
+        }
+
+        WtaToggleRow(
+            title = Strings.appModifierInjectAllActivities,
+            checked = allActivities,
+            onCheckedChange = onAllChange
         )
 
         AnimatedVisibility(
@@ -118,7 +141,9 @@ fun InjectionScopeCard(
 fun ButtonDesignCard(
     design: ButtonDesign,
     enabled: Boolean,
-    onDesignChange: (ButtonDesign) -> Unit
+    onDesignChange: (ButtonDesign) -> Unit,
+    onPickIcon: () -> Unit,
+    onClearIcon: () -> Unit
 ) {
     WtaSettingCard {
         WtaChoiceRow(
@@ -175,6 +200,26 @@ fun ButtonDesignCard(
                     label = { Text(Strings.appModifierInjectButtonText) },
                     singleLine = true
                 )
+
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (design.iconPath != null) {
+                        IconThumbnail(design.iconPath)
+                        Spacer(Modifier.width(10.dp))
+                    }
+                    Text(
+                        text = Strings.appModifierInjectIcon,
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.weight(1f)
+                    )
+                    TextButton(onClick = onPickIcon) {
+                        Text(Strings.appModifierInjectPick)
+                    }
+                    if (design.iconPath != null) {
+                        TextButton(onClick = onClearIcon) {
+                            Text(Strings.appModifierInjectIconClear)
+                        }
+                    }
+                }
 
                 ColorField(
                     label = Strings.appModifierInjectColorStart,
@@ -273,6 +318,7 @@ fun InjectionReviewCard(plan: List<InjectionPlanEntry>) {
 fun ActivityPickerDialog(
     activities: List<TargetActivity>,
     selected: List<String>,
+    plan: List<InjectionPlanEntry>,
     onDismiss: () -> Unit,
     onConfirm: (List<String>) -> Unit
 ) {
@@ -280,15 +326,13 @@ fun ActivityPickerDialog(
     var hideLibrary by remember { mutableStateOf(true) }
     var working by remember { mutableStateOf(selected.toSet()) }
 
-    val launcher = activities.firstOrNull { it.launcher }
-    if (working.isEmpty() && launcher != null) working = setOf(launcher.className)
-
-    val visible = activities.filter { activity ->
-        (!hideLibrary || !activity.libraryOwned) &&
-            (query.isBlank() ||
-                activity.shortName.contains(query, ignoreCase = true) ||
-                activity.className.contains(query, ignoreCase = true))
+    if (working.isEmpty()) {
+        val defaults = ActivityFilter.defaults(activities)
+        if (defaults.isNotEmpty()) working = defaults.toSet()
     }
+
+    val visible = ActivityFilter.filter(activities, query, hideLibrary)
+    val failures = remember(plan) { plan.filter { it.isFailure }.associateBy { it.className } }
 
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         WtaCard(
@@ -329,7 +373,7 @@ fun ActivityPickerDialog(
                         .padding(horizontal = 8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    TextButton(onClick = { working = visible.map { it.className }.toSet() }) {
+                    TextButton(onClick = { working = ActivityFilter.selectable(visible).toSet() }) {
                         Text(Strings.appModifierInjectSelectAll)
                     }
                     TextButton(onClick = { working = emptySet() }) {
@@ -356,7 +400,7 @@ fun ActivityPickerDialog(
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = Strings.appModifierInjectSearch,
+                            text = Strings.appModifierInjectNoResults,
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -367,12 +411,9 @@ fun ActivityPickerDialog(
                             ActivityRow(
                                 activity = activity,
                                 checked = working.contains(activity.className),
+                                failure = failures[activity.className]?.let { statusLabel(it) },
                                 onToggle = {
-                                    working = if (working.contains(activity.className)) {
-                                        working - activity.className
-                                    } else {
-                                        working + activity.className
-                                    }
+                                    working = ActivityFilter.toggle(working, activity.className)
                                 }
                             )
                         }
@@ -413,6 +454,7 @@ fun ActivityPickerDialog(
 private fun ActivityRow(
     activity: TargetActivity,
     checked: Boolean,
+    failure: String?,
     onToggle: () -> Unit
 ) {
     Row(
@@ -449,6 +491,15 @@ private fun ActivityRow(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
+            if (failure != null) {
+                Text(
+                    text = failure,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.error,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
         }
     }
 }
@@ -468,6 +519,24 @@ private fun Badge(text: String) {
             color = MaterialTheme.colorScheme.onSecondaryContainer
         )
     }
+}
+
+@Composable
+private fun IconThumbnail(path: String) {
+    val bitmap = remember(path) {
+        runCatching {
+            android.graphics.BitmapFactory.decodeFile(path)?.asImageBitmap()
+        }.getOrNull()
+    }
+    if (bitmap == null) return
+    Image(
+        bitmap = bitmap,
+        contentDescription = null,
+        contentScale = ContentScale.Crop,
+        modifier = Modifier
+            .size(36.dp)
+            .clip(RoundedCornerShape(10.dp))
+    )
 }
 
 @Composable

@@ -2003,6 +2003,58 @@ object StringsE {
         AppLanguage.KOREAN -> "${count}개 액티비티"
     }
 
+    val appModifierInjectNoResults: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "没有匹配项"
+        AppLanguage.ENGLISH -> "No matching activity"
+        AppLanguage.ARABIC -> "لا توجد نتائج مطابقة"
+        AppLanguage.PORTUGUESE -> "Nenhuma atividade correspondente"
+        AppLanguage.SPANISH -> "Ninguna actividad coincide"
+        AppLanguage.FRENCH -> "Aucune activité correspondante"
+        AppLanguage.GERMAN -> "Keine passende Activity"
+        AppLanguage.RUSSIAN -> "Нет подходящих активностей"
+        AppLanguage.JAPANESE -> "一致する Activity がありません"
+        AppLanguage.KOREAN -> "일치하는 액티비티가 없습니다"
+    }
+
+    val appModifierInjectNoActivities: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "无法读取该应用的 Activity 列表"
+        AppLanguage.ENGLISH -> "This app's activity list could not be read"
+        AppLanguage.ARABIC -> "تعذّرت قراءة قائمة أنشطة هذا التطبيق"
+        AppLanguage.PORTUGUESE -> "Não foi possível ler as atividades deste app"
+        AppLanguage.SPANISH -> "No se pudieron leer las actividades de esta app"
+        AppLanguage.FRENCH -> "Impossible de lire les activités de cette application"
+        AppLanguage.GERMAN -> "Die Activity-Liste dieser App ist nicht lesbar"
+        AppLanguage.RUSSIAN -> "Не удалось прочитать список активностей"
+        AppLanguage.JAPANESE -> "このアプリの Activity 一覧を読み取れません"
+        AppLanguage.KOREAN -> "이 앱의 액티비티 목록을 읽을 수 없습니다"
+    }
+
+    val appModifierInjectIcon: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "زر الأيقونة"
+        AppLanguage.ENGLISH -> "Button icon"
+        AppLanguage.ARABIC -> "أيقونة الزر"
+        AppLanguage.PORTUGUESE -> "Ícone do botão"
+        AppLanguage.SPANISH -> "Icono del botón"
+        AppLanguage.FRENCH -> "Icône du bouton"
+        AppLanguage.GERMAN -> "Button-Symbol"
+        AppLanguage.RUSSIAN -> "Значок кнопки"
+        AppLanguage.JAPANESE -> "ボタンのアイコン"
+        AppLanguage.KOREAN -> "버튼 아이콘"
+    }
+
+    val appModifierInjectIconClear: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "إزالة الأيقونة"
+        AppLanguage.ENGLISH -> "Remove icon"
+        AppLanguage.ARABIC -> "إزالة الأيقونة"
+        AppLanguage.PORTUGUESE -> "Remover ícone"
+        AppLanguage.SPANISH -> "Quitar icono"
+        AppLanguage.FRENCH -> "Retirer l'icône"
+        AppLanguage.GERMAN -> "Symbol entfernen"
+        AppLanguage.RUSSIAN -> "Убрать значок"
+        AppLanguage.JAPANESE -> "アイコンを削除"
+        AppLanguage.KOREAN -> "아이콘 제거"
+    }
+
     val appModifierInjectNeedsButton: String get() = when (Strings.lang) {
         AppLanguage.CHINESE -> "选择 Activity 后还需开启悬浮按钮，注入才会生效。"
         AppLanguage.ENGLISH -> "The injected button only appears while the floating button switch is on."
