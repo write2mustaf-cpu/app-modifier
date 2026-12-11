@@ -1470,6 +1470,45 @@ object StringsE {
         AppLanguage.KOREAN -> "아이콘 크기 (dp)"
     }
 
+    val appModifierAiTest: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "测试连接"
+        AppLanguage.ENGLISH -> "Test connection"
+        AppLanguage.ARABIC -> "اختبار الاتصال"
+        AppLanguage.PORTUGUESE -> "Testar conexão"
+        AppLanguage.SPANISH -> "Probar conexión"
+        AppLanguage.FRENCH -> "Tester la connexion"
+        AppLanguage.GERMAN -> "Verbindung testen"
+        AppLanguage.RUSSIAN -> "Проверить связь"
+        AppLanguage.JAPANESE -> "接続をテスト"
+        AppLanguage.KOREAN -> "연결 테스트"
+    }
+
+    val appModifierAiTesting: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "正在连接…"
+        AppLanguage.ENGLISH -> "Connecting…"
+        AppLanguage.ARABIC -> "جارٍ الاتصال…"
+        AppLanguage.PORTUGUESE -> "Conectando…"
+        AppLanguage.SPANISH -> "Conectando…"
+        AppLanguage.FRENCH -> "Connexion…"
+        AppLanguage.GERMAN -> "Verbinde…"
+        AppLanguage.RUSSIAN -> "Соединение…"
+        AppLanguage.JAPANESE -> "接続中…"
+        AppLanguage.KOREAN -> "연결 중…"
+    }
+
+    val appModifierAiOk: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "已连接"
+        AppLanguage.ENGLISH -> "Connected"
+        AppLanguage.ARABIC -> "متصل بنجاح"
+        AppLanguage.PORTUGUESE -> "Conectado"
+        AppLanguage.SPANISH -> "Conectado"
+        AppLanguage.FRENCH -> "Connecté"
+        AppLanguage.GERMAN -> "Verbunden"
+        AppLanguage.RUSSIAN -> "Подключено"
+        AppLanguage.JAPANESE -> "接続済み"
+        AppLanguage.KOREAN -> "연결됨"
+    }
+
     val appModifierActivationValidity: String get() = when (Strings.lang) {
         AppLanguage.CHINESE -> "激活码有效期"
         AppLanguage.ENGLISH -> "Code validity"

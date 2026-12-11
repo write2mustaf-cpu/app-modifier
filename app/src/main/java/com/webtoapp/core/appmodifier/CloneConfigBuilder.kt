@@ -34,6 +34,15 @@ object CloneConfigBuilder {
             }
         }
 
+    fun requiredPermissions(config: AppModifyConfig): List<String> {
+        val needsNetwork = allWindows(config).any { window ->
+            window.buttons.any {
+                it.action == WindowActionType.AI_CHAT || it.action == WindowActionType.SHOW_HTML
+            }
+        }
+        return if (needsNetwork) listOf("android.permission.INTERNET") else emptyList()
+    }
+
     private fun allWindows(config: AppModifyConfig): List<AnnouncementWindow> = buildList {
         add(config.announcement.window)
         config.announcement.secondWindow?.let { add(it) }

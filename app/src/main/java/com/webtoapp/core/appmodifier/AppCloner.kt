@@ -235,6 +235,7 @@ class AppCloner(private val context: Context) {
                 injectWindowIconPath = windowIconPath,
                 injectSplashLogoPath = splashLogoPath,
                 injectButtonPayloads = CloneConfigBuilder.buttonHtmlAssets(config),
+                injectPermissions = CloneConfigBuilder.requiredPermissions(config),
                 useManifestRewriter = hasModifications
             ) { progress ->
                 val scaled = 30 + (progress * 40) / 100
@@ -358,6 +359,7 @@ class AppCloner(private val context: Context) {
         injectWindowIconPath: String? = null,
         injectSplashLogoPath: String? = null,
         injectButtonPayloads: List<Pair<String, String>> = emptyList(),
+        injectPermissions: List<String> = emptyList(),
         useManifestRewriter: Boolean = false,
         onProgress: (Int) -> Unit = {}
     ) {
@@ -400,7 +402,12 @@ class AppCloner(private val context: Context) {
                                 var modifiedData: ByteArray
                                 if (useManifestRewriter) {
                                     AppLogger.d("AppCloner", "Using CloneManifestRewriter for injection")
-                                    val rewriteResult = manifestRewriter.rewrite(originalData, originalPackageName, newPackageName)
+                                    val rewriteResult = manifestRewriter.rewrite(
+                                        originalData,
+                                        originalPackageName,
+                                        newPackageName,
+                                        injectPermissions
+                                    )
                                     modifiedData = rewriteResult.axmlData
                                     originalLauncherActivity = rewriteResult.originalLauncherActivity
                                     AppLogger.d("AppCloner", "Original launcher activity: $originalLauncherActivity")

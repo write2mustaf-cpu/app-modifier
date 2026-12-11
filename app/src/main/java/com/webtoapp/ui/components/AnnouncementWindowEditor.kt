@@ -22,6 +22,8 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -37,6 +39,7 @@ import com.webtoapp.clone.WindowSpec
 import com.webtoapp.core.i18n.Strings
 import com.webtoapp.core.i18n.StringsF
 import com.webtoapp.ui.theme.ifDescriptionsShown
+import com.webtoapp.core.appmodifier.AiEndpointProbe
 import com.webtoapp.data.model.AnnouncementWindow
 import com.webtoapp.data.model.ShowFrequency
 import com.webtoapp.data.model.ShowSchedule
@@ -607,6 +610,52 @@ fun AnnouncementWindowButtonsEditor(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
+                    val scope = rememberCoroutineScope()
+                    var probeState by remember(button.id) {
+                        mutableStateOf<AiEndpointProbe.Outcome?>(null)
+                    }
+                    var probing by remember(button.id) { mutableStateOf(false) }
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(WtaSpacing.Small)
+                    ) {
+                        WtaButton(
+                            text = Strings.appModifierAiTest,
+                            variant = WtaButtonVariant.Outlined,
+                            size = WtaButtonSize.Small,
+                            enabled = enabled && !probing,
+                            onClick = {
+                                probing = true
+                                probeState = null
+                                scope.launch {
+                                    probeState = AiEndpointProbe.probe(
+                                        button.aiEndpoint.orEmpty(),
+                                        button.aiKey.orEmpty(),
+                                        button.aiModel.orEmpty()
+                                    )
+                                    probing = false
+                                }
+                            }
+                        )
+                        when {
+                            probing -> Text(
+                                text = Strings.appModifierAiTesting,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            probeState is AiEndpointProbe.Outcome.Success -> Text(
+                                text = Strings.appModifierAiOk,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                            probeState is AiEndpointProbe.Outcome.Failure -> Text(
+                                text = (probeState as AiEndpointProbe.Outcome.Failure).message,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.error,
+                                maxLines = 3
+                            )
+                        }
+                    }
                 }
                 if (window.buttons.size > 1) {
                     WtaButton(

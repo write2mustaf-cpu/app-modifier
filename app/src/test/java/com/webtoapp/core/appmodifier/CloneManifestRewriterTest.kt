@@ -251,4 +251,63 @@ class CloneManifestRewriterTest {
             0x01010202 to "targetActivity"
         )
     }
+
+    @Test
+    fun requiredPermissionIsInjectedIntoTheManifest() {
+        val manifest = ManifestReader(
+            CloneManifestRewriter().rewrite(
+                sourceManifest,
+                "com.webtoapp.appmodifier",
+                "com.webtoapp.appmodifier.clone1",
+                listOf("android.permission.INTERNET")
+            ).axmlData
+        )
+        val permissions = manifest.elements("uses-permission")
+            .mapNotNull { it.attributes["name"] }
+        assertEquals(
+            "INTERNET must appear exactly once: $permissions",
+            1,
+            permissions.count { it == "android.permission.INTERNET" }
+        )
+    }
+
+    @Test
+    fun injectingAnAlreadyDeclaredPermissionDoesNotDuplicateIt() {
+        val once = CloneManifestRewriter().rewrite(
+            sourceManifest,
+            "com.webtoapp.appmodifier",
+            "com.webtoapp.appmodifier.clone1",
+            listOf("android.permission.INTERNET")
+        ).axmlData
+        val twice = CloneManifestRewriter().rewrite(
+            once,
+            "com.webtoapp.appmodifier",
+            "com.webtoapp.appmodifier.clone2",
+            listOf("android.permission.INTERNET")
+        ).axmlData
+        val permissions = ManifestReader(twice).elements("uses-permission")
+            .mapNotNull { it.attributes["name"] }
+        assertEquals(1, permissions.count { it == "android.permission.INTERNET" })
+    }
+
+    @Test
+    fun permissionIsAddedToAManifestThatNeverDeclaredIt() {
+        val before = ManifestReader(aliasManifest).elements("uses-permission")
+            .mapNotNull { it.attributes["name"] }
+        assertTrue(
+            "the alias fixture must not declare INTERNET, otherwise this test proves nothing: $before",
+            "android.permission.INTERNET" !in before
+        )
+
+        val after = ManifestReader(
+            CloneManifestRewriter().rewrite(
+                aliasManifest,
+                "com.example.aliasapp",
+                "com.example.aliasapp.clone1",
+                listOf("android.permission.INTERNET")
+            ).axmlData
+        ).elements("uses-permission").mapNotNull { it.attributes["name"] }
+
+        assertEquals(listOf("android.permission.INTERNET"), after)
+    }
 }

@@ -536,4 +536,49 @@ class CloneConfigBuilderTest {
             json.getAsJsonObject("announcement").getAsJsonObject("window").get("iconSize").asInt
         )
     }
+
+    @Test
+    fun networkPermissionsFollowTheConfiguredButtons() {
+        val offline = config(
+            announcement = Announcement(
+                window = AnnouncementWindow(
+                    buttons = listOf(WindowButtonSpec(id = "b", text = "OK"))
+                )
+            )
+        )
+        assertEquals(emptyList<String>(), CloneConfigBuilder.requiredPermissions(offline))
+
+        val ai = config(
+            announcement = Announcement(
+                window = AnnouncementWindow(
+                    buttons = listOf(
+                        WindowButtonSpec(id = "b", text = "AI", action = WindowActionType.AI_CHAT)
+                    )
+                )
+            )
+        )
+        assertEquals(
+            listOf("android.permission.INTERNET"),
+            CloneConfigBuilder.requiredPermissions(ai)
+        )
+
+        val html = config(
+            announcement = Announcement(
+                secondWindow = AnnouncementWindow(
+                    buttons = listOf(
+                        WindowButtonSpec(
+                            id = "b",
+                            text = "Help",
+                            action = WindowActionType.SHOW_HTML,
+                            htmlFile = "/files/help.html"
+                        )
+                    )
+                )
+            )
+        )
+        assertEquals(
+            listOf("android.permission.INTERNET"),
+            CloneConfigBuilder.requiredPermissions(html)
+        )
+    }
 }

@@ -36,10 +36,13 @@ class CloneManifestRewriter {
     fun rewrite(
         axmlData: ByteArray,
         originalPackage: String,
-        newPackage: String
+        newPackage: String,
+        requiredPermissions: List<String> = emptyList()
     ): RewriteResult {
         return try {
             val parsed = parseAxml(axmlData) ?: return RewriteResult(axmlData, null)
+
+            requiredPermissions.forEach { addPermissionIfMissing(parsed, it) }
 
             val expansions = findRelativeClassNames(parsed, originalPackage)
             if (expansions.isNotEmpty()) {
@@ -63,6 +66,82 @@ class CloneManifestRewriter {
             AppLogger.e(TAG, "Clone manifest rewrite failed", e)
             RewriteResult(axmlData, null)
         }
+    }
+
+    private fun addPermissionIfMissing(parsed: ParsedAxml, permission: String) {
+        val resourceMap = parsed.resourceMap ?: return
+        val nameAttrIndex = resourceMap.indexOf(ATTR_NAME)
+        if (nameAttrIndex < 0) {
+            AppLogger.e(TAG, "Cannot resolve android:name while adding $permission")
+            return
+        }
+        if (hasPermission(parsed, nameAttrIndex, permission)) return
+
+        val manifestStart = parsed.chunks.indexOfFirst { chunk ->
+            chunk.type == CHUNK_START_ELEMENT &&
+                parsed.stringPool.strings.getOrNull(readElementNameIndex(chunk)) == "manifest"
+        }
+        if (manifestStart < 0) {
+            AppLogger.e(TAG, "Cannot find <manifest> while adding $permission")
+            return
+        }
+
+        val androidNsIndex = getOrAddString(parsed.stringPool, "http://schemas.android.com/apk/res/android")
+        val elementNameIndex = getOrAddString(parsed.stringPool, "uses-permission")
+        val valueIndex = getOrAddString(parsed.stringPool, permission)
+
+        parsed.chunks.addAll(
+            manifestStart + 1,
+            listOf(
+                buildPermissionStartElement(androidNsIndex, elementNameIndex, nameAttrIndex, valueIndex),
+                buildEndElement(androidNsIndex, elementNameIndex)
+            )
+        )
+        AppLogger.d(TAG, "Added manifest permission $permission")
+    }
+
+    private fun hasPermission(parsed: ParsedAxml, nameAttrIndex: Int, permission: String): Boolean =
+        parsed.chunks.any { chunk ->
+            chunk.type == CHUNK_START_ELEMENT &&
+                parsed.stringPool.strings.getOrNull(readElementNameIndex(chunk)) == "uses-permission" &&
+                readStringAttribute(parsed, chunk, nameAttrIndex) == permission
+        }
+
+    private fun buildPermissionStartElement(
+        androidNsIndex: Int,
+        elementNameIndex: Int,
+        nameAttrIndex: Int,
+        valueIndex: Int
+    ): Chunk {
+        val attrSize = 20
+        val headerSize = 16
+        val chunkSize = 36 + attrSize
+
+        val buffer = ByteBuffer.allocate(chunkSize).order(ByteOrder.LITTLE_ENDIAN)
+
+        buffer.putShort(CHUNK_START_ELEMENT.toShort())
+        buffer.putShort(headerSize.toShort())
+        buffer.putInt(chunkSize)
+        buffer.putInt(0)
+        buffer.putInt(-1)
+        buffer.putInt(-1)
+        buffer.putInt(elementNameIndex)
+        buffer.putShort(20.toShort())
+        buffer.putShort(attrSize.toShort())
+        buffer.putShort(1.toShort())
+        buffer.putShort(0)
+        buffer.putShort(0)
+        buffer.putShort(0)
+
+        buffer.putInt(androidNsIndex)
+        buffer.putInt(nameAttrIndex)
+        buffer.putInt(valueIndex)
+        buffer.putShort(8)
+        buffer.put(0)
+        buffer.put(0x03)
+        buffer.putInt(valueIndex)
+
+        return Chunk(CHUNK_START_ELEMENT, 0, chunkSize, buffer.array())
     }
 
     private fun findOriginalLauncherActivity(parsed: ParsedAxml, originalPackage: String): String? {
