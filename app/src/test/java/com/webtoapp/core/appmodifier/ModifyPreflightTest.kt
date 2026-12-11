@@ -4,6 +4,7 @@ import com.webtoapp.core.activation.ActivationCode
 import com.webtoapp.core.activation.ActivationCodeType
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -14,6 +15,7 @@ class ModifyPreflightTest {
         packageName: String = "com.example.clone",
         packageInstalled: Boolean = false,
         activationEnabled: Boolean = false,
+        activationRequireEveryTime: Boolean = false,
         codes: List<ActivationCode> = emptyList(),
         remoteEnabled: Boolean = false,
         splashEnabled: Boolean = false,
@@ -24,9 +26,20 @@ class ModifyPreflightTest {
         showOnNoNetwork: Boolean = false,
         now: Long = 1_800_000_000_000L
     ) = ModifyPreflight.check(
-        appName, packageName, packageInstalled, activationEnabled, codes, remoteEnabled,
-        splashEnabled, splashMediaPath, announcementEnabled, announcementTitle,
-        showOnLaunch, showOnNoNetwork, now
+        appName = appName,
+        packageName = packageName,
+        packageInstalled = packageInstalled,
+        activationEnabled = activationEnabled,
+        activationRequireEveryTime = activationRequireEveryTime,
+        codes = codes,
+        remoteEnabled = remoteEnabled,
+        splashEnabled = splashEnabled,
+        splashMediaPath = splashMediaPath,
+        announcementEnabled = announcementEnabled,
+        announcementTitle = announcementTitle,
+        announcementShowOnLaunch = showOnLaunch,
+        announcementShowOnNoNetwork = showOnNoNetwork,
+        now = now
     )
 
     @Test
@@ -121,6 +134,33 @@ class ModifyPreflightTest {
             )
         )
         assertTrue(fixed.none { it.code == PreflightCode.ACTIVATION_TIME_LIMIT_MISSING })
+    }
+
+    @Test
+    fun usageLimitedCodeWithoutCountIsError() {
+        val issues = check(
+            activationEnabled = true,
+            codes = listOf(ActivationCode(code = "U", type = ActivationCodeType.USAGE_LIMITED))
+        )
+        assertTrue(issues.any { it.code == PreflightCode.ACTIVATION_USAGE_LIMIT_MISSING })
+        assertTrue(ModifyPreflight.hasErrors(issues))
+    }
+
+    @Test
+    fun useCountWithEveryLaunchIsAWarning() {
+        val issues = check(
+            activationEnabled = true,
+            activationRequireEveryTime = true,
+            codes = listOf(
+                ActivationCode(code = "U", type = ActivationCodeType.USAGE_LIMITED, usageLimit = 5)
+            )
+        )
+        val warning = issues.firstOrNull {
+            it.code == PreflightCode.ACTIVATION_USAGE_LIMIT_WITH_EVERY_TIME
+        }
+        assertNotNull(warning)
+        assertEquals(PreflightSeverity.WARNING, warning!!.severity)
+        assertFalse(ModifyPreflight.hasErrors(issues))
     }
 
     @Test

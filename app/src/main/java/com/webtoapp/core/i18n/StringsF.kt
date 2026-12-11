@@ -472,6 +472,36 @@ object StringsF {
         }
     }
 
+    val reviewIssueUsageLimitMissing: (Int) -> String get() = { count ->
+        when (Strings.lang) {
+            AppLanguage.CHINESE -> "限次数激活码没有设置次数：%d".replace("%d", count.toString())
+            AppLanguage.ENGLISH -> "Usage-limited codes without a use count: %d".replace("%d", count.toString())
+            AppLanguage.ARABIC -> "رموز محددة بعدد استخدامات بدون عدد: %d".replace("%d", count.toString())
+            AppLanguage.PORTUGUESE -> "Códigos com limite de uso sem contagem: %d".replace("%d", count.toString())
+            AppLanguage.SPANISH -> "Códigos con límite de uso sin cantidad: %d".replace("%d", count.toString())
+            AppLanguage.FRENCH -> "Codes à usage limité sans nombre d'utilisations : %d".replace("%d", count.toString())
+            AppLanguage.GERMAN -> "Nutzungsbegrenzte Codes ohne Anzahl: %d".replace("%d", count.toString())
+            AppLanguage.RUSSIAN -> "Коды с лимитом использований без числа: %d".replace("%d", count.toString())
+            AppLanguage.JAPANESE -> "回数が未設定の回数制限コード：%d".replace("%d", count.toString())
+            AppLanguage.KOREAN -> "횟수가 없는 횟수 제한 코드: %d".replace("%d", count.toString())
+        }
+    }
+
+    val reviewIssueUsageLimitEveryTime: (Int) -> String get() = { count ->
+        when (Strings.lang) {
+            AppLanguage.CHINESE -> "开启每次启动都要激活码时，每次启动都会消耗一次使用次数：%d".replace("%d", count.toString())
+            AppLanguage.ENGLISH -> "Codes with a use count while the code is required on every launch burn one use per launch: %d".replace("%d", count.toString())
+            AppLanguage.ARABIC -> "رموز بعدد استخدامات مع طلب الرمز عند كل فتح تستهلك استخدامًا في كل فتح: %d".replace("%d", count.toString())
+            AppLanguage.PORTUGUESE -> "Códigos com contagem de uso e pedido em cada abertura gastam um uso por abertura: %d".replace("%d", count.toString())
+            AppLanguage.SPANISH -> "Códigos con límite de uso y petición en cada apertura gastan un uso por apertura: %d".replace("%d", count.toString())
+            AppLanguage.FRENCH -> "Les codes à usage limité demandés à chaque lancement consomment une utilisation par lancement : %d".replace("%d", count.toString())
+            AppLanguage.GERMAN -> "Codes mit Nutzungsanzahl, die bei jedem Start verlangt werden, verbrauchen pro Start eine Nutzung: %d".replace("%d", count.toString())
+            AppLanguage.RUSSIAN -> "Коды с лимитом использований, запрашиваемые при каждом запуске, тратят одно использование за запуск: %d".replace("%d", count.toString())
+            AppLanguage.JAPANESE -> "起動のたびに要求する回数制限コードは起動ごとに1回消費します：%d".replace("%d", count.toString())
+            AppLanguage.KOREAN -> "실행할 때마다 요구하는 횟수 제한 코드는 실행마다 1회씩 소모합니다: %d".replace("%d", count.toString())
+        }
+    }
+
     val reviewIssueSplashNoMedia: String get() = when (Strings.lang) {
         AppLanguage.CHINESE -> "已开启启动画面，但没有图片或视频"
         AppLanguage.ENGLISH -> "Splash is on with no image or video"

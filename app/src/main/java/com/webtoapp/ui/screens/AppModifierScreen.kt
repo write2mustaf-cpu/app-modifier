@@ -818,6 +818,7 @@ private fun AppModifyContent(
         packageName = trimmedPackageName,
         packageInstalled = packageNameInstalled,
         activationEnabled = editState.activationEnabled,
+        activationRequireEveryTime = editState.activationRequireEveryTime,
         codes = editState.activationCodes,
         remoteEnabled = editState.activationRemoteConfig.enabled,
         splashEnabled = editState.splashEnabled,
@@ -1055,6 +1056,8 @@ private fun preflightMessage(issue: PreflightIssue): String = when (issue.code) 
     PreflightCode.ACTIVATION_EXPIRED_CODES -> StringsF.reviewIssueExpiredCodes(issue.count)
     PreflightCode.ACTIVATION_INVALID_WINDOW -> StringsF.reviewIssueInvalidWindow(issue.count)
     PreflightCode.ACTIVATION_TIME_LIMIT_MISSING -> StringsF.reviewIssueTimeLimitMissing(issue.count)
+    PreflightCode.ACTIVATION_USAGE_LIMIT_MISSING -> StringsF.reviewIssueUsageLimitMissing(issue.count)
+    PreflightCode.ACTIVATION_USAGE_LIMIT_WITH_EVERY_TIME -> StringsF.reviewIssueUsageLimitEveryTime(issue.count)
     PreflightCode.SPLASH_NO_MEDIA -> StringsF.reviewIssueSplashNoMedia
     PreflightCode.ANNOUNCEMENT_NO_TITLE -> StringsF.reviewIssueAnnouncementNoTitle
     PreflightCode.ANNOUNCEMENT_NEVER_SHOWN -> StringsF.reviewIssueAnnouncementNeverShown

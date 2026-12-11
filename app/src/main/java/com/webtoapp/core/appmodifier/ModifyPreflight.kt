@@ -2,6 +2,7 @@ package com.webtoapp.core.appmodifier
 
 import com.webtoapp.core.activation.ActivationCode
 import com.webtoapp.core.activation.offersRemainingDays
+import com.webtoapp.core.activation.offersUsageLimit
 
 enum class PreflightSeverity { ERROR, WARNING }
 
@@ -20,6 +21,8 @@ enum class PreflightCode {
     ACTIVATION_EXPIRED_CODES,
     ACTIVATION_INVALID_WINDOW,
     ACTIVATION_TIME_LIMIT_MISSING,
+    ACTIVATION_USAGE_LIMIT_MISSING,
+    ACTIVATION_USAGE_LIMIT_WITH_EVERY_TIME,
     SPLASH_NO_MEDIA,
     ANNOUNCEMENT_NO_TITLE,
     ANNOUNCEMENT_NEVER_SHOWN
@@ -32,6 +35,7 @@ object ModifyPreflight {
         packageName: String,
         packageInstalled: Boolean,
         activationEnabled: Boolean,
+        activationRequireEveryTime: Boolean = false,
         codes: List<ActivationCode>,
         remoteEnabled: Boolean,
         splashEnabled: Boolean,
@@ -100,6 +104,26 @@ object ModifyPreflight {
                     PreflightCode.ACTIVATION_TIME_LIMIT_MISSING,
                     PreflightSeverity.ERROR,
                     noTimeLimit
+                )
+            }
+
+            val noUsageLimit = codes.count {
+                it.type.offersUsageLimit() && (it.usageLimit == null || it.usageLimit <= 0)
+            }
+            if (noUsageLimit > 0) {
+                issues += PreflightIssue(
+                    PreflightCode.ACTIVATION_USAGE_LIMIT_MISSING,
+                    PreflightSeverity.ERROR,
+                    noUsageLimit
+                )
+            }
+
+            val limitedByUses = codes.count { (it.usageLimit ?: 0) > 0 }
+            if (activationRequireEveryTime && limitedByUses > 0) {
+                issues += PreflightIssue(
+                    PreflightCode.ACTIVATION_USAGE_LIMIT_WITH_EVERY_TIME,
+                    PreflightSeverity.WARNING,
+                    limitedByUses
                 )
             }
         }

@@ -14,6 +14,10 @@ data class RemainingDaysNotice(
 fun ActivationCodeType.offersRemainingDays(): Boolean =
     this == ActivationCodeType.TIME_LIMITED || this == ActivationCodeType.COMBINED
 
+/** Usage-limited and combined cards are the ones that carry a use counter. */
+fun ActivationCodeType.offersUsageLimit(): Boolean =
+    this == ActivationCodeType.USAGE_LIMITED || this == ActivationCodeType.COMBINED
+
 private const val HOUR_MS = 60L * 60L * 1000L
 private const val DAY_MS = 24L * HOUR_MS
 
