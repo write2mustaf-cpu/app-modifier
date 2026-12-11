@@ -1379,6 +1379,97 @@ object StringsE {
         AppLanguage.KOREAN -> "키가 생성된 APK에 포함됩니다. 제한된 키를 사용하세요."
     }
 
+    val appModifierHistory: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "最近构建"
+        AppLanguage.ENGLISH -> "Recent builds"
+        AppLanguage.ARABIC -> "آخر ما بنيته"
+        AppLanguage.PORTUGUESE -> "Builds recentes"
+        AppLanguage.SPANISH -> "Builds recientes"
+        AppLanguage.FRENCH -> "Builds récents"
+        AppLanguage.GERMAN -> "Letzte Builds"
+        AppLanguage.RUSSIAN -> "Последние сборки"
+        AppLanguage.JAPANESE -> "最近のビルド"
+        AppLanguage.KOREAN -> "최근 빌드"
+    }
+
+    val appModifierHistoryShare: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "分享"
+        AppLanguage.ENGLISH -> "Share"
+        AppLanguage.ARABIC -> "مشاركة"
+        AppLanguage.PORTUGUESE -> "Compartilhar"
+        AppLanguage.SPANISH -> "Compartir"
+        AppLanguage.FRENCH -> "Partager"
+        AppLanguage.GERMAN -> "Teilen"
+        AppLanguage.RUSSIAN -> "Поделиться"
+        AppLanguage.JAPANESE -> "共有"
+        AppLanguage.KOREAN -> "공유"
+    }
+
+    val appModifierHistoryDelete: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "删除"
+        AppLanguage.ENGLISH -> "Delete"
+        AppLanguage.ARABIC -> "حذف"
+        AppLanguage.PORTUGUESE -> "Excluir"
+        AppLanguage.SPANISH -> "Eliminar"
+        AppLanguage.FRENCH -> "Supprimer"
+        AppLanguage.GERMAN -> "Löschen"
+        AppLanguage.RUSSIAN -> "Удалить"
+        AppLanguage.JAPANESE -> "削除"
+        AppLanguage.KOREAN -> "삭제"
+    }
+
+    val appModifierIconPosition: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "图标位置"
+        AppLanguage.ENGLISH -> "Icon position"
+        AppLanguage.ARABIC -> "موضع الأيقونة"
+        AppLanguage.PORTUGUESE -> "Posição do ícone"
+        AppLanguage.SPANISH -> "Posición del icono"
+        AppLanguage.FRENCH -> "Position de l'icône"
+        AppLanguage.GERMAN -> "Symbolposition"
+        AppLanguage.RUSSIAN -> "Положение значка"
+        AppLanguage.JAPANESE -> "アイコンの位置"
+        AppLanguage.KOREAN -> "아이콘 위치"
+    }
+
+    val appModifierIconTop: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "上方"
+        AppLanguage.ENGLISH -> "Above the title"
+        AppLanguage.ARABIC -> "أعلى العنوان"
+        AppLanguage.PORTUGUESE -> "Acima do título"
+        AppLanguage.SPANISH -> "Encima del título"
+        AppLanguage.FRENCH -> "Au-dessus du titre"
+        AppLanguage.GERMAN -> "Über dem Titel"
+        AppLanguage.RUSSIAN -> "Над заголовком"
+        AppLanguage.JAPANESE -> "タイトルの上"
+        AppLanguage.KOREAN -> "제목 위"
+    }
+
+    val appModifierIconLeft: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "左侧"
+        AppLanguage.ENGLISH -> "Beside the title"
+        AppLanguage.ARABIC -> "بجانب العنوان"
+        AppLanguage.PORTUGUESE -> "Ao lado do título"
+        AppLanguage.SPANISH -> "Junto al título"
+        AppLanguage.FRENCH -> "À côté du titre"
+        AppLanguage.GERMAN -> "Neben dem Titel"
+        AppLanguage.RUSSIAN -> "Рядом с заголовком"
+        AppLanguage.JAPANESE -> "タイトルの横"
+        AppLanguage.KOREAN -> "제목 옆"
+    }
+
+    val appModifierIconSize: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "图标大小 (dp)"
+        AppLanguage.ENGLISH -> "Icon size (dp)"
+        AppLanguage.ARABIC -> "حجم الأيقونة (dp)"
+        AppLanguage.PORTUGUESE -> "Tamanho do ícone (dp)"
+        AppLanguage.SPANISH -> "Tamaño del icono (dp)"
+        AppLanguage.FRENCH -> "Taille de l'icône (dp)"
+        AppLanguage.GERMAN -> "Symbolgröße (dp)"
+        AppLanguage.RUSSIAN -> "Размер значка (dp)"
+        AppLanguage.JAPANESE -> "アイコンサイズ (dp)"
+        AppLanguage.KOREAN -> "아이콘 크기 (dp)"
+    }
+
     val appModifierActivationValidity: String get() = when (Strings.lang) {
         AppLanguage.CHINESE -> "激活码有效期"
         AppLanguage.ENGLISH -> "Code validity"

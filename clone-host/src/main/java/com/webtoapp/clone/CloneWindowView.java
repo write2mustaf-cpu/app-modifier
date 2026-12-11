@@ -81,16 +81,14 @@ public class CloneWindowView {
             shell.addView(countdownView, params);
         }
 
-        if (spec.showIcon && !spec.iconAsset.isEmpty()) {
-            ImageView icon = new ImageView(context);
-            icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            try {
-                icon.setImageBitmap(android.graphics.BitmapFactory.decodeStream(
-                        context.getAssets().open(spec.iconAsset)));
-            } catch (Exception e) {
-                icon.setVisibility(View.GONE);
-            }
-            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(dp(56), dp(56));
+        boolean hasIcon = spec.showIcon && !spec.iconAsset.isEmpty();
+        boolean iconInline = hasIcon && "LEFT".equalsIgnoreCase(spec.iconPosition)
+                && !TextUtils.isEmpty(spec.title);
+
+        if (hasIcon && !iconInline) {
+            ImageView icon = buildIcon(context, spec);
+            LinearLayout.LayoutParams params =
+                    new LinearLayout.LayoutParams(dp(spec.iconSizeDp), dp(spec.iconSizeDp));
             params.gravity = Gravity.CENTER_HORIZONTAL;
             params.bottomMargin = dp(12);
             column.addView(icon, params);
@@ -102,12 +100,34 @@ public class CloneWindowView {
             title.setTextColor(onSurface);
             title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
             title.setTypeface(Typeface.DEFAULT_BOLD);
-            title.setGravity(Gravity.CENTER_HORIZONTAL);
-            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT);
-            params.bottomMargin = dp(8);
-            column.addView(title, params);
+            title.setGravity(iconInline ? Gravity.START : Gravity.CENTER_HORIZONTAL);
+
+            if (iconInline) {
+                LinearLayout row = new LinearLayout(context);
+                row.setOrientation(LinearLayout.HORIZONTAL);
+                row.setGravity(Gravity.CENTER_VERTICAL);
+
+                ImageView icon = buildIcon(context, spec);
+                int size = Math.min(dp(spec.iconSizeDp), dp(64));
+                LinearLayout.LayoutParams iconParams =
+                        new LinearLayout.LayoutParams(size, size);
+                iconParams.rightMargin = dp(12);
+                row.addView(icon, iconParams);
+                row.addView(title, new LinearLayout.LayoutParams(0,
+                        LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+
+                LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT);
+                params.bottomMargin = dp(8);
+                column.addView(row, params);
+            } else {
+                LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT);
+                params.bottomMargin = dp(8);
+                column.addView(title, params);
+            }
         }
 
         if (!TextUtils.isEmpty(spec.content)) {
@@ -253,6 +273,19 @@ public class CloneWindowView {
 
     public View root() {
         return contentRoot;
+    }
+
+
+    private ImageView buildIcon(Context context, WindowSpec spec) {
+        ImageView icon = new ImageView(context);
+        icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        try {
+            icon.setImageBitmap(android.graphics.BitmapFactory.decodeStream(
+                    context.getAssets().open(spec.iconAsset)));
+        } catch (Exception e) {
+            icon.setVisibility(View.GONE);
+        }
+        return icon;
     }
 
     private int dp(int value) {

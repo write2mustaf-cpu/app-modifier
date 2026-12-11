@@ -44,6 +44,7 @@ import com.webtoapp.data.model.WindowActionType
 import com.webtoapp.data.model.WindowAnimationStyle
 import com.webtoapp.data.model.WindowButtonSpec
 import com.webtoapp.data.model.WindowButtonStyle
+import com.webtoapp.data.model.WindowIconPosition
 import com.webtoapp.data.model.WindowTheme
 import com.webtoapp.ui.design.WtaButton
 import com.webtoapp.ui.design.WtaButtonSize
@@ -392,6 +393,36 @@ fun AnnouncementWindowDesignGroup(
             enabled = enabled,
             onClick = onPickIcon
         )
+
+        if (window.iconPath != null) {
+            Text(
+                text = Strings.appModifierIconPosition,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.primary
+            )
+            WtaSegmentedRow(
+                options = listOf(Strings.appModifierIconTop, Strings.appModifierIconLeft),
+                selectedIndex = if (window.iconPosition == WindowIconPosition.LEFT) 1 else 0,
+                enabled = enabled,
+                onSelect = { selected ->
+                    onWindowChange(
+                        window.copy(
+                            iconPosition = if (selected == 1) {
+                                WindowIconPosition.LEFT
+                            } else {
+                                WindowIconPosition.TOP
+                            }
+                        )
+                    )
+                }
+            )
+            NumericField(
+                label = Strings.appModifierIconSize,
+                value = window.iconSizeDp,
+                enabled = enabled,
+                onChange = { onWindowChange(window.copy(iconSizeDp = it.coerceIn(24, 160))) }
+            )
+        }
     }
 
     colorTarget?.let { target ->

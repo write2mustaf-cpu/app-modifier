@@ -73,6 +73,8 @@ import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
 import com.webtoapp.core.apkbuilder.ApkInstaller
 import com.webtoapp.core.appmodifier.AppCloner
+import com.webtoapp.core.appmodifier.BuildHistoryStore
+import com.webtoapp.core.appmodifier.BuildRecord
 import com.webtoapp.core.appmodifier.ModifierDraftStore
 import com.webtoapp.core.appmodifier.ModifierPresetCodec
 import com.webtoapp.core.appmodifier.ModifyPreflight
@@ -143,6 +145,9 @@ fun AppModifierScreen(
     var searchQuery by rememberSaveable { mutableStateOf("") }
     var filterName by rememberSaveable { mutableStateOf(AppFilterType.USER.name) }
     var sortName by rememberSaveable { mutableStateOf(AppSortMode.NAME.name) }
+    val historyStore = remember { BuildHistoryStore(context) }
+    val historySnackbar = remember { SnackbarHostState() }
+    var buildHistory by remember { mutableStateOf<List<BuildRecord>>(emptyList()) }
 
     val filterType = runCatching { AppFilterType.valueOf(filterName) }.getOrDefault(AppFilterType.USER)
     val sortMode = runCatching { AppSortMode.valueOf(sortName) }.getOrDefault(AppSortMode.NAME)
@@ -164,6 +169,7 @@ fun AppModifierScreen(
     }
 
     LaunchedEffect(Unit) {
+        buildHistory = withContext(Dispatchers.IO) { historyStore.load() }
         reload()
     }
 
@@ -200,6 +206,7 @@ fun AppModifierScreen(
     WtaScreen(
         title = Strings.appIconModifier,
         subtitle = Strings.appModifierSubtitle,
+        snackbarHostState = historySnackbar,
         onBack = onBack,
         actions = {
             IconButton(
@@ -257,6 +264,31 @@ fun AppModifierScreen(
                     contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
+                    if (buildHistory.isNotEmpty()) {
+                        item {
+                            BuildHistoryCard(
+                                records = buildHistory,
+                                onInstall = { record ->
+                                    val result = ApkInstaller.install(context, File(record.apkPath))
+                                    if (result == ApkInstaller.Result.PermissionDenied) {
+                                        ApkInstaller.openUnknownSourcesSettings(context)
+                                    } else if (result != ApkInstaller.Result.Launched) {
+                                        scope.launch {
+                                            historySnackbar.showSnackbar(Strings.installFailedDetail)
+                                        }
+                                    }
+                                },
+                                onRemove = { record ->
+                                    scope.launch {
+                                        buildHistory = withContext(Dispatchers.IO) {
+                                            historyStore.remove(record.id)
+                                        }
+                                    }
+                                }
+                            )
+                        }
+                    }
+
                     item {
                         WtaTextField(
                             value = searchQuery,
@@ -651,6 +683,15 @@ fun AppModifyFullScreen(
             scope.launch {
                 when (result) {
                     is AppModifyResult.CloneSuccess -> {
+                        withContext(Dispatchers.IO) {
+                            runCatching {
+                                BuildHistoryStore(context).add(
+                                    appName = resolvedApp.appName,
+                                    packageName = resolvedApp.packageName,
+                                    apkPath = result.apkPath
+                                )
+                            }
+                        }
                         val install = result.install
                         when {
                             install == null -> runInstall(result.apkPath)

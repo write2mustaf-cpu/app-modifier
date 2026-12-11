@@ -14,6 +14,7 @@ import com.webtoapp.data.model.SplashType
 import com.webtoapp.data.model.WindowActionType
 import com.webtoapp.data.model.WindowButtonSpec
 import com.webtoapp.data.model.WindowButtonStyle
+import com.webtoapp.data.model.WindowIconPosition
 import com.webtoapp.data.model.WindowTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -505,6 +506,34 @@ class CloneConfigBuilderTest {
         assertEquals(
             listOf("/files/a.html" to "clone_button_btn0.html", "/files/b.html" to "clone_button_btn1.html"),
             assets
+        )
+    }
+
+    @Test
+    fun windowIconSizeAndPositionAreExported() {
+        val window = AnnouncementWindow(
+            title = "Menu",
+            showIcon = true,
+            iconSizeDp = 96,
+            iconPosition = WindowIconPosition.LEFT
+        )
+        val json = JsonParser.parseString(
+            CloneConfigBuilder.buildJson(config(announcement = Announcement(window = window)))
+        ).asJsonObject
+        val exported = json.getAsJsonObject("announcement").getAsJsonObject("window")
+        assertEquals(96, exported.get("iconSize").asInt)
+        assertEquals("LEFT", exported.get("iconPosition").asString)
+    }
+
+    @Test
+    fun windowIconSizeIsClampedToTheRenderRange() {
+        val window = AnnouncementWindow(showIcon = true, iconSizeDp = 900)
+        val json = JsonParser.parseString(
+            CloneConfigBuilder.buildJson(config(announcement = Announcement(window = window)))
+        ).asJsonObject
+        assertEquals(
+            160,
+            json.getAsJsonObject("announcement").getAsJsonObject("window").get("iconSize").asInt
         )
     }
 }

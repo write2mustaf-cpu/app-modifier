@@ -69,6 +69,8 @@ data class AnnouncementWindow(
     val closable: Boolean = true,
     val showIcon: Boolean = true,
     val iconPath: String? = null,
+    val iconSizeDp: Int = 56,
+    val iconPosition: WindowIconPosition = WindowIconPosition.TOP,
     val inputHint: String = "",
     val inputSecret: Boolean = false,
     val buttons: List<WindowButtonSpec> = defaultButtons()
@@ -79,6 +81,8 @@ data class AnnouncementWindow(
         )
     }
 }
+
+enum class WindowIconPosition { TOP, LEFT }
 
 enum class ShowFrequency { ONCE, EVERY_LAUNCH, INTERVAL }
 

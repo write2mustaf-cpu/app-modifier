@@ -46,6 +46,8 @@ public class WindowSpec {
     public boolean closable = true;
     public boolean showIcon = true;
     public String iconAsset = "";
+    public int iconSizeDp = 56;
+    public String iconPosition = "TOP";
     public String title = "";
     public String content = "";
     public boolean contentIsHtml = false;
@@ -91,6 +93,8 @@ public class WindowSpec {
         spec.closable = json.optBoolean("closable", true);
         spec.showIcon = json.optBoolean("showIcon", true);
         spec.iconAsset = json.optString("iconAsset", "");
+        spec.iconSizeDp = clamp(json.optInt("iconSize", 56), 24, 160);
+        spec.iconPosition = json.optString("iconPosition", "TOP");
         spec.title = json.optString("title", "");
         spec.content = json.optString("content", "");
         spec.contentIsHtml = json.optBoolean("contentIsHtml", false);
@@ -153,6 +157,8 @@ public class WindowSpec {
             json.put("closable", closable);
             json.put("showIcon", showIcon);
             json.put("iconAsset", iconAsset);
+            json.put("iconSize", iconSizeDp);
+            json.put("iconPosition", iconPosition);
             json.put("title", title);
             json.put("content", content);
             json.put("contentIsHtml", contentIsHtml);

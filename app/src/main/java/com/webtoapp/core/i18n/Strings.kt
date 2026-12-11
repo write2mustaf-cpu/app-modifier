@@ -933,6 +933,13 @@ object Strings {
     val appModifierAiKey: String get() = StringsE.appModifierAiKey
     val appModifierAiPrompt: String get() = StringsE.appModifierAiPrompt
     val appModifierAiKeyWarning: String get() = StringsE.appModifierAiKeyWarning
+    val appModifierHistory: String get() = StringsE.appModifierHistory
+    val appModifierHistoryShare: String get() = StringsE.appModifierHistoryShare
+    val appModifierHistoryDelete: String get() = StringsE.appModifierHistoryDelete
+    val appModifierIconPosition: String get() = StringsE.appModifierIconPosition
+    val appModifierIconTop: String get() = StringsE.appModifierIconTop
+    val appModifierIconLeft: String get() = StringsE.appModifierIconLeft
+    val appModifierIconSize: String get() = StringsE.appModifierIconSize
     val appModifierActivationValidity: String get() = StringsE.appModifierActivationValidity
     val appModifierActivationStartsAt: String get() = StringsE.appModifierActivationStartsAt
     val appModifierActivationMessages: String get() = StringsE.appModifierActivationMessages

@@ -240,6 +240,8 @@ object CloneConfigBuilder {
         json.addProperty("closable", window.closable)
         json.addProperty("showIcon", window.showIcon)
         json.addProperty("iconAsset", iconAsset)
+        json.addProperty("iconSize", window.iconSizeDp.coerceIn(24, 160))
+        json.addProperty("iconPosition", window.iconPosition.name)
         json.addProperty("title", window.title)
         json.addProperty("content", window.content)
         json.addProperty("contentIsHtml", window.contentIsHtml)
