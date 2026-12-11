@@ -1417,6 +1417,162 @@ object StringsE {
         AppLanguage.KOREAN -> "앱 정보"
     }
 
+    val appModifierQuickSettings: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "快速设置"
+        AppLanguage.ENGLISH -> "Quick settings"
+        AppLanguage.ARABIC -> "إعدادات سريعة"
+        AppLanguage.PORTUGUESE -> "Configurações rápidas"
+        AppLanguage.SPANISH -> "Ajustes rápidos"
+        AppLanguage.FRENCH -> "Réglages rapides"
+        AppLanguage.GERMAN -> "Schnelleinstellungen"
+        AppLanguage.RUSSIAN -> "Быстрые настройки"
+        AppLanguage.JAPANESE -> "クイック設定"
+        AppLanguage.KOREAN -> "빠른 설정"
+    }
+
+    val appModifierAllSettings: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "全部设置"
+        AppLanguage.ENGLISH -> "All settings"
+        AppLanguage.ARABIC -> "كل الإعدادات"
+        AppLanguage.PORTUGUESE -> "Todas as configurações"
+        AppLanguage.SPANISH -> "Todos los ajustes"
+        AppLanguage.FRENCH -> "Tous les réglages"
+        AppLanguage.GERMAN -> "Alle Einstellungen"
+        AppLanguage.RUSSIAN -> "Все настройки"
+        AppLanguage.JAPANESE -> "すべての設定"
+        AppLanguage.KOREAN -> "모든 설정"
+    }
+
+    val appModifierAppearance: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "外观"
+        AppLanguage.ENGLISH -> "Appearance"
+        AppLanguage.ARABIC -> "المظهر"
+        AppLanguage.PORTUGUESE -> "Aparência"
+        AppLanguage.SPANISH -> "Apariencia"
+        AppLanguage.FRENCH -> "Apparence"
+        AppLanguage.GERMAN -> "Darstellung"
+        AppLanguage.RUSSIAN -> "Оформление"
+        AppLanguage.JAPANESE -> "外観"
+        AppLanguage.KOREAN -> "모양"
+    }
+
+    val appModifierDisplayMode: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "显示模式"
+        AppLanguage.ENGLISH -> "Display mode"
+        AppLanguage.ARABIC -> "وضع العرض"
+        AppLanguage.PORTUGUESE -> "Modo de exibição"
+        AppLanguage.SPANISH -> "Modo de visualización"
+        AppLanguage.FRENCH -> "Mode d’affichage"
+        AppLanguage.GERMAN -> "Anzeigemodus"
+        AppLanguage.RUSSIAN -> "Режим отображения"
+        AppLanguage.JAPANESE -> "表示モード"
+        AppLanguage.KOREAN -> "표시 모드"
+    }
+
+    val appModifierAccentColor: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "强调色"
+        AppLanguage.ENGLISH -> "Accent color"
+        AppLanguage.ARABIC -> "لون التمييز"
+        AppLanguage.PORTUGUESE -> "Cor de destaque"
+        AppLanguage.SPANISH -> "Color de acento"
+        AppLanguage.FRENCH -> "Couleur d’accent"
+        AppLanguage.GERMAN -> "Akzentfarbe"
+        AppLanguage.RUSSIAN -> "Акцентный цвет"
+        AppLanguage.JAPANESE -> "アクセントカラー"
+        AppLanguage.KOREAN -> "강조 색상"
+    }
+
+    val appModifierFontSize: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "字体大小"
+        AppLanguage.ENGLISH -> "Font size"
+        AppLanguage.ARABIC -> "حجم الخط"
+        AppLanguage.PORTUGUESE -> "Tamanho da fonte"
+        AppLanguage.SPANISH -> "Tamaño de fuente"
+        AppLanguage.FRENCH -> "Taille de police"
+        AppLanguage.GERMAN -> "Schriftgröße"
+        AppLanguage.RUSSIAN -> "Размер шрифта"
+        AppLanguage.JAPANESE -> "文字サイズ"
+        AppLanguage.KOREAN -> "글꼴 크기"
+    }
+
+    val appModifierCornerStyle: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "圆角样式"
+        AppLanguage.ENGLISH -> "Corner style"
+        AppLanguage.ARABIC -> "شكل الزوايا"
+        AppLanguage.PORTUGUESE -> "Estilo dos cantos"
+        AppLanguage.SPANISH -> "Estilo de esquinas"
+        AppLanguage.FRENCH -> "Style des coins"
+        AppLanguage.GERMAN -> "Eckenstil"
+        AppLanguage.RUSSIAN -> "Скругление углов"
+        AppLanguage.JAPANESE -> "角のスタイル"
+        AppLanguage.KOREAN -> "모서리 스타일"
+    }
+
+    val appModifierLanguageSection: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "语言"
+        AppLanguage.ENGLISH -> "Language"
+        AppLanguage.ARABIC -> "اللغة"
+        AppLanguage.PORTUGUESE -> "Idioma"
+        AppLanguage.SPANISH -> "Idioma"
+        AppLanguage.FRENCH -> "Langue"
+        AppLanguage.GERMAN -> "Sprache"
+        AppLanguage.RUSSIAN -> "Язык"
+        AppLanguage.JAPANESE -> "言語"
+        AppLanguage.KOREAN -> "언어"
+    }
+
+    val appModifierBehaviorSection: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "交互"
+        AppLanguage.ENGLISH -> "Interaction"
+        AppLanguage.ARABIC -> "التفاعل"
+        AppLanguage.PORTUGUESE -> "Interação"
+        AppLanguage.SPANISH -> "Interacción"
+        AppLanguage.FRENCH -> "Interaction"
+        AppLanguage.GERMAN -> "Interaktion"
+        AppLanguage.RUSSIAN -> "Взаимодействие"
+        AppLanguage.JAPANESE -> "操作"
+        AppLanguage.KOREAN -> "상호작용"
+    }
+
+    val appModifierAnimations: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "界面动画"
+        AppLanguage.ENGLISH -> "UI animations"
+        AppLanguage.ARABIC -> "حركات الواجهة"
+        AppLanguage.PORTUGUESE -> "Animações da interface"
+        AppLanguage.SPANISH -> "Animaciones de la interfaz"
+        AppLanguage.FRENCH -> "Animations de l’interface"
+        AppLanguage.GERMAN -> "Oberflächenanimationen"
+        AppLanguage.RUSSIAN -> "Анимация интерфейса"
+        AppLanguage.JAPANESE -> "UI アニメーション"
+        AppLanguage.KOREAN -> "UI 애니메이션"
+    }
+
+    val appModifierHaptics: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "触摸振动"
+        AppLanguage.ENGLISH -> "Haptic feedback"
+        AppLanguage.ARABIC -> "اهتزاز اللمس"
+        AppLanguage.PORTUGUESE -> "Vibração ao toque"
+        AppLanguage.SPANISH -> "Vibración al tocar"
+        AppLanguage.FRENCH -> "Retour haptique"
+        AppLanguage.GERMAN -> "Haptisches Feedback"
+        AppLanguage.RUSSIAN -> "Вибрация при касании"
+        AppLanguage.JAPANESE -> "触覚フィードバック"
+        AppLanguage.KOREAN -> "햅틱 피드백"
+    }
+
+    val appModifierDescriptions: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "显示说明文字"
+        AppLanguage.ENGLISH -> "Show descriptions"
+        AppLanguage.ARABIC -> "إظهار الأوصاف"
+        AppLanguage.PORTUGUESE -> "Mostrar descrições"
+        AppLanguage.SPANISH -> "Mostrar descripciones"
+        AppLanguage.FRENCH -> "Afficher les descriptions"
+        AppLanguage.GERMAN -> "Beschreibungen anzeigen"
+        AppLanguage.RUSSIAN -> "Показывать описания"
+        AppLanguage.JAPANESE -> "説明を表示"
+        AppLanguage.KOREAN -> "설명 표시"
+    }
+
     val appModifierSupportSection: String get() = when (Strings.lang) {
         AppLanguage.CHINESE -> "我们的链接与支持"
         AppLanguage.ENGLISH -> "Our links and support"

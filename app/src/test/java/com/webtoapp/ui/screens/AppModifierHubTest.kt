@@ -7,10 +7,12 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
 import com.webtoapp.core.i18n.AppLanguage
 import com.webtoapp.core.i18n.Strings
 import com.webtoapp.ui.theme.WebToAppTheme
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -31,6 +33,11 @@ class AppModifierHubTest {
 
     @Before
     fun setUp() {
+        Strings.setLanguage(AppLanguage.ARABIC)
+    }
+
+    @After
+    fun tearDown() {
         Strings.setLanguage(AppLanguage.ARABIC)
     }
 
@@ -75,10 +82,70 @@ class AppModifierHubTest {
         }
         compose.waitForIdle()
 
-        compose.onAllNodesWithText(Strings.appModifierAppSettings)[0].performClick()
+        compose.onAllNodesWithText(Strings.appModifierAllSettings)[0].performClick()
         assertTrue(settings)
         compose.onAllNodesWithText(Strings.appModifierAboutApp)[0].performClick()
         assertTrue(about)
+    }
+
+    @Test
+    fun homeScreenExposesRealSettingsNotOnlyTheDropdown() {
+        compose.setContent {
+            WebToAppTheme { _ ->
+                AppModifierHubScreen(
+                    onOpenApps = {},
+                    onOpenSettings = {},
+                    onOpenAbout = {},
+                    onBack = {}
+                )
+            }
+        }
+        compose.waitForIdle()
+
+        compose.onNodeWithText(Strings.appModifierQuickSettings).assertIsDisplayed()
+        compose.onNodeWithText(Strings.appModifierDisplayMode).assertIsDisplayed()
+        compose.onNodeWithText(Strings.appModifierLanguageSection).assertIsDisplayed()
+        compose.onNodeWithText(Strings.followSystem).assertIsDisplayed()
+        compose.onNodeWithText(Strings.alwaysLight).assertIsDisplayed()
+        compose.onNodeWithText(Strings.alwaysDark).assertIsDisplayed()
+    }
+
+    @Test
+    fun settingsScreenShowsAppearanceLanguageAndInteractionControls() {
+        compose.setContent {
+            WebToAppTheme { _ ->
+                AppModifierSettingsScreen(onBack = {})
+            }
+        }
+        compose.waitForIdle()
+
+        listOf(
+            Strings.appModifierAppearance,
+            Strings.appModifierDisplayMode,
+            Strings.appModifierFontSize,
+            Strings.appModifierCornerStyle,
+            Strings.appModifierAccentColor,
+            Strings.appModifierLanguageSection,
+            Strings.appModifierBehaviorSection,
+            Strings.appModifierAnimations,
+            Strings.appModifierHaptics,
+            Strings.appModifierDescriptions
+        ).forEach { compose.onNodeWithText(it).performScrollTo().assertIsDisplayed() }
+    }
+
+    @Test
+    fun selectingALanguageSwitchesTheActiveStrings() {
+        compose.setContent {
+            WebToAppTheme { _ ->
+                AppModifierSettingsScreen(onBack = {})
+            }
+        }
+        compose.waitForIdle()
+
+        compose.onNodeWithText(AppLanguage.ENGLISH.nativeName).performScrollTo().performClick()
+        compose.waitForIdle()
+
+        assertEquals(AppLanguage.ENGLISH, Strings.currentLanguage.value)
     }
 
     @Test
@@ -97,7 +164,7 @@ class AppModifierHubTest {
             Strings.appModifierSupportGroup,
             Strings.appModifierSupportFacebook,
             Strings.appModifierSupportShamCash
-        ).forEach { compose.onNodeWithText(it).assertIsDisplayed() }
+        ).forEach { compose.onNodeWithText(it).performScrollTo().assertIsDisplayed() }
     }
 
     @Test
@@ -109,7 +176,7 @@ class AppModifierHubTest {
         }
         compose.waitForIdle()
 
-        compose.onNodeWithText(Strings.appModifierSupportShamCash).performClick()
+        compose.onNodeWithText(Strings.appModifierSupportShamCash).performScrollTo().performClick()
 
         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         val clip = clipboard.primaryClip

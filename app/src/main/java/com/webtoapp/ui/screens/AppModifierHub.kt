@@ -11,6 +11,8 @@ import android.graphics.Canvas
 import android.graphics.drawable.Drawable
 import android.widget.Toast
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,8 +25,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.outlined.Campaign
 import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material.icons.outlined.Facebook
@@ -33,6 +39,7 @@ import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Payments
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.SupportAgent
+import androidx.compose.material.icons.outlined.Translate
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -44,25 +51,42 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.webtoapp.core.i18n.AppLanguage
+import com.webtoapp.core.i18n.LanguageManager
 import com.webtoapp.core.i18n.Strings
 import com.webtoapp.ui.design.WtaButton
 import com.webtoapp.ui.design.WtaButtonSize
 import com.webtoapp.ui.design.WtaButtonVariant
-import com.webtoapp.ui.design.WtaCard
 import com.webtoapp.ui.design.WtaScreen
 import com.webtoapp.ui.design.WtaSection
+import com.webtoapp.ui.design.WtaSectionDivider
+import com.webtoapp.ui.design.WtaSegmentedRow
+import com.webtoapp.ui.design.WtaSelectableRow
 import com.webtoapp.ui.design.WtaSettingCard
 import com.webtoapp.ui.design.WtaSettingRow
 import com.webtoapp.ui.design.WtaSpacing
+import com.webtoapp.ui.design.WtaToggleRow
+import com.webtoapp.ui.theme.AppAccent
+import com.webtoapp.ui.theme.ThemeManager
+import kotlinx.coroutines.launch
+
+private const val ACCENTS_PER_ROW = 6
 
 object AppModifierLinks {
     const val EMAIL = "mwings740@gmail.com"
@@ -193,24 +217,43 @@ fun AppModifierHubScreen(
                 trailingIcon = Icons.Outlined.MoreVert
             )
             Spacer(Modifier.height(WtaSpacing.SectionGap))
-            WtaCard(modifier = Modifier.fillMaxWidth()) {
-                Column(modifier = Modifier.padding(WtaSpacing.ContentGap)) {
-                    Text(
-                        text = Strings.appModifierMoreOptions,
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                    Spacer(Modifier.height(WtaSpacing.Small))
-                    WtaSettingRow(
-                        title = Strings.appModifierAppSettings,
-                        icon = Icons.Outlined.Settings,
-                        onClick = onOpenSettings
-                    )
-                    WtaSettingRow(
-                        title = Strings.appModifierAboutApp,
-                        icon = Icons.Outlined.Info,
-                        onClick = onOpenAbout
-                    )
+            WtaSection(title = Strings.appModifierQuickSettings) {
+                WtaSettingCard {
+                    Column {
+                        Column(
+                            modifier = Modifier.padding(
+                                horizontal = WtaSpacing.RowHorizontal,
+                                vertical = WtaSpacing.ContentGap
+                            )
+                        ) {
+                            Text(
+                                text = Strings.appModifierDisplayMode,
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                            Spacer(Modifier.height(WtaSpacing.Small))
+                            DisplayModeSelector()
+                        }
+                        WtaSectionDivider()
+                        WtaSettingRow(
+                            title = Strings.appModifierLanguageSection,
+                            subtitle = Strings.currentLanguage.value.nativeName,
+                            icon = Icons.Outlined.Translate,
+                            onClick = onOpenSettings
+                        )
+                        WtaSectionDivider()
+                        WtaSettingRow(
+                            title = Strings.appModifierAllSettings,
+                            icon = Icons.Outlined.Settings,
+                            onClick = onOpenSettings
+                        )
+                        WtaSectionDivider()
+                        WtaSettingRow(
+                            title = Strings.appModifierAboutApp,
+                            icon = Icons.Outlined.Info,
+                            onClick = onOpenAbout
+                        )
+                    }
                 }
             }
             Spacer(Modifier.height(WtaSpacing.SectionGap))
@@ -221,12 +264,26 @@ fun AppModifierHubScreen(
 @Composable
 fun AppModifierSettingsScreen(onBack: () -> Unit) {
     val context = LocalContext.current
+    val themeManager = remember { ThemeManager.getInstance(context) }
+    val scope = rememberCoroutineScope()
+    val darkMode by themeManager.darkModeFlow.collectAsStateWithLifecycle()
+    val accent by themeManager.accentFlow.collectAsStateWithLifecycle()
+    val fontSize by themeManager.fontSizeFlow.collectAsStateWithLifecycle()
+    val cornerStyle by themeManager.cornerStyleFlow.collectAsStateWithLifecycle()
+    val animations by themeManager.enableAnimationsFlow.collectAsStateWithLifecycle()
+    val haptics by themeManager.enableHapticsFlow.collectAsStateWithLifecycle()
+    val descriptions by themeManager.showDescriptionsFlow.collectAsStateWithLifecycle()
+    val language by Strings.currentLanguage
     val clipboardLabel = Strings.appModifierSupportShamCash
     val copied = Strings.appModifierCopied
     val unavailable = Strings.appModifierLinkUnavailable
 
     fun notify(message: String) {
         Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+    }
+
+    fun persist(block: suspend () -> Unit) {
+        scope.launch { block() }
     }
 
     WtaScreen(
@@ -240,6 +297,103 @@ fun AppModifierSettingsScreen(onBack: () -> Unit) {
                 .padding(horizontal = WtaSpacing.RowHorizontal, vertical = WtaSpacing.SectionGap),
             verticalArrangement = Arrangement.spacedBy(WtaSpacing.ContentGap)
         ) {
+            WtaSection(title = Strings.appModifierAppearance) {
+                WtaSettingCard {
+                    Column {
+                        SettingZone(Strings.appModifierDisplayMode) {
+                            val modes = ThemeManager.DarkModeSettings.entries
+                            WtaSegmentedRow(
+                                options = modes.map { it.getDisplayName() },
+                                selectedIndex = modes.indexOf(darkMode).coerceAtLeast(0),
+                                onSelect = { index -> persist { themeManager.setDarkMode(modes[index]) } }
+                            )
+                        }
+                        WtaSectionDivider()
+                        SettingZone(Strings.appModifierFontSize) {
+                            val sizes = ThemeManager.FontSize.entries
+                            WtaSegmentedRow(
+                                options = sizes.map { it.getDisplayName() },
+                                selectedIndex = sizes.indexOf(fontSize).coerceAtLeast(0),
+                                onSelect = { index -> persist { themeManager.setFontSize(sizes[index]) } }
+                            )
+                        }
+                        WtaSectionDivider()
+                        SettingZone(Strings.appModifierCornerStyle) {
+                            val corners = ThemeManager.CornerStyle.entries
+                            WtaSegmentedRow(
+                                options = corners.map { it.getDisplayName() },
+                                selectedIndex = corners.indexOf(cornerStyle).coerceAtLeast(0),
+                                onSelect = { index -> persist { themeManager.setCornerStyle(corners[index]) } }
+                            )
+                        }
+                        WtaSectionDivider()
+                        SettingZone(Strings.appModifierAccentColor) {
+                            Column(verticalArrangement = Arrangement.spacedBy(WtaSpacing.Small)) {
+                                AppAccent.entries.chunked(ACCENTS_PER_ROW).forEach { row ->
+                                    Row(horizontalArrangement = Arrangement.spacedBy(WtaSpacing.Small)) {
+                                        row.forEach { option ->
+                                            AccentSwatch(
+                                                accent = option,
+                                                selected = option == accent,
+                                                onClick = { persist { themeManager.setAccent(option) } }
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            WtaSection(title = Strings.appModifierLanguageSection) {
+                WtaSettingCard {
+                    Column {
+                        Column(
+                            modifier = Modifier.padding(
+                                horizontal = WtaSpacing.RowHorizontal,
+                                vertical = WtaSpacing.ContentGap
+                            ),
+                            verticalArrangement = Arrangement.spacedBy(WtaSpacing.Tiny)
+                        ) {
+                            AppLanguage.entries.forEach { option ->
+                                WtaSelectableRow(
+                                    title = option.nativeName,
+                                    subtitle = option.displayName.takeIf { it != option.nativeName },
+                                    selected = option == language,
+                                    onClick = {
+                                        Strings.setLanguage(option)
+                                        Strings.attachContext(context, option)
+                                        persist { LanguageManager.getInstance(context).setLanguage(option) }
+                                    }
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+            WtaSection(title = Strings.appModifierBehaviorSection) {
+                WtaSettingCard {
+                    Column {
+                        WtaToggleRow(
+                            title = Strings.appModifierAnimations,
+                            checked = animations,
+                            onCheckedChange = { value -> persist { themeManager.setEnableAnimations(value) } }
+                        )
+                        WtaSectionDivider()
+                        WtaToggleRow(
+                            title = Strings.appModifierHaptics,
+                            checked = haptics,
+                            onCheckedChange = { value -> persist { themeManager.setEnableHaptics(value) } }
+                        )
+                        WtaSectionDivider()
+                        WtaToggleRow(
+                            title = Strings.appModifierDescriptions,
+                            checked = descriptions,
+                            onCheckedChange = { value -> persist { themeManager.setShowDescriptions(value) } }
+                        )
+                    }
+                }
+            }
             WtaSection(title = Strings.appModifierSupportSection) {
                 WtaSettingCard {
                     Column {
@@ -290,6 +444,77 @@ fun AppModifierSettingsScreen(onBack: () -> Unit) {
                 }
             }
             Spacer(Modifier.height(WtaSpacing.SectionGap))
+        }
+    }
+}
+
+@Composable
+private fun SettingZone(
+    title: String,
+    content: @Composable () -> Unit
+) {
+    Column(
+        modifier = Modifier.padding(
+            horizontal = WtaSpacing.RowHorizontal,
+            vertical = WtaSpacing.ContentGap
+        ),
+        verticalArrangement = Arrangement.spacedBy(WtaSpacing.Small)
+    ) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.primary
+        )
+        content()
+    }
+}
+
+@Composable
+private fun DisplayModeSelector(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val themeManager = remember { ThemeManager.getInstance(context) }
+    val scope = rememberCoroutineScope()
+    val darkMode by themeManager.darkModeFlow.collectAsStateWithLifecycle()
+    val modes = ThemeManager.DarkModeSettings.entries
+
+    WtaSegmentedRow(
+        options = modes.map { it.getDisplayName() },
+        selectedIndex = modes.indexOf(darkMode).coerceAtLeast(0),
+        onSelect = { index -> scope.launch { themeManager.setDarkMode(modes[index]) } },
+        modifier = modifier
+    )
+}
+
+@Composable
+private fun AccentSwatch(
+    accent: AppAccent,
+    selected: Boolean,
+    onClick: () -> Unit
+) {
+    val ringColor = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
+    Box(
+        modifier = Modifier
+            .size(44.dp)
+            .clip(CircleShape)
+            .border(
+                width = if (selected) 2.dp else 1.dp,
+                color = ringColor,
+                shape = CircleShape
+            )
+            .padding(5.dp)
+            .clip(CircleShape)
+            .background(accent.swatchPrimary)
+            .semantics { contentDescription = accent.getDisplayName() }
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) {
+        if (selected) {
+            Icon(
+                imageVector = Icons.Default.Check,
+                contentDescription = null,
+                tint = if (accent.swatchPrimary.luminance() > 0.5f) Color.Black else Color.White,
+                modifier = Modifier.size(18.dp)
+            )
         }
     }
 }
