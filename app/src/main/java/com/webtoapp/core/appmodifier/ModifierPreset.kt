@@ -65,6 +65,19 @@ data class ModifierPreset(
     }
 }
 
+data class ModifierDraft(
+    val preset: ModifierPreset,
+    val sourcePackage: String,
+    val newAppName: String,
+    val newPackageName: String?,
+    val newIconPath: String?,
+    val splashMediaPath: String?,
+    val splashLogoPath: String?,
+    val announcementIconPath: String?,
+    val windowIconPath: String?,
+    val secondWindowIconPath: String?
+)
+
 object ModifierPresetCodec {
 
     private const val VERSION = 1
@@ -89,7 +102,7 @@ object ModifierPresetCodec {
         )
     )
 
-    fun encode(config: AppModifyConfig): String {
+    fun encode(config: AppModifyConfig, includeDeviceFiles: Boolean = false): String {
         val preset = capture(config)
         val root = JsonObject()
         root.addProperty("format", "webtoapp.appmodifier.preset")
@@ -144,7 +157,49 @@ object ModifierPresetCodec {
         announcement.add("content", encodeAnnouncement(preset.announcement))
         root.add("announcement", announcement)
 
+        if (includeDeviceFiles) {
+            val app = JsonObject()
+            app.addProperty("package", config.originalApp.packageName)
+            app.addProperty("name", config.newAppName)
+            app.addProperty("newPackage", config.newPackageName)
+            app.addProperty("icon", config.newIconPath)
+            root.add("app", app)
+
+            val files = JsonObject()
+            files.addProperty("splashMedia", config.splashConfig.mediaPath)
+            files.addProperty("splashLogo", config.splashConfig.logoPath)
+            files.addProperty("announcementIcon", config.announcement.customIconPath)
+            files.addProperty("windowIcon", config.announcement.window.iconPath)
+            files.addProperty("secondWindowIcon", config.announcement.secondWindow?.iconPath)
+            root.add("files", files)
+        }
+
         return root.toString()
+    }
+
+    fun encodeDraft(config: AppModifyConfig): String = encode(config, includeDeviceFiles = true)
+
+    fun decodeDraft(json: String): ModifierDraft? {
+        val preset = decode(json) ?: return null
+        val root = try {
+            JsonParser.parseString(json).asJsonObject
+        } catch (error: Exception) {
+            return null
+        }
+        val app = root.getAsJsonObject("app") ?: return null
+        val files = root.getAsJsonObject("files")
+        return ModifierDraft(
+            preset = preset,
+            sourcePackage = app.stringOrNull("package").orEmpty(),
+            newAppName = app.stringOrNull("name").orEmpty(),
+            newPackageName = app.stringOrNull("newPackage"),
+            newIconPath = app.stringOrNull("icon"),
+            splashMediaPath = files?.stringOrNull("splashMedia"),
+            splashLogoPath = files?.stringOrNull("splashLogo"),
+            announcementIconPath = files?.stringOrNull("announcementIcon"),
+            windowIconPath = files?.stringOrNull("windowIcon"),
+            secondWindowIconPath = files?.stringOrNull("secondWindowIcon")
+        )
     }
 
     fun decode(json: String): ModifierPreset? {

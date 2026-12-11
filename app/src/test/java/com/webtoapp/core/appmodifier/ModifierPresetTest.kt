@@ -130,6 +130,26 @@ class ModifierPresetTest {
     }
 
     @Test
+    fun draftKeepsDeviceFilesAndAppIdentity() {
+        val original = base().copy(newPackageName = "com.example.clone", newIconPath = "/data/media/app.png")
+        val draft = ModifierPresetCodec.decodeDraft(ModifierPresetCodec.encodeDraft(original))
+        assertNotNull(draft)
+        assertEquals("com.example.target", draft!!.sourcePackage)
+        assertEquals("Clone", draft.newAppName)
+        assertEquals("com.example.clone", draft.newPackageName)
+        assertEquals("/data/media/app.png", draft.newIconPath)
+        assertEquals("/data/media/splash.png", draft.splashMediaPath)
+        assertEquals("/data/media/icon.png", draft.announcementIconPath)
+        assertEquals("/data/media/window-icon.png", draft.windowIconPath)
+        assertEquals("CODE-1", draft.preset.activationCodes.first().code)
+    }
+
+    @Test
+    fun aPlainPresetHasNoDraftPayload() {
+        assertNull(ModifierPresetCodec.decodeDraft(ModifierPresetCodec.encode(base())))
+    }
+
+    @Test
     fun foreignJsonIsRejected() {
         assertNull(ModifierPresetCodec.decode("""{"hello":"world"}"""))
         assertNull(ModifierPresetCodec.decode("not json"))

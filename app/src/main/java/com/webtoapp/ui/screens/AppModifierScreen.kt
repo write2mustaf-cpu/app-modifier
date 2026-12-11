@@ -73,6 +73,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
 import com.webtoapp.core.apkbuilder.ApkInstaller
 import com.webtoapp.core.appmodifier.AppCloner
+import com.webtoapp.core.appmodifier.ModifierDraftStore
 import com.webtoapp.core.appmodifier.ModifierPresetCodec
 import com.webtoapp.core.appmodifier.ModifyPreflight
 import com.webtoapp.core.appmodifier.PreflightCode
@@ -85,6 +86,9 @@ import com.webtoapp.core.appmodifier.ClonePackageNames
 import com.webtoapp.core.appmodifier.InstalledAppInfo
 import com.webtoapp.core.i18n.Strings
 import com.webtoapp.core.i18n.StringsF
+import com.webtoapp.data.model.Announcement
+import com.webtoapp.data.model.AnnouncementWindow
+import com.webtoapp.data.model.SplashConfig
 import com.webtoapp.data.model.SplashType
 import com.webtoapp.ui.components.ActivationCodeCard
 import com.webtoapp.ui.components.AppNameTextFieldSimple
@@ -695,6 +699,46 @@ private fun AppModifyContent(
             )
         )
     }
+    val draftStore = remember(app.packageName) { ModifierDraftStore(context, app.packageName) }
+    var draftRestored by remember(app.packageName) { mutableStateOf(false) }
+
+    LaunchedEffect(app.packageName) {
+        if (draftRestored) return@LaunchedEffect
+        draftRestored = true
+        val raw = withContext(Dispatchers.IO) { draftStore.load() } ?: return@LaunchedEffect
+        val draft = ModifierPresetCodec.decodeDraft(raw) ?: return@LaunchedEffect
+        if (draft.sourcePackage != app.packageName) return@LaunchedEffect
+
+        fun existing(path: String?): String? = path?.takeIf { File(it).exists() }
+
+        val mediaPath = existing(draft.splashMediaPath)
+        val base = AppModifierEditState(
+            newAppName = draft.newAppName.ifBlank { app.appName },
+            newPackageName = draft.newPackageName ?: defaultClonePackage,
+            newIconPath = existing(draft.newIconPath),
+            splashConfig = SplashConfig(
+                type = draft.preset.splash.type,
+                mediaPath = mediaPath,
+                logoPath = existing(draft.splashLogoPath)
+            ),
+            splashMediaUri = mediaPath?.let { Uri.fromFile(File(it)) },
+            announcement = Announcement(
+                customIconPath = existing(draft.announcementIconPath),
+                window = AnnouncementWindow(iconPath = existing(draft.windowIconPath)),
+                secondWindow = draft.secondWindowIconPath?.let {
+                    AnnouncementWindow(iconPath = existing(it))
+                }
+            )
+        )
+        editState = base.applyPreset(draft.preset)
+    }
+
+    LaunchedEffect(editState, app.packageName) {
+        val payload = ModifierPresetCodec.encodeDraft(editState.toConfig(app))
+        delay(500)
+        withContext(Dispatchers.IO) { draftStore.save(payload) }
+    }
+
     var isProcessing by remember { mutableStateOf(false) }
     var progress by remember { mutableIntStateOf(0) }
     var progressText by remember { mutableStateOf("") }
