@@ -22,6 +22,8 @@ object CloneConfigBuilder {
         return "clone_button_$safe.html"
     }
 
+    fun encryptedHtmlAssetName(buttonId: String): String = buttonHtmlAssetName(buttonId) + ".enc"
+
     fun buttonHtmlAssets(config: AppModifyConfig): List<Pair<String, String>> =
         allWindows(config).flatMap { window ->
             window.buttons.mapNotNull { button ->
@@ -49,7 +51,11 @@ object CloneConfigBuilder {
         config.activationDialogConfig.window?.let { add(it) }
     }
 
-    fun buildJson(config: AppModifyConfig, windowIconAsset: String = ""): String {
+    fun buildJson(
+        config: AppModifyConfig,
+        windowIconAsset: String = "",
+        secrets: CloneSecretsPlan? = null
+    ): String {
         val root = JsonObject()
         root.addProperty("targetPackage", config.originalApp.packageName)
 
@@ -86,13 +92,23 @@ object CloneConfigBuilder {
         }
         root.add("splash", splash)
 
-        root.add("activation", activationJson(config))
-        root.add("announcement", announcementJson(config, windowIconAsset))
+        root.add("activation", activationJson(config, secrets))
+        root.add("announcement", announcementJson(config, windowIconAsset, secrets))
         root.add("schedule", scheduleJson(config.announcement.schedule))
+        if (secrets != null) {
+            val secret = JsonObject()
+            secret.addProperty("salt", secrets.salt)
+            secret.addProperty("iterations", secrets.iterations)
+            val wrapped = JsonArray()
+            secrets.wrappedKeys.forEach { wrapped.add(it) }
+            secret.add("wrappedKeys", wrapped)
+            root.add("secret", secret)
+        }
+
         return root.toString()
     }
 
-    private fun activationJson(config: AppModifyConfig): JsonObject {
+    private fun activationJson(config: AppModifyConfig, secrets: CloneSecretsPlan?): JsonObject {
         val activation = JsonObject()
         activation.addProperty("enabled", config.activationEnabled)
         activation.addProperty("requireEveryTime", config.activationRequireEveryTime)
@@ -145,7 +161,7 @@ object CloneConfigBuilder {
         activation.add("remote", remote)
 
         val window = dialogConfig.window ?: defaultActivationWindow(config)
-        activation.add("window", windowJson(window, iconAsset = ""))
+        activation.add("window", windowJson(window, iconAsset = "", secrets = secrets))
         return activation
     }
 
@@ -171,14 +187,18 @@ object CloneConfigBuilder {
         )
     }
 
-    private fun announcementJson(config: AppModifyConfig, windowIconAsset: String): JsonObject {
+    private fun announcementJson(
+        config: AppModifyConfig,
+        windowIconAsset: String,
+        secrets: CloneSecretsPlan?
+    ): JsonObject {
         val announcement = JsonObject()
         announcement.addProperty("enabled", config.announcementEnabled)
 
         val window = windowFromAnnouncement(config)
-        announcement.add("window", windowJson(window, iconAsset = windowIconAsset))
+        announcement.add("window", windowJson(window, iconAsset = windowIconAsset, secrets = secrets))
         config.announcement.secondWindow?.let { second ->
-            announcement.add("secondWindow", windowJson(second, iconAsset = ""))
+            announcement.add("secondWindow", windowJson(second, iconAsset = "", secrets = secrets))
         }
         return announcement
     }
@@ -233,7 +253,11 @@ object CloneConfigBuilder {
         )
     }
 
-    fun windowJson(window: AnnouncementWindow, iconAsset: String): JsonObject {
+    fun windowJson(
+        window: AnnouncementWindow,
+        iconAsset: String,
+        secrets: CloneSecretsPlan? = null
+    ): JsonObject {
         val json = JsonObject()
         json.addProperty("theme", window.theme.name)
         json.addProperty("background", window.background.orEmpty())
@@ -266,11 +290,24 @@ object CloneConfigBuilder {
             item.addProperty("action", button.action.name)
             item.addProperty("value", button.value)
             if (button.action == WindowActionType.SHOW_HTML && !button.htmlFile.isNullOrBlank()) {
-                item.addProperty("htmlAsset", buttonHtmlAssetName(button.id))
+                item.addProperty(
+                    "htmlAsset",
+                    if (secrets != null) {
+                        encryptedHtmlAssetName(button.id)
+                    } else {
+                        buttonHtmlAssetName(button.id)
+                    }
+                )
             }
             if (button.action == WindowActionType.AI_CHAT) {
                 button.aiEndpoint?.takeIf { it.isNotBlank() }?.let { item.addProperty("aiEndpoint", it) }
-                button.aiKey?.takeIf { it.isNotBlank() }?.let { item.addProperty("aiKey", it) }
+                button.aiKey?.takeIf { it.isNotBlank() }?.let { key ->
+                    if (secrets != null) {
+                        item.addProperty("aiKeyEnc", secrets.encryptText(key))
+                    } else {
+                        item.addProperty("aiKey", key)
+                    }
+                }
                 button.aiModel?.takeIf { it.isNotBlank() }?.let { item.addProperty("aiModel", it) }
                 button.aiPrompt?.takeIf { it.isNotBlank() }?.let { item.addProperty("aiPrompt", it) }
             }

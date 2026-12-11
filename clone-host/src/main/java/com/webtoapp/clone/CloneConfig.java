@@ -75,7 +75,16 @@ public class CloneConfig {
         return config;
     }
 
+    public javax.crypto.SecretKey secretsKey = null;
+    public String secretSalt = "";
+    public int secretIterations = 0;
+    public java.util.List<String> secretWrappedKeys = new ArrayList<>();
+
     public static CloneConfig parse(String json) {
+        return parse(json, null);
+    }
+
+    public static CloneConfig parse(String json, javax.crypto.SecretKey secretsKey) {
         if (json == null || json.trim().isEmpty()) return null;
         JSONObject obj;
         try {
@@ -87,6 +96,19 @@ public class CloneConfig {
         CloneConfig config = new CloneConfig();
         config.targetPackage = obj.optString("targetPackage", "");
         config.originalLauncherActivity = obj.optString("originalLauncherActivity", "");
+        JSONObject secret = obj.optJSONObject("secret");
+        if (secret != null) {
+            config.secretSalt = secret.optString("salt", "");
+            config.secretIterations = secret.optInt("iterations", 0);
+            JSONArray wrapped = secret.optJSONArray("wrappedKeys");
+            if (wrapped != null) {
+                for (int i = 0; i < wrapped.length(); i++) {
+                    String value = wrapped.optString(i, "");
+                    if (!value.isEmpty()) config.secretWrappedKeys.add(value);
+                }
+            }
+        }
+        config.secretsKey = secretsKey;
         parseSplash(config, obj);
         parseActivation(config, obj);
         parseAnnouncement(config, obj);
@@ -196,11 +218,13 @@ public class CloneConfig {
                 config.remote.pinnedCertHost = remote.optString("pinnedCertHost", "");
             }
 
-            config.activationWindow = WindowSpec.parse(activation.optJSONObject("window"));
+            config.activationWindow = WindowSpec.parse(
+                    activation.optJSONObject("window"), config.secretsKey);
         }
 
         if (config.activationWindow == null) {
-            config.activationWindow = WindowSpec.parse(obj.optJSONObject("activationWindow"));
+            config.activationWindow = WindowSpec.parse(
+                    obj.optJSONObject("activationWindow"), config.secretsKey);
         }
     }
 
@@ -217,8 +241,10 @@ public class CloneConfig {
         }
 
         config.announcementEnabled = announcement.optBoolean("enabled", false);
-        config.announcementWindow = WindowSpec.parse(announcement.optJSONObject("window"));
-        config.secondWindow = WindowSpec.parse(announcement.optJSONObject("secondWindow"));
+        config.announcementWindow = WindowSpec.parse(
+                announcement.optJSONObject("window"), config.secretsKey);
+        config.secondWindow = WindowSpec.parse(
+                announcement.optJSONObject("secondWindow"), config.secretsKey);
         if (config.announcementWindow != null) {
             config.announcementTitle = config.announcementWindow.title;
             config.announcementContent = config.announcementWindow.content;

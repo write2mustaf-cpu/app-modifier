@@ -1,5 +1,9 @@
 package com.webtoapp.ui.components
 
+import com.webtoapp.ui.theme.LocalShowDescriptions
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import com.webtoapp.ui.design.rememberWtaSettingExpansion
 import com.webtoapp.ui.design.wtaSettingChildrenVisible
 import com.webtoapp.ui.design.wtaSettingAnchor
@@ -132,6 +136,18 @@ fun ActivationCodeCard(
                 checked = enabled,
                 onCheckedChange = onEnabledChange
             )
+
+            if (enabled && activationCodes.isNotEmpty() && LocalShowDescriptions.current) {
+                Text(
+                    text = Strings.appModifierSecretsNote,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(
+                        horizontal = com.webtoapp.ui.design.WtaSpacing.RowHorizontal,
+                        vertical = com.webtoapp.ui.design.WtaSpacing.ContentGap
+                    )
+                )
+            }
 
             androidx.compose.animation.AnimatedVisibility(
                 visible = wtaSettingChildrenVisible(Strings.activationCodeVerify, enabled),

@@ -138,10 +138,8 @@ public class CloneLauncherActivity extends Activity {
         }
     }
 
-    private CloneConfig loadConfig() {
-        if (configOverride != null) {
-            return CloneConfig.parse(configOverride);
-        }
+    private String readConfigJson() {
+        if (configOverride != null) return configOverride;
         InputStream stream = null;
         try {
             stream = getAssets().open(CONFIG_ASSET);
@@ -155,7 +153,7 @@ public class CloneLauncherActivity extends Activity {
                 read = reader.read(buffer);
             }
             reader.close();
-            return CloneConfig.parse(builder.toString());
+            return builder.toString();
         } catch (Exception e) {
             return null;
         } finally {
@@ -166,6 +164,46 @@ public class CloneLauncherActivity extends Activity {
                 }
             }
         }
+    }
+
+    private CloneConfig loadConfig() {
+        String json = readConfigJson();
+        if (json == null) return null;
+
+        CloneConfig probe = CloneConfig.parse(json);
+        if (probe == null) return null;
+
+        String storedCode = storedActivationCode();
+        if (storedCode.isEmpty()) return probe;
+
+        javax.crypto.SecretKey key = CloneSecrets.unwrapDataKey(
+                storedCode, probe.secretSalt, probe.secretIterations, probe.secretWrappedKeys);
+        if (key == null) return probe;
+
+        CloneSecrets.setActiveKey(key);
+        CloneConfig unlocked = CloneConfig.parse(json, key);
+        return unlocked != null ? unlocked : probe;
+    }
+
+    private String storedActivationCode() {
+        try {
+            ActivationGuard.State state = ActivationGuard.Store.load(this);
+            return state.code == null ? "" : state.code.trim();
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
+    private void unlockSecrets(String code) {
+        if (code == null || code.trim().isEmpty()) return;
+        javax.crypto.SecretKey key = CloneSecrets.unwrapDataKey(
+                code.trim(), config.secretSalt, config.secretIterations, config.secretWrappedKeys);
+        if (key == null) return;
+        CloneSecrets.setActiveKey(key);
+        String json = readConfigJson();
+        if (json == null) return;
+        CloneConfig unlocked = CloneConfig.parse(json, key);
+        if (unlocked != null) config = unlocked;
     }
 
     private CloneConfig fallbackConfig() {
@@ -410,6 +448,7 @@ public class CloneLauncherActivity extends Activity {
         state.validUntil = ActivationPolicy.grantEnd(now, config.activationValidDays, timeLimitMs);
         state.showRemainingDays = showRemainingDays;
         ActivationGuard.Store.save(this, state);
+        unlockSecrets(code);
         showRemainingNotice(state, now);
 
         if (window != null) window.dismiss();

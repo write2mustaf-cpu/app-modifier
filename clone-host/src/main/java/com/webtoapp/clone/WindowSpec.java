@@ -77,6 +77,10 @@ public class WindowSpec {
     }
 
     public static WindowSpec parse(JSONObject json) {
+        return parse(json, null);
+    }
+
+    public static WindowSpec parse(JSONObject json, javax.crypto.SecretKey secretsKey) {
         if (json == null) return null;
         WindowSpec spec = new WindowSpec();
         spec.theme = json.optString("theme", "LIGHT");
@@ -116,6 +120,13 @@ public class WindowSpec {
                 button.htmlAsset = item.optString("htmlAsset", "");
                 button.aiEndpoint = item.optString("aiEndpoint", "");
                 button.aiKey = item.optString("aiKey", "");
+                if (button.aiKey.isEmpty() && secretsKey != null) {
+                    String encrypted = item.optString("aiKeyEnc", "");
+                    if (!encrypted.isEmpty()) {
+                        String decrypted = CloneSecrets.decryptString(secretsKey, encrypted);
+                        if (decrypted != null) button.aiKey = decrypted;
+                    }
+                }
                 button.aiModel = item.optString("aiModel", "");
                 button.aiPrompt = item.optString("aiPrompt", "");
                 if (!button.text.isEmpty()) spec.buttons.add(button);

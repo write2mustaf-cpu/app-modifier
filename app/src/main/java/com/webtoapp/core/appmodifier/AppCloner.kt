@@ -203,10 +203,14 @@ class AppCloner(private val context: Context) {
 
             val splashLogoPath = CloneConfigBuilder.splashLogoPath(config)
             val windowIconPath = CloneConfigBuilder.getWindowIconPath(config)
+            val secretsPlan = if (hasModifications && config.activationEnabled) {
+                CloneSecretsPlan.create(config.activationCodes.map { it.code })
+            } else null
             val configJson = if (hasModifications) {
                 CloneConfigBuilder.buildJson(
                     config,
-                    if (windowIconPath != null) CloneConfigBuilder.WINDOW_ICON_ASSET else ""
+                    if (windowIconPath != null) CloneConfigBuilder.WINDOW_ICON_ASSET else "",
+                    secretsPlan
                 )
             } else null
 
@@ -235,6 +239,7 @@ class AppCloner(private val context: Context) {
                 injectWindowIconPath = windowIconPath,
                 injectSplashLogoPath = splashLogoPath,
                 injectButtonPayloads = CloneConfigBuilder.buttonHtmlAssets(config),
+                injectSecrets = secretsPlan,
                 injectPermissions = CloneConfigBuilder.requiredPermissions(config),
                 useManifestRewriter = hasModifications
             ) { progress ->
@@ -360,6 +365,7 @@ class AppCloner(private val context: Context) {
         injectSplashLogoPath: String? = null,
         injectButtonPayloads: List<Pair<String, String>> = emptyList(),
         injectPermissions: List<String> = emptyList(),
+        injectSecrets: CloneSecretsPlan? = null,
         useManifestRewriter: Boolean = false,
         onProgress: (Int) -> Unit = {}
     ) {
@@ -539,10 +545,16 @@ class AppCloner(private val context: Context) {
                 injectButtonPayloads.forEach { (path, assetName) ->
                     val payloadFile = File(path)
                     if (payloadFile.exists()) {
+                        val bytes = payloadFile.readBytes()
+                        val name = if (injectSecrets != null) {
+                            CloneConfigBuilder.encryptedHtmlAssetName(assetName.removeSuffix(".html"))
+                        } else {
+                            assetName
+                        }
                         writeEntryDeflated(
                             zipOut,
-                            "assets/$assetName",
-                            payloadFile.readBytes()
+                            "assets/$name",
+                            if (injectSecrets != null) injectSecrets.encryptBytes(bytes) else bytes
                         )
                     } else {
                         AppLogger.w("AppCloner", "Button payload missing: ${payloadFile.absolutePath}")

@@ -118,7 +118,16 @@ public final class ClonePayloadActions {
         settings.setLoadWithOverviewMode(true);
         settings.setUseWideViewPort(true);
         web.setWebViewClient(new WebViewClient());
-        web.loadUrl("file:///android_asset/" + assetName);
+        if (assetName.endsWith(".enc")) {
+            java.io.File plain = CloneSecrets.materialize(activity, assetName, CloneSecrets.activeKey());
+            if (plain == null) {
+                dialog.dismiss();
+                return;
+            }
+            web.loadUrl("file://" + plain.getAbsolutePath());
+        } else {
+            web.loadUrl("file:///android_asset/" + assetName);
+        }
 
         root.addView(header, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));

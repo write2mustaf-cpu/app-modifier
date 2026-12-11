@@ -1470,6 +1470,19 @@ object StringsE {
         AppLanguage.KOREAN -> "아이콘 크기 (dp)"
     }
 
+    val appModifierSecretsNote: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "窗口载荷与 AI 密钥将用激活码派生的密钥加密，无法从 APK 中直接读取。"
+        AppLanguage.ENGLISH -> "Payloads and AI keys are encrypted with a key derived from the activation codes, so they cannot be read from inside the APK."
+        AppLanguage.ARABIC -> "الحمولات ومفاتيح الذكاء الاصطناعي تُشفَّر بمفتاح مشتق من أكواد التفعيل، فلا يمكن قراءتها من داخل الـAPK."
+        AppLanguage.PORTUGUESE -> "Os conteúdos e as chaves de IA são cifrados com uma chave derivada dos códigos de ativação; não podem ser lidos dentro do APK."
+        AppLanguage.SPANISH -> "Los contenidos y las claves de IA se cifran con una clave derivada de los códigos de activación; no pueden leerse dentro del APK."
+        AppLanguage.FRENCH -> "Les contenus et les clés d'IA sont chiffrés avec une clé dérivée des codes d'activation ; ils sont illisibles depuis l'APK."
+        AppLanguage.GERMAN -> "Inhalte und KI-Schlüssel werden mit einem aus den Aktivierungscodes abgeleiteten Schlüssel verschlüsselt und sind im APK nicht lesbar."
+        AppLanguage.RUSSIAN -> "Содержимое и ключи ИИ шифруются ключом, производным от кодов активации, поэтому их нельзя прочитать из APK."
+        AppLanguage.JAPANESE -> "ペイロードと AI キーはアクティベーションコードから導出した鍵で暗号化されるため、APK 内からは読めません。"
+        AppLanguage.KOREAN -> "페이로드와 AI 키는 활성화 코드에서 파생된 키로 암호화되어 APK 안에서 읽을 수 없습니다."
+    }
+
     val appModifierAiTest: String get() = when (Strings.lang) {
         AppLanguage.CHINESE -> "测试连接"
         AppLanguage.ENGLISH -> "Test connection"
