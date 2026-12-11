@@ -611,8 +611,8 @@ public class CloneLauncherActivity extends Activity {
                 FrameLayout.LayoutParams skipParams = new FrameLayout.LayoutParams(
                         FrameLayout.LayoutParams.WRAP_CONTENT,
                         FrameLayout.LayoutParams.WRAP_CONTENT,
-                        Gravity.BOTTOM | Gravity.START);
-                skipParams.setMargins(dp(16), 0, 0, dp(16));
+                        Gravity.TOP | Gravity.START);
+                skipParams.setMargins(dp(16), dp(16), 0, 0);
                 rootView.addView(skip, skipParams);
             }
         }
