@@ -25,6 +25,15 @@ public class CloneWindow {
         void onNextWindow(WindowSpec next);
 
         boolean onSubmit(CloneWindow window, WindowSpec spec, String input);
+
+        default void onOpenPackage(String packageName) {
+        }
+
+        default void onShowHtml(String assetName, String title) {
+        }
+
+        default void onAiChat(WindowSpec.Button button) {
+        }
     }
 
     private static CloneWindow active;
@@ -146,6 +155,18 @@ public class CloneWindow {
             case WindowSpec.ACTION_NEXT:
                 window.dismiss();
                 if (handler != null) handler.onNextWindow(null);
+                break;
+            case WindowSpec.ACTION_OPEN_PACKAGE:
+                window.dismiss();
+                if (handler != null) handler.onOpenPackage(button.value);
+                break;
+            case WindowSpec.ACTION_SHOW_HTML:
+                window.dismiss();
+                if (handler != null) handler.onShowHtml(button.htmlAsset, spec.title);
+                break;
+            case WindowSpec.ACTION_AI_CHAT:
+                window.dismiss();
+                if (handler != null) handler.onAiChat(button);
                 break;
             case WindowSpec.ACTION_CLOSE:
             default:

@@ -32,6 +32,23 @@ import java.nio.charset.StandardCharsets;
 
 public class CloneLauncherActivity extends Activity {
 
+    private abstract class BaseHandler implements CloneWindow.ActionHandler {
+        @Override
+        public void onOpenPackage(String packageName) {
+            ClonePayloadActions.openPackage(CloneLauncherActivity.this, packageName);
+        }
+
+        @Override
+        public void onShowHtml(String assetName, String title) {
+            ClonePayloadActions.showHtml(CloneLauncherActivity.this, assetName, title);
+        }
+
+        @Override
+        public void onAiChat(WindowSpec.Button button) {
+            ClonePayloadActions.showAiChat(CloneLauncherActivity.this, button);
+        }
+    }
+
     private static final String CONFIG_ASSET = "clone_config.json";
     private static final String SPLASH_IMAGE_ASSET = "splash_media.png";
     private static final String SPLASH_VIDEO_ASSET = "splash_media.mp4";
@@ -287,7 +304,7 @@ public class CloneLauncherActivity extends Activity {
         CloneWindow.dismissActive();
         final WindowSpec spec = activationSpec(error);
         activeWindow = CloneWindow.show(this, spec, 90, handler,
-                new CloneWindow.ActionHandler() {
+                new BaseHandler() {
                     @Override
                     public void onLaunchTarget() {
                         openTarget();
@@ -410,7 +427,7 @@ public class CloneLauncherActivity extends Activity {
             success.buttons.clear();
             success.buttons.add(ok);
             activeWindow = CloneWindow.show(this, success, 95, handler,
-                    new CloneWindow.ActionHandler() {
+                    new BaseHandler() {
                         @Override
                         public void onLaunchTarget() {
                             advanceAfterActivation();
@@ -500,7 +517,7 @@ public class CloneLauncherActivity extends Activity {
             return;
         }
         activeWindow = CloneWindow.show(this, spec, networkTrigger ? 40 : 50, handler,
-                new CloneWindow.ActionHandler() {
+                new BaseHandler() {
                     @Override
                     public void onLaunchTarget() {
                         openTarget();

@@ -15,6 +15,9 @@ public class WindowSpec {
     public static final String ACTION_LAUNCH = "LAUNCH";
     public static final String ACTION_NEXT = "NEXT";
     public static final String ACTION_SUBMIT = "SUBMIT";
+    public static final String ACTION_OPEN_PACKAGE = "OPEN_PACKAGE";
+    public static final String ACTION_SHOW_HTML = "SHOW_HTML";
+    public static final String ACTION_AI_CHAT = "AI_CHAT";
 
     public static class Button {
         public String id = "";
@@ -22,6 +25,11 @@ public class WindowSpec {
         public String style = "PRIMARY";
         public String action = ACTION_CLOSE;
         public String value = "";
+        public String htmlAsset = "";
+        public String aiEndpoint = "";
+        public String aiKey = "";
+        public String aiModel = "";
+        public String aiPrompt = "";
     }
 
     public String theme = "LIGHT";
@@ -101,6 +109,11 @@ public class WindowSpec {
                 button.style = item.optString("style", "PRIMARY");
                 button.action = item.optString("action", ACTION_CLOSE);
                 button.value = item.optString("value", "");
+                button.htmlAsset = item.optString("htmlAsset", "");
+                button.aiEndpoint = item.optString("aiEndpoint", "");
+                button.aiKey = item.optString("aiKey", "");
+                button.aiModel = item.optString("aiModel", "");
+                button.aiPrompt = item.optString("aiPrompt", "");
                 if (!button.text.isEmpty()) spec.buttons.add(button);
             }
         }
@@ -154,6 +167,11 @@ public class WindowSpec {
                 item.put("style", button.style);
                 item.put("action", button.action);
                 item.put("value", button.value);
+                item.put("htmlAsset", button.htmlAsset);
+                item.put("aiEndpoint", button.aiEndpoint);
+                item.put("aiKey", button.aiKey);
+                item.put("aiModel", button.aiModel);
+                item.put("aiPrompt", button.aiPrompt);
                 array.put(item);
             }
             json.put("buttons", array);

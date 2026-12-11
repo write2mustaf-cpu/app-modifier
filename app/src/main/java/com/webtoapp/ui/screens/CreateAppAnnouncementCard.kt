@@ -54,6 +54,20 @@ fun AnnouncementCard(
         }
     }
 
+    var pendingHtmlIndex by remember { mutableStateOf<Int?>(null) }
+    val htmlPickerLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
+        contract = androidx.activity.result.contract.ActivityResultContracts.GetContent()
+    ) { uri: android.net.Uri? ->
+        val index = pendingHtmlIndex
+        pendingHtmlIndex = null
+        if (uri == null || index == null) return@rememberLauncherForActivityResult
+        val path = com.webtoapp.util.PayloadStorage.saveFromUri(context, uri, "html") ?: return@rememberLauncherForActivityResult
+        val buttons = announcement.window.buttons.toMutableList()
+        if (index !in buttons.indices) return@rememberLauncherForActivityResult
+        buttons[index] = buttons[index].copy(htmlFile = path)
+        onAnnouncementChange(announcement.copy(window = announcement.window.copy(buttons = buttons)))
+    }
+
     val previewBitmap = remember(announcement.customIconPath) {
         announcement.customIconPath?.let { p ->
             try { com.webtoapp.util.BoundedBitmaps.decodeBoundedBitmapFile(p) } catch (e: Exception) { null }
@@ -287,7 +301,11 @@ fun AnnouncementCard(
                 AnnouncementWindowSection(
                     announcement = announcement,
                     onAnnouncementChange = onAnnouncementChange,
-                    onPickIcon = { iconPickerLauncher.launch("image/*") }
+                    onPickIcon = { iconPickerLauncher.launch("image/*") },
+                    onPickHtmlFile = { index ->
+                        pendingHtmlIndex = index
+                        htmlPickerLauncher.launch("*/*")
+                    }
                 )
 
                 WtaSectionDivider()
@@ -337,7 +355,8 @@ private fun AnnouncementRunScheduleSection(
 private fun AnnouncementWindowSection(
     announcement: Announcement,
     onAnnouncementChange: (Announcement) -> Unit,
-    onPickIcon: () -> Unit
+    onPickIcon: () -> Unit,
+    onPickHtmlFile: (Int) -> Unit
 ) {
     var expanded by rememberWtaSettingExpansion(Strings.appModifierWindowDesign)
 
@@ -369,7 +388,8 @@ private fun AnnouncementWindowSection(
                 enabled = announcement.enabled,
                 onWindowChange = { window ->
                     onAnnouncementChange(announcement.copy(window = window))
-                }
+                },
+                onPickHtmlFile = onPickHtmlFile
             )
             WtaSectionDivider()
             AnnouncementWindowPreview(window = announcement.resolvedWindow())

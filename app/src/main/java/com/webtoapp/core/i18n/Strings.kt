@@ -922,6 +922,17 @@ object Strings {
     val appModifierActionLaunch: String get() = StringsE.appModifierActionLaunch
     val appModifierActionNext: String get() = StringsE.appModifierActionNext
     val appModifierActionSubmit: String get() = StringsE.appModifierActionSubmit
+    val appModifierActionPackage: String get() = StringsE.appModifierActionPackage
+    val appModifierActionHtml: String get() = StringsE.appModifierActionHtml
+    val appModifierActionAi: String get() = StringsE.appModifierActionAi
+    val appModifierButtonPackage: String get() = StringsE.appModifierButtonPackage
+    val appModifierButtonHtmlFile: String get() = StringsE.appModifierButtonHtmlFile
+    val appModifierButtonHtmlPick: String get() = StringsE.appModifierButtonHtmlPick
+    val appModifierAiEndpoint: String get() = StringsE.appModifierAiEndpoint
+    val appModifierAiModel: String get() = StringsE.appModifierAiModel
+    val appModifierAiKey: String get() = StringsE.appModifierAiKey
+    val appModifierAiPrompt: String get() = StringsE.appModifierAiPrompt
+    val appModifierAiKeyWarning: String get() = StringsE.appModifierAiKeyWarning
     val appModifierActivationValidity: String get() = StringsE.appModifierActivationValidity
     val appModifierActivationStartsAt: String get() = StringsE.appModifierActivationStartsAt
     val appModifierActivationMessages: String get() = StringsE.appModifierActivationMessages

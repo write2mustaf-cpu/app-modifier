@@ -1236,6 +1236,149 @@ object StringsE {
         AppLanguage.KOREAN -> "제출"
     }
 
+    val appModifierActionPackage: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "打开应用包"
+        AppLanguage.ENGLISH -> "Open another app"
+        AppLanguage.ARABIC -> "فتح تطبيق آخر"
+        AppLanguage.PORTUGUESE -> "Abrir outro app"
+        AppLanguage.SPANISH -> "Abrir otra app"
+        AppLanguage.FRENCH -> "Ouvrir une autre app"
+        AppLanguage.GERMAN -> "Andere App öffnen"
+        AppLanguage.RUSSIAN -> "Открыть другое приложение"
+        AppLanguage.JAPANESE -> "別のアプリを開く"
+        AppLanguage.KOREAN -> "다른 앱 열기"
+    }
+
+    val appModifierActionHtml: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "打开网页文件"
+        AppLanguage.ENGLISH -> "Open an HTML file"
+        AppLanguage.ARABIC -> "فتح ملف HTML"
+        AppLanguage.PORTUGUESE -> "Abrir arquivo HTML"
+        AppLanguage.SPANISH -> "Abrir archivo HTML"
+        AppLanguage.FRENCH -> "Ouvrir un fichier HTML"
+        AppLanguage.GERMAN -> "HTML-Datei öffnen"
+        AppLanguage.RUSSIAN -> "Открыть HTML-файл"
+        AppLanguage.JAPANESE -> "HTMLファイルを開く"
+        AppLanguage.KOREAN -> "HTML 파일 열기"
+    }
+
+    val appModifierActionAi: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "AI 助手"
+        AppLanguage.ENGLISH -> "AI assistant"
+        AppLanguage.ARABIC -> "مساعد ذكاء اصطناعي"
+        AppLanguage.PORTUGUESE -> "Assistente de IA"
+        AppLanguage.SPANISH -> "Asistente de IA"
+        AppLanguage.FRENCH -> "Assistant IA"
+        AppLanguage.GERMAN -> "KI-Assistent"
+        AppLanguage.RUSSIAN -> "ИИ-помощник"
+        AppLanguage.JAPANESE -> "AIアシスタント"
+        AppLanguage.KOREAN -> "AI 도우미"
+    }
+
+    val appModifierButtonPackage: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "目标应用包名"
+        AppLanguage.ENGLISH -> "Target app package"
+        AppLanguage.ARABIC -> "اسم حزمة التطبيق الهدف"
+        AppLanguage.PORTUGUESE -> "Pacote do app de destino"
+        AppLanguage.SPANISH -> "Paquete de la app de destino"
+        AppLanguage.FRENCH -> "Nom du paquet cible"
+        AppLanguage.GERMAN -> "Paketname der Ziel-App"
+        AppLanguage.RUSSIAN -> "Имя пакета приложения"
+        AppLanguage.JAPANESE -> "対象アプリのパッケージ"
+        AppLanguage.KOREAN -> "대상 앱 패키지"
+    }
+
+    val appModifierButtonHtmlFile: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "HTML 文件"
+        AppLanguage.ENGLISH -> "HTML file"
+        AppLanguage.ARABIC -> "ملف HTML"
+        AppLanguage.PORTUGUESE -> "Arquivo HTML"
+        AppLanguage.SPANISH -> "Archivo HTML"
+        AppLanguage.FRENCH -> "Fichier HTML"
+        AppLanguage.GERMAN -> "HTML-Datei"
+        AppLanguage.RUSSIAN -> "HTML-файл"
+        AppLanguage.JAPANESE -> "HTMLファイル"
+        AppLanguage.KOREAN -> "HTML 파일"
+    }
+
+    val appModifierButtonHtmlPick: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "选择文件"
+        AppLanguage.ENGLISH -> "Choose a file"
+        AppLanguage.ARABIC -> "اختر ملفًا"
+        AppLanguage.PORTUGUESE -> "Escolher arquivo"
+        AppLanguage.SPANISH -> "Elegir archivo"
+        AppLanguage.FRENCH -> "Choisir un fichier"
+        AppLanguage.GERMAN -> "Datei wählen"
+        AppLanguage.RUSSIAN -> "Выбрать файл"
+        AppLanguage.JAPANESE -> "ファイルを選択"
+        AppLanguage.KOREAN -> "파일 선택"
+    }
+
+    val appModifierAiEndpoint: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "接口地址"
+        AppLanguage.ENGLISH -> "Endpoint"
+        AppLanguage.ARABIC -> "عنوان الخدمة (Endpoint)"
+        AppLanguage.PORTUGUESE -> "Endpoint"
+        AppLanguage.SPANISH -> "Endpoint"
+        AppLanguage.FRENCH -> "Endpoint"
+        AppLanguage.GERMAN -> "Endpoint"
+        AppLanguage.RUSSIAN -> "Endpoint"
+        AppLanguage.JAPANESE -> "エンドポイント"
+        AppLanguage.KOREAN -> "엔드포인트"
+    }
+
+    val appModifierAiModel: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "模型"
+        AppLanguage.ENGLISH -> "Model"
+        AppLanguage.ARABIC -> "اسم الموديل"
+        AppLanguage.PORTUGUESE -> "Modelo"
+        AppLanguage.SPANISH -> "Modelo"
+        AppLanguage.FRENCH -> "Modèle"
+        AppLanguage.GERMAN -> "Modell"
+        AppLanguage.RUSSIAN -> "Модель"
+        AppLanguage.JAPANESE -> "モデル"
+        AppLanguage.KOREAN -> "모델"
+    }
+
+    val appModifierAiKey: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "API 密钥"
+        AppLanguage.ENGLISH -> "API key"
+        AppLanguage.ARABIC -> "مفتاح API"
+        AppLanguage.PORTUGUESE -> "Chave da API"
+        AppLanguage.SPANISH -> "Clave de API"
+        AppLanguage.FRENCH -> "Clé API"
+        AppLanguage.GERMAN -> "API-Schlüssel"
+        AppLanguage.RUSSIAN -> "Ключ API"
+        AppLanguage.JAPANESE -> "APIキー"
+        AppLanguage.KOREAN -> "API 키"
+    }
+
+    val appModifierAiPrompt: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "系统提示"
+        AppLanguage.ENGLISH -> "System prompt"
+        AppLanguage.ARABIC -> "التعليمات الثابتة للمساعد"
+        AppLanguage.PORTUGUESE -> "Instrução do sistema"
+        AppLanguage.SPANISH -> "Instrucción del sistema"
+        AppLanguage.FRENCH -> "Consigne système"
+        AppLanguage.GERMAN -> "Systemanweisung"
+        AppLanguage.RUSSIAN -> "Системная инструкция"
+        AppLanguage.JAPANESE -> "システムプロンプト"
+        AppLanguage.KOREAN -> "시스템 프롬프트"
+    }
+
+    val appModifierAiKeyWarning: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "密钥会嵌入生成的 APK 中，请使用受限的密钥。"
+        AppLanguage.ENGLISH -> "The key is embedded in the generated APK — use a restricted key."
+        AppLanguage.ARABIC -> "المفتاح يُضمَّن داخل التطبيق الناتج، استخدم مفتاحًا محدودًا وقابلًا للإلغاء."
+        AppLanguage.PORTUGUESE -> "A chave fica embutida no APK gerado — use uma chave restrita."
+        AppLanguage.SPANISH -> "La clave queda dentro del APK generado: usa una clave restringida."
+        AppLanguage.FRENCH -> "La clé est intégrée à l'APK généré — utilisez une clé restreinte."
+        AppLanguage.GERMAN -> "Der Schlüssel wird in die erzeugte APK eingebettet — nutze einen eingeschränkten Schlüssel."
+        AppLanguage.RUSSIAN -> "Ключ встраивается в созданный APK — используйте ограниченный ключ."
+        AppLanguage.JAPANESE -> "キーは生成APKに埋め込まれます。制限付きキーを使用してください。"
+        AppLanguage.KOREAN -> "키가 생성된 APK에 포함됩니다. 제한된 키를 사용하세요."
+    }
+
     val appModifierActivationValidity: String get() = when (Strings.lang) {
         AppLanguage.CHINESE -> "激活码有效期"
         AppLanguage.ENGLISH -> "Code validity"

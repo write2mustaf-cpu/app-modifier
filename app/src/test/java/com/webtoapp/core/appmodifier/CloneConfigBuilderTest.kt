@@ -425,4 +425,86 @@ class CloneConfigBuilderTest {
             )
         )
     }
+
+    @Test
+    fun htmlButtonCarriesAssetAndAiButtonCarriesConfig() {
+        val window = AnnouncementWindow(
+            title = "Menu",
+            buttons = listOf(
+                WindowButtonSpec(
+                    id = "btn0",
+                    text = "Help",
+                    action = WindowActionType.SHOW_HTML,
+                    htmlFile = "/data/user/0/app/files/payloads/help.html"
+                ),
+                WindowButtonSpec(
+                    id = "btn1",
+                    text = "AI",
+                    action = WindowActionType.AI_CHAT,
+                    aiEndpoint = "https://api.example.com/v1",
+                    aiKey = "sk-test",
+                    aiModel = "model-x",
+                    aiPrompt = "be brief"
+                ),
+                WindowButtonSpec(
+                    id = "btn2",
+                    text = "Sibling",
+                    action = WindowActionType.OPEN_PACKAGE,
+                    value = "com.example.other"
+                )
+            )
+        )
+        val json = JsonParser.parseString(
+            CloneConfigBuilder.buildJson(config(announcement = Announcement(window = window)))
+        ).asJsonObject
+        val buttons = json.getAsJsonObject("announcement")
+            .getAsJsonObject("window")
+            .getAsJsonArray("buttons")
+
+        val html = buttons[0].asJsonObject
+        assertEquals("SHOW_HTML", html.get("action").asString)
+        assertEquals(CloneConfigBuilder.buttonHtmlAssetName("btn0"), html.get("htmlAsset").asString)
+
+        val ai = buttons[1].asJsonObject
+        assertEquals("https://api.example.com/v1", ai.get("aiEndpoint").asString)
+        assertEquals("sk-test", ai.get("aiKey").asString)
+        assertEquals("model-x", ai.get("aiModel").asString)
+        assertEquals("be brief", ai.get("aiPrompt").asString)
+        assertFalse(ai.has("htmlAsset"))
+
+        val sibling = buttons[2].asJsonObject
+        assertEquals("OPEN_PACKAGE", sibling.get("action").asString)
+        assertEquals("com.example.other", sibling.get("value").asString)
+    }
+
+    @Test
+    fun buttonPayloadsAreBundledForEveryWindow() {
+        val first = AnnouncementWindow(
+            buttons = listOf(
+                WindowButtonSpec(
+                    id = "btn0",
+                    text = "Help",
+                    action = WindowActionType.SHOW_HTML,
+                    htmlFile = "/files/a.html"
+                )
+            )
+        )
+        val second = AnnouncementWindow(
+            buttons = listOf(
+                WindowButtonSpec(
+                    id = "btn1",
+                    text = "Docs",
+                    action = WindowActionType.SHOW_HTML,
+                    htmlFile = "/files/b.html"
+                )
+            )
+        )
+        val assets = CloneConfigBuilder.buttonHtmlAssets(
+            config(announcement = Announcement(window = first, secondWindow = second))
+        )
+        assertEquals(
+            listOf("/files/a.html" to "clone_button_btn0.html", "/files/b.html" to "clone_button_btn1.html"),
+            assets
+        )
+    }
 }

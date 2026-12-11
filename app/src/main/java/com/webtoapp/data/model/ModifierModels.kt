@@ -25,14 +25,30 @@ enum class WindowAnimationStyle { NONE, SCALE, FADE }
 
 enum class WindowButtonStyle { PRIMARY, TONAL, OUTLINE, DANGER }
 
-enum class WindowActionType { CLOSE, OPEN_URL, COPY, SHARE, LAUNCH, NEXT, SUBMIT }
+enum class WindowActionType {
+    CLOSE,
+    OPEN_URL,
+    COPY,
+    SHARE,
+    LAUNCH,
+    NEXT,
+    SUBMIT,
+    OPEN_PACKAGE,
+    SHOW_HTML,
+    AI_CHAT
+}
 
 data class WindowButtonSpec(
     val id: String = "",
     val text: String = "",
     val style: WindowButtonStyle = WindowButtonStyle.PRIMARY,
     val action: WindowActionType = WindowActionType.CLOSE,
-    val value: String = ""
+    val value: String = "",
+    val htmlFile: String? = null,
+    val aiEndpoint: String? = null,
+    val aiKey: String? = null,
+    val aiModel: String? = null,
+    val aiPrompt: String? = null
 )
 
 data class AnnouncementWindow(

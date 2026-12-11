@@ -421,7 +421,8 @@ fun AnnouncementWindowDesignGroup(
 fun AnnouncementWindowButtonsEditor(
     window: AnnouncementWindow,
     enabled: Boolean,
-    onWindowChange: (AnnouncementWindow) -> Unit
+    onWindowChange: (AnnouncementWindow) -> Unit,
+    onPickHtmlFile: (Int) -> Unit = {}
 ) {
     Column(
         modifier = Modifier
@@ -476,7 +477,8 @@ fun AnnouncementWindowButtonsEditor(
                 )
                 if (button.action == WindowActionType.OPEN_URL ||
                     button.action == WindowActionType.COPY ||
-                    button.action == WindowActionType.SHARE
+                    button.action == WindowActionType.SHARE ||
+                    button.action == WindowActionType.OPEN_PACKAGE
                 ) {
                     WtaTextField(
                         value = button.value,
@@ -489,9 +491,90 @@ fun AnnouncementWindowButtonsEditor(
                                 )
                             )
                         },
-                        label = Strings.appModifierButtonValue,
+                        label = if (button.action == WindowActionType.OPEN_PACKAGE) {
+                            Strings.appModifierButtonPackage
+                        } else {
+                            Strings.appModifierButtonValue
+                        },
                         singleLine = true,
                         enabled = enabled
+                    )
+                }
+                if (button.action == WindowActionType.SHOW_HTML) {
+                    WtaSelectableRow(
+                        title = Strings.appModifierButtonHtmlFile,
+                        subtitle = button.htmlFile?.substringAfterLast('/')
+                            ?: Strings.appModifierButtonHtmlPick,
+                        selected = button.htmlFile != null,
+                        enabled = enabled,
+                        onClick = { onPickHtmlFile(index) }
+                    )
+                }
+                if (button.action == WindowActionType.AI_CHAT) {
+                    WtaTextField(
+                        value = button.aiEndpoint.orEmpty(),
+                        onValueChange = { value ->
+                            onWindowChange(
+                                window.copy(
+                                    buttons = window.buttons.toMutableList().also {
+                                        it[index] = button.copy(aiEndpoint = value)
+                                    }
+                                )
+                            )
+                        },
+                        label = Strings.appModifierAiEndpoint,
+                        singleLine = true,
+                        enabled = enabled
+                    )
+                    WtaTextField(
+                        value = button.aiModel.orEmpty(),
+                        onValueChange = { value ->
+                            onWindowChange(
+                                window.copy(
+                                    buttons = window.buttons.toMutableList().also {
+                                        it[index] = button.copy(aiModel = value)
+                                    }
+                                )
+                            )
+                        },
+                        label = Strings.appModifierAiModel,
+                        singleLine = true,
+                        enabled = enabled
+                    )
+                    WtaTextField(
+                        value = button.aiKey.orEmpty(),
+                        onValueChange = { value ->
+                            onWindowChange(
+                                window.copy(
+                                    buttons = window.buttons.toMutableList().also {
+                                        it[index] = button.copy(aiKey = value)
+                                    }
+                                )
+                            )
+                        },
+                        label = Strings.appModifierAiKey,
+                        singleLine = true,
+                        enabled = enabled
+                    )
+                    WtaTextField(
+                        value = button.aiPrompt.orEmpty(),
+                        onValueChange = { value ->
+                            onWindowChange(
+                                window.copy(
+                                    buttons = window.buttons.toMutableList().also {
+                                        it[index] = button.copy(aiPrompt = value)
+                                    }
+                                )
+                            )
+                        },
+                        label = Strings.appModifierAiPrompt,
+                        enabled = enabled,
+                        singleLine = false
+                    )
+                    Text(
+                        text = Strings.appModifierAiKeyWarning,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
                 if (window.buttons.size > 1) {
@@ -644,7 +727,10 @@ private val actionOrder = listOf(
     WindowActionType.OPEN_URL,
     WindowActionType.COPY,
     WindowActionType.SHARE,
-    WindowActionType.LAUNCH
+    WindowActionType.LAUNCH,
+    WindowActionType.OPEN_PACKAGE,
+    WindowActionType.SHOW_HTML,
+    WindowActionType.AI_CHAT
 )
 
 private val actionLabels: List<String>
@@ -653,7 +739,10 @@ private val actionLabels: List<String>
         Strings.appModifierActionUrl,
         Strings.appModifierActionCopy,
         Strings.appModifierActionShare,
-        Strings.appModifierActionLaunch
+        Strings.appModifierActionLaunch,
+        Strings.appModifierActionPackage,
+        Strings.appModifierActionHtml,
+        Strings.appModifierActionAi
     )
 
 private fun minuteToText(minute: Int): String {

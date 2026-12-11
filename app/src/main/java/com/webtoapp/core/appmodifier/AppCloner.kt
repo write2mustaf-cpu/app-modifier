@@ -234,6 +234,7 @@ class AppCloner(private val context: Context) {
                 injectSplashType = splashType,
                 injectWindowIconPath = windowIconPath,
                 injectSplashLogoPath = splashLogoPath,
+                injectButtonPayloads = CloneConfigBuilder.buttonHtmlAssets(config),
                 useManifestRewriter = hasModifications
             ) { progress ->
                 val scaled = 30 + (progress * 40) / 100
@@ -356,6 +357,7 @@ class AppCloner(private val context: Context) {
         injectSplashType: String = "IMAGE",
         injectWindowIconPath: String? = null,
         injectSplashLogoPath: String? = null,
+        injectButtonPayloads: List<Pair<String, String>> = emptyList(),
         useManifestRewriter: Boolean = false,
         onProgress: (Int) -> Unit = {}
     ) {
@@ -524,6 +526,19 @@ class AppCloner(private val context: Context) {
                         )
                     } else {
                         AppLogger.w("AppCloner", "Splash logo missing: ${logoFile.absolutePath}")
+                    }
+                }
+
+                injectButtonPayloads.forEach { (path, assetName) ->
+                    val payloadFile = File(path)
+                    if (payloadFile.exists()) {
+                        writeEntryDeflated(
+                            zipOut,
+                            "assets/$assetName",
+                            payloadFile.readBytes()
+                        )
+                    } else {
+                        AppLogger.w("AppCloner", "Button payload missing: ${payloadFile.absolutePath}")
                     }
                 }
 

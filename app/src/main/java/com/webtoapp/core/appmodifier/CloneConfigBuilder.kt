@@ -9,12 +9,36 @@ import com.webtoapp.data.model.ShowSchedule
 import com.webtoapp.data.model.SplashLogoPosition
 import com.webtoapp.data.model.SplashOrientation
 import com.webtoapp.data.model.SplashType
+import com.webtoapp.data.model.WindowActionType
 import com.webtoapp.data.model.WindowButtonSpec
 
 object CloneConfigBuilder {
 
     const val WINDOW_ICON_ASSET = "clone_window_icon.png"
     const val SPLASH_LOGO_ASSET = "clone_splash_logo.png"
+
+    fun buttonHtmlAssetName(buttonId: String): String {
+        val safe = buttonId.filter { it.isLetterOrDigit() }.ifBlank { "payload" }
+        return "clone_button_$safe.html"
+    }
+
+    fun buttonHtmlAssets(config: AppModifyConfig): List<Pair<String, String>> =
+        allWindows(config).flatMap { window ->
+            window.buttons.mapNotNull { button ->
+                val path = button.htmlFile
+                if (button.action != WindowActionType.SHOW_HTML || path.isNullOrBlank()) {
+                    null
+                } else {
+                    path to buttonHtmlAssetName(button.id)
+                }
+            }
+        }
+
+    private fun allWindows(config: AppModifyConfig): List<AnnouncementWindow> = buildList {
+        add(config.announcement.window)
+        config.announcement.secondWindow?.let { add(it) }
+        config.activationDialogConfig.window?.let { add(it) }
+    }
 
     fun buildJson(config: AppModifyConfig, windowIconAsset: String = ""): String {
         val root = JsonObject()
@@ -230,6 +254,15 @@ object CloneConfigBuilder {
             item.addProperty("style", button.style.name)
             item.addProperty("action", button.action.name)
             item.addProperty("value", button.value)
+            if (button.action == WindowActionType.SHOW_HTML && !button.htmlFile.isNullOrBlank()) {
+                item.addProperty("htmlAsset", buttonHtmlAssetName(button.id))
+            }
+            if (button.action == WindowActionType.AI_CHAT) {
+                button.aiEndpoint?.takeIf { it.isNotBlank() }?.let { item.addProperty("aiEndpoint", it) }
+                button.aiKey?.takeIf { it.isNotBlank() }?.let { item.addProperty("aiKey", it) }
+                button.aiModel?.takeIf { it.isNotBlank() }?.let { item.addProperty("aiModel", it) }
+                button.aiPrompt?.takeIf { it.isNotBlank() }?.let { item.addProperty("aiPrompt", it) }
+            }
             buttons.add(item)
         }
         json.add("buttons", buttons)
