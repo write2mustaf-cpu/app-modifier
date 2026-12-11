@@ -12,7 +12,7 @@ import com.webtoapp.core.apkeditor.ApkDetails
 import com.webtoapp.core.apkeditor.ApkInspector
 import com.webtoapp.core.apkeditor.ApkSource
 import com.webtoapp.core.apkeditor.ApkSourceException
-import com.webtoapp.core.apkeditor.ApkToolTaskService
+import com.webtoapp.core.apkeditor.ApkToolNotifications
 import com.webtoapp.core.apkeditor.ApkSourceResolver
 import com.webtoapp.core.apkeditor.BuildEngine
 import com.webtoapp.core.apkeditor.BuildResult
@@ -227,7 +227,7 @@ class ApkToolViewModel(application: Application) : AndroidViewModel(application)
         val details = current.details
         val mode = current.mode
         unpackJob = viewModelScope.launch {
-            ApkToolTaskService.start(context, StringsF.apkToolUnpacking)
+            ApkToolNotifications.start(context, StringsF.apkToolUnpacking)
             _state.update {
                 it.copy(
                     route = ApkToolRoute.UNPACKING,
@@ -255,7 +255,7 @@ class ApkToolViewModel(application: Application) : AndroidViewModel(application)
                             unpackFiles = progress.fileCount
                         )
                     }
-                    ApkToolTaskService.update(context, "${progress.stage} · ${progress.fileCount}", progress.percent)
+                    ApkToolNotifications.update(context, "${progress.stage} · ${progress.fileCount}", progress.percent)
                 }
                 store.save(project)
                 _state.update {
@@ -271,11 +271,13 @@ class ApkToolViewModel(application: Application) : AndroidViewModel(application)
             } catch (e: CancellationException) {
                 _state.update { it.copy(route = ApkToolRoute.INFO, unpackStage = "cancelled") }
                 throw e
-            } catch (e: Exception) {
+            } catch (e: Throwable) {
                 AppLogger.e(TAG, "unpack failed", e)
-                _state.update { it.copy(route = ApkToolRoute.INFO, error = e.message ?: "unpack failed") }
+                val detail = "${e.javaClass.simpleName}: ${e.message ?: ""}" +
+                    (e.cause?.let { " / ${it.javaClass.simpleName}: ${it.message ?: ""}" } ?: "")
+                _state.update { it.copy(route = ApkToolRoute.INFO, error = detail) }
             } finally {
-                ApkToolTaskService.stop(context)
+                ApkToolNotifications.finish(context)
             }
         }
     }
@@ -592,8 +594,8 @@ class ApkToolViewModel(application: Application) : AndroidViewModel(application)
             try {
                 val classes = javaDecompiler.classNames(sourceApkForDecompile(project))
                 _state.update { it.copy(javaClasses = classes, javaLoading = false) }
-            } catch (e: Exception) {
-                _state.update { it.copy(javaLoading = false, error = e.message) }
+            } catch (e: Throwable) {
+                _state.update { it.copy(javaLoading = false, error = "${e.javaClass.simpleName}: ${e.message}") }
             }
         }
     }
@@ -605,8 +607,8 @@ class ApkToolViewModel(application: Application) : AndroidViewModel(application)
             try {
                 val source = javaDecompiler.decompile(sourceApkForDecompile(project), className)
                 _state.update { it.copy(javaSource = source, javaLoading = false) }
-            } catch (e: Exception) {
-                _state.update { it.copy(javaLoading = false, error = e.message) }
+            } catch (e: Throwable) {
+                _state.update { it.copy(javaLoading = false, error = "${e.javaClass.simpleName}: ${e.message}") }
             }
         }
     }
@@ -689,7 +691,7 @@ class ApkToolViewModel(application: Application) : AndroidViewModel(application)
                         _state.update { it.copy(build = it.build.copy(progress = progress, stage = stage)) }
                     }
                 )
-            } catch (e: Exception) {
+            } catch (e: Throwable) {
                 AppLogger.e(TAG, "build crashed", e)
                 BuildResult(false, null, e.stackTraceToString(), message = e.message)
             }
@@ -860,6 +862,32 @@ class ApkToolViewModel(application: Application) : AndroidViewModel(application)
     fun openProjects() = _state.update { it.copy(route = ApkToolRoute.PROJECTS) }
 
     fun clearMessage() = _state.update { it.copy(message = null, error = null) }
+
+    fun lastCrashReport(): String? {
+        val file = File(context.filesDir, "last_crash.txt")
+        if (!file.exists()) return null
+        return runCatching { file.readText() }.getOrNull()
+    }
+
+    fun clearCrashReport() {
+        runCatching { File(context.filesDir, "last_crash.txt").delete() }
+    }
+
+    fun shareCrashReport() {
+        val report = lastCrashReport() ?: return
+        runCatching {
+            val target = File(context.cacheDir, "share/last_crash.txt")
+            target.parentFile?.mkdirs()
+            target.writeText(report)
+            val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", target)
+            val intent = Intent(Intent.ACTION_SEND).apply {
+                type = "text/plain"
+                putExtra(Intent.EXTRA_STREAM, uri)
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            context.startActivity(Intent.createChooser(intent, "last_crash.txt").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        }
+    }
 
     fun openInstallSettings() {
         runCatching {

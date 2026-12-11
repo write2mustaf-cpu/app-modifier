@@ -47,21 +47,9 @@ class UnpackEngine(private val context: Context) {
         requireFreeSpace(projectDir, source.baseApk.length() * 6 + 32L * 1024 * 1024)
         onProgress(UnpackProgress(2, "prepare", 0))
 
-        val config = Config.getDefaultConfig().apply {
-            useAapt2 = false
-            frameworkDirectory = frameworkDirectory(projectDir).absolutePath
-            forceDeleteFramework = false
-            decodeResources = Config.DECODE_RESOURCES_FULL
-            decodeSources = if (mode == UnpackMode.FULL) {
-                Config.DECODE_SOURCES_SMALI
-            } else {
-                Config.DECODE_SOURCES_NONE
-            }
-            decodeAssets = Config.DECODE_ASSETS_FULL
-            decodeResolveMode = Config.DECODE_RES_RESOLVE_RETAIN
-        }
-
+        prepareProcessEnvironment(projectDir)
         try {
+            val config = buildConfig(projectDir, mode)
             coroutineScope {
                 val poller = launch {
                     while (isActive) {
@@ -72,8 +60,7 @@ class UnpackEngine(private val context: Context) {
                     }
                 }
                 try {
-                    val decoder = ApkDecoder(config, ExtFile(source.baseApk))
-                    decoder.decode(workDir)
+                    ApkDecoder(config, ExtFile(source.baseApk)).decode(workDir)
                 } finally {
                     poller.cancel()
                 }
@@ -81,10 +68,10 @@ class UnpackEngine(private val context: Context) {
         } catch (e: CancellationException) {
             workDir.deleteRecursively()
             throw e
-        } catch (e: Exception) {
+        } catch (e: Throwable) {
             AppLogger.e(TAG, "unpack failed", e)
             workDir.deleteRecursively()
-            throw ApkSourceException(e.message ?: e.toString())
+            throw ApkSourceException(describe(e))
         }
 
         source.apkFiles.drop(1).forEachIndexed { index, split ->
@@ -92,12 +79,7 @@ class UnpackEngine(private val context: Context) {
             val splitDir = File(projectDir, "splits/${split.nameWithoutExtension}")
             splitDir.mkdirs()
             runCatching {
-                val splitConfig = Config.getDefaultConfig().apply {
-                    useAapt2 = false
-                    frameworkDirectory = frameworkDirectory(projectDir).absolutePath
-                    decodeResources = Config.DECODE_RESOURCES_FULL
-                    decodeSources = Config.DECODE_SOURCES_NONE
-                }
+                val splitConfig = buildConfig(projectDir, UnpackMode.RESOURCES_ONLY)
                 ApkDecoder(splitConfig, ExtFile(split)).decode(splitDir)
             }.onFailure { AppLogger.w(TAG, "split decode failed for ${split.name}", it) }
         }
@@ -105,6 +87,36 @@ class UnpackEngine(private val context: Context) {
         val total = countFiles(workDir)
         onProgress(UnpackProgress(100, "done", total))
         workDir
+    }
+
+    private fun buildConfig(projectDir: File, mode: UnpackMode): Config {
+        val config = Config.getDefaultConfig()
+        config.frameworkDirectory = frameworkDirectory(projectDir).absolutePath
+        config.useAapt2 = false
+        config.forceDeleteFramework = false
+        config.decodeResources = Config.DECODE_RESOURCES_FULL
+        config.decodeSources = if (mode == UnpackMode.FULL) {
+            Config.DECODE_SOURCES_SMALI
+        } else {
+            Config.DECODE_SOURCES_NONE
+        }
+        config.decodeAssets = Config.DECODE_ASSETS_FULL
+        config.decodeResolveMode = Config.DECODE_RES_RESOLVE_RETAIN
+        return config
+    }
+
+    private fun prepareProcessEnvironment(projectDir: File) {
+        val sandbox = File(projectDir, "tmp").apply { mkdirs() }
+        runCatching {
+            System.setProperty("user.home", projectDir.absolutePath)
+            System.setProperty("java.io.tmpdir", sandbox.absolutePath)
+        }
+    }
+
+    private fun describe(error: Throwable): String {
+        val head = "${error.javaClass.simpleName}: ${error.message ?: ""}".trim()
+        val cause = error.cause
+        return if (cause != null) "$head (${cause.javaClass.simpleName}: ${cause.message ?: ""})" else head
     }
 
     private fun countFiles(dir: File): Int {

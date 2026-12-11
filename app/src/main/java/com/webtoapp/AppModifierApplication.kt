@@ -19,6 +19,21 @@ class AppModifierApplication : Application() {
         Strings.initialize(this)
         HostLanguage.applyBlocking(this)
         announcementManager.startNetworkMonitoring()
+        installCrashLogger()
+    }
+
+    private fun installCrashLogger() {
+        val previous = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { thread, throwable ->
+            runCatching {
+                java.io.File(filesDir, "last_crash.txt").writeText(
+                    java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.US)
+                        .format(java.util.Date()) + "\n" +
+                        thread.name + "\n" + android.util.Log.getStackTraceString(throwable)
+                )
+            }
+            previous?.uncaughtException(thread, throwable)
+        }
     }
 
     override fun onTerminate() {

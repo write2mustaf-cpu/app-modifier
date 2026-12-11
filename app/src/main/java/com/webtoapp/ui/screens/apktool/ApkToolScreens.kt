@@ -34,6 +34,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
@@ -81,6 +82,7 @@ private fun ApkToolHomeScreen(state: ApkToolUiState, viewModel: ApkToolViewModel
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
         uri?.let(viewModel::pickFile)
     }
+    val crash = remember(state.error) { viewModel.lastCrashReport() }
     WtaScreen(
         title = StringsF.apkToolTitle,
         subtitle = StringsF.apkToolSubtitle,
@@ -111,6 +113,29 @@ private fun ApkToolHomeScreen(state: ApkToolUiState, viewModel: ApkToolViewModel
             }
             if (state.error != null) {
                 item { ApkToolErrorCard(state.error) }
+            }
+            if (crash != null) {
+                item {
+                    WtaCard(tone = WtaCardTone.Critical) {
+                        Text("آخر خطأ مسجّل", style = MaterialTheme.typography.labelLarge)
+                        Spacer(Modifier.height(WtaSpacing.Small))
+                        Text(
+                            crash.take(1400),
+                            style = MaterialTheme.typography.bodySmall,
+                            fontFamily = FontFamily.Monospace,
+                            maxLines = 16,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Spacer(Modifier.height(WtaSpacing.Small))
+                        WtaButton(
+                            onClick = viewModel::shareCrashReport,
+                            text = StringsF.apkToolShare,
+                            size = WtaButtonSize.Small,
+                            variant = WtaButtonVariant.Outlined,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                }
             }
             item {
                 WtaSection(title = StringsF.apkToolPickInstalled) {
