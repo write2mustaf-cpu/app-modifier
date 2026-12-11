@@ -22,6 +22,9 @@ public class CloneOverlayService extends Service {
 
     private static final int DEFAULT_SIZE_DP = 52;
     private static final int DEFAULT_OPACITY = 90;
+    private static final String PREFS = "clone_overlay";
+    private static final String PREF_X = "bubble_x";
+    private static final String PREF_Y = "bubble_y";
 
     private WindowManager windowManager;
     private View bubble;
@@ -146,12 +149,49 @@ public class CloneOverlayService extends Service {
                 PixelFormat.TRANSLUCENT
         );
         params.gravity = Gravity.TOP | Gravity.START;
-        params.x = dp(12);
-        params.y = dp(160);
+        android.content.SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
+        params.x = prefs.getInt(PREF_X, dp(12));
+        params.y = prefs.getInt(PREF_Y, dp(160));
+        keepOnScreen();
 
         view.setOnTouchListener(new DragTapListener());
         bubble = view;
         windowManager.addView(view, params);
+    }
+
+    @Override
+    public void onConfigurationChanged(android.content.res.Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        if (windowManager == null || bubble == null || params == null) return;
+        keepOnScreen();
+        try {
+            windowManager.updateViewLayout(bubble, params);
+        } catch (Exception ignored) {
+        }
+    }
+
+    private void keepOnScreen() {
+        if (params == null || windowManager == null) return;
+        android.util.DisplayMetrics metrics = new android.util.DisplayMetrics();
+        try {
+            windowManager.getDefaultDisplay().getMetrics(metrics);
+        } catch (Exception e) {
+            return;
+        }
+        params.x = CloneOverlayGeometry.clampX(params.x, metrics.widthPixels, params.width);
+        params.y = CloneOverlayGeometry.clampY(params.y, metrics.heightPixels, params.height);
+    }
+
+    private void rememberPosition() {
+        if (params == null) return;
+        try {
+            getSharedPreferences(PREFS, MODE_PRIVATE)
+                    .edit()
+                    .putInt(PREF_X, params.x)
+                    .putInt(PREF_Y, params.y)
+                    .apply();
+        } catch (Exception ignored) {
+        }
     }
 
     private android.graphics.drawable.Drawable loadIcon(CloneConfig config) {
@@ -221,13 +261,18 @@ public class CloneOverlayService extends Service {
                     if (Math.abs(dx) > dp(4) || Math.abs(dy) > dp(4)) dragged = true;
                     params.x = startX + dx;
                     params.y = startY + dy;
+                    keepOnScreen();
                     try {
                         windowManager.updateViewLayout(bubble, params);
                     } catch (Exception ignored) {
                     }
                     return true;
                 case MotionEvent.ACTION_UP:
-                    if (!dragged) openPanel();
+                    if (dragged) {
+                        rememberPosition();
+                    } else {
+                        openPanel();
+                    }
                     return true;
                 default:
                     return false;
@@ -238,7 +283,9 @@ public class CloneOverlayService extends Service {
     private void openPanel() {
         try {
             Intent intent = new Intent(this, ClonePanelActivity.class);
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
+                    | Intent.FLAG_ACTIVITY_CLEAR_TOP
+                    | Intent.FLAG_ACTIVITY_SINGLE_TOP);
             startActivity(intent);
         } catch (Exception e) {
             CloneDiagnostics.record(this, "overlay.panel", e);

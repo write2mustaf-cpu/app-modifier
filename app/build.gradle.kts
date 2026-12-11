@@ -14,8 +14,8 @@ android {
         applicationId = "com.webtoapp.appmodifier"
         minSdk = 24
         targetSdk = 36
-        versionCode = 25
-        versionName = "1.21.0"
+        versionCode = 26
+        versionName = "1.22.0"
 
         vectorDrawables {
             useSupportLibrary = true
