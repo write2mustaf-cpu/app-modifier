@@ -12,13 +12,27 @@ android {
 
     defaultConfig {
         applicationId = "com.webtoapp.appmodifier"
-        minSdk = 24
+        minSdk = 26
         targetSdk = 36
-        versionCode = 9
-        versionName = "1.7.1"
+        versionCode = 10
+        versionName = "1.8.0"
 
         vectorDrawables {
             useSupportLibrary = true
+        }
+    }
+
+    packaging {
+        resources {
+            excludes += setOf(
+                "META-INF/DEPENDENCIES",
+                "META-INF/LICENSE",
+                "META-INF/LICENSE.txt",
+                "META-INF/NOTICE",
+                "META-INF/NOTICE.txt",
+                "META-INF/*.kotlin_module",
+                "META-INF/versions/9/module-info.class"
+            )
         }
     }
 
@@ -169,6 +183,8 @@ dependencies {
     implementation("com.android.tools.build:apksig:8.3.0")
     implementation("org.bouncycastle:bcpkix-jdk15to18:1.78.1")
     implementation("org.bouncycastle:bcprov-jdk15to18:1.78.1")
+    implementation("org.apktool:apktool-lib:2.9.3")
+    implementation("io.github.skylot:jadx-core:1.4.7")
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.14.1")
