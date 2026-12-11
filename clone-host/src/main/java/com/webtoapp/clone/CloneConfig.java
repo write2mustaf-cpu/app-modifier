@@ -40,6 +40,7 @@ public class CloneConfig {
     public boolean activationRequireEveryTime = false;
     public int activationTrialDays = 0;
     public int activationValidDays = 0;
+    public String activationRemainingFormat = "";
     public String activationDialogTitle = "";
     public String activationDialogSubtitle = "";
     public String activationDialogInputLabel = "";
@@ -149,6 +150,7 @@ public class CloneConfig {
             config.activationRequireEveryTime = activation.optBoolean("requireEveryTime", false);
             config.activationTrialDays = Math.max(0, activation.optInt("trialDays", 0));
             config.activationValidDays = Math.max(0, activation.optInt("validDays", 0));
+            config.activationRemainingFormat = activation.optString("remainingFormat", "");
             config.codeEntries = ActivationGuard.parseCodes(activation.optJSONArray("codes"));
             for (ActivationGuard.Code code : config.codeEntries) {
                 config.activationCodes.add(code.value);

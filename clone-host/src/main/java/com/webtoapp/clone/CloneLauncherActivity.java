@@ -19,6 +19,7 @@ import android.view.WindowManager;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import java.io.BufferedReader;
 import java.io.File;
@@ -186,14 +187,18 @@ public class CloneLauncherActivity extends Activity {
                 config.activationValidDays,
                 now,
                 firstLaunchAt,
-                state.activatedAt);
+                state.activatedAt,
+                state.validUntil);
 
         if (ActivationPolicy.SKIP.equals(decision)
                 || ActivationPolicy.TRIAL.equals(decision)
                 || ActivationPolicy.ALLOW.equals(decision)) {
-            if (ActivationPolicy.ALLOW.equals(decision) && config.remote.enabled) {
-                reverifyRemote(state);
-                return true;
+            if (ActivationPolicy.ALLOW.equals(decision)) {
+                showRemainingNotice(state, now);
+                if (config.remote.enabled) {
+                    reverifyRemote(state);
+                    return true;
+                }
             }
             return false;
         }
@@ -321,7 +326,8 @@ public class CloneLauncherActivity extends Activity {
         }
 
         if (localOk) {
-            completeActivation(input, window);
+            completeActivation(input, match.code != null ? match.code.timeLimitMs : 0L,
+                    match.code != null && match.code.showRemainingDays, window);
             return;
         }
 
@@ -336,7 +342,7 @@ public class CloneLauncherActivity extends Activity {
                         ActivationGuard.Store.load(CloneLauncherActivity.this).activatedAt > 0));
                 handler.post(() -> safe("activation.verify", () -> {
                     if (ok) {
-                        completeActivation(normalized, window);
+                        completeActivation(normalized, 0L, false, window);
                     } else {
                         window.dismiss();
                         showActivationPrompt(config.messageFor(ActivationGuard.NOT_FOUND));
@@ -350,17 +356,42 @@ public class CloneLauncherActivity extends Activity {
         showActivationPrompt(config.messageFor(match.reason));
     }
 
-    private void completeActivation(String code, CloneWindow window) {
+    private void showRemainingNotice(ActivationGuard.State state, long now) {
+        if (!state.showRemainingDays || state.validUntil <= 0 || state.validUntil <= now) return;
+        String format = config.activationRemainingFormat;
+        if (format == null || format.trim().isEmpty()) return;
+        long remaining = state.validUntil - now;
+        long days = remaining / ActivationPolicy.DAY_MILLIS;
+        long hours = (remaining % ActivationPolicy.DAY_MILLIS) / 3600000L;
+        if (days == 0 && hours == 0) hours = 1;
+        String text;
+        try {
+            text = String.format(format, days, hours);
+        } catch (Throwable error) {
+            text = format;
+        }
+        try {
+            Toast.makeText(this, text, Toast.LENGTH_LONG).show();
+        } catch (Throwable error) {
+            CloneDiagnostics.record(this, "activation.remaining", error);
+        }
+    }
+
+    private void completeActivation(String code, long timeLimitMs, boolean showRemainingDays, CloneWindow window) {
         ActivationGuard.State state = ActivationGuard.Store.load(this);
+        long now = System.currentTimeMillis();
         String hash = ActivationGuard.hashOf(code);
         if (!hash.equals(state.codeHash)) {
             state.uses = 0;
         }
         state.codeHash = hash;
         state.code = code;
-        state.activatedAt = System.currentTimeMillis();
+        state.activatedAt = now;
         state.uses = state.uses + 1;
+        state.validUntil = ActivationPolicy.grantEnd(now, config.activationValidDays, timeLimitMs);
+        state.showRemainingDays = showRemainingDays;
         ActivationGuard.Store.save(this, state);
+        showRemainingNotice(state, now);
 
         if (window != null) window.dismiss();
 

@@ -1,6 +1,7 @@
 package com.webtoapp.core.appmodifier
 
 import com.webtoapp.core.activation.ActivationCode
+import com.webtoapp.core.activation.ActivationCodeType
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -98,6 +99,28 @@ class ModifyPreflightTest {
         )
         assertTrue(issues.any { it.code == PreflightCode.ACTIVATION_INVALID_WINDOW })
         assertTrue(ModifyPreflight.hasErrors(issues))
+    }
+
+    @Test
+    fun timeLimitedCodeWithoutDurationIsError() {
+        val issues = check(
+            activationEnabled = true,
+            codes = listOf(ActivationCode(code = "T", type = ActivationCodeType.TIME_LIMITED))
+        )
+        assertTrue(issues.any { it.code == PreflightCode.ACTIVATION_TIME_LIMIT_MISSING })
+        assertTrue(ModifyPreflight.hasErrors(issues))
+
+        val fixed = check(
+            activationEnabled = true,
+            codes = listOf(
+                ActivationCode(
+                    code = "T",
+                    type = ActivationCodeType.TIME_LIMITED,
+                    timeLimitMs = 24L * 60 * 60 * 1000
+                )
+            )
+        )
+        assertTrue(fixed.none { it.code == PreflightCode.ACTIVATION_TIME_LIMIT_MISSING })
     }
 
     @Test

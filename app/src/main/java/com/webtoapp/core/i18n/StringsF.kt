@@ -55,7 +55,7 @@ object StringsF {
     }
 
     val splashCaptionLabel: String get() = when (Strings.lang) {
-        AppLanguage.CHINESE -> "نص أسفل الشاشة"
+        AppLanguage.CHINESE -> "底部文字"
         AppLanguage.ENGLISH -> "Caption text"
         AppLanguage.ARABIC -> "نص أسفل الشاشة"
         AppLanguage.PORTUGUESE -> "Texto de legenda"
@@ -68,7 +68,7 @@ object StringsF {
     }
 
     val splashCaptionHint: String get() = when (Strings.lang) {
-        AppLanguage.CHINESE -> "مثال: مرحبًا بك"
+        AppLanguage.CHINESE -> "例如：欢迎使用"
         AppLanguage.ENGLISH -> "e.g. Welcome"
         AppLanguage.ARABIC -> "مثال: مرحبًا بك"
         AppLanguage.PORTUGUESE -> "ex.: Bem-vindo"
@@ -81,7 +81,7 @@ object StringsF {
     }
 
     val splashSkipLabel: String get() = when (Strings.lang) {
-        AppLanguage.CHINESE -> "نص زر التخطي"
+        AppLanguage.CHINESE -> "跳过按钮文字"
         AppLanguage.ENGLISH -> "Skip label"
         AppLanguage.ARABIC -> "نص زر التخطي"
         AppLanguage.PORTUGUESE -> "Texto de pular"
@@ -94,7 +94,7 @@ object StringsF {
     }
 
     val splashSkipHint: String get() = when (Strings.lang) {
-        AppLanguage.CHINESE -> "مثال: تخطي"
+        AppLanguage.CHINESE -> "例如：跳过"
         AppLanguage.ENGLISH -> "e.g. Skip"
         AppLanguage.ARABIC -> "مثال: تخطي"
         AppLanguage.PORTUGUESE -> "ex.: Pular"
@@ -107,7 +107,7 @@ object StringsF {
     }
 
     val popupOncePerDay: String get() = when (Strings.lang) {
-        AppLanguage.CHINESE -> "مرة واحدة يوميًا"
+        AppLanguage.CHINESE -> "每天只显示一次"
         AppLanguage.ENGLISH -> "Once per day"
         AppLanguage.ARABIC -> "مرة واحدة يوميًا"
         AppLanguage.PORTUGUESE -> "Uma vez por dia"
@@ -120,7 +120,7 @@ object StringsF {
     }
 
     val popupOncePerDayHint: String get() = when (Strings.lang) {
-        AppLanguage.CHINESE -> "لن يظهر الإعلان أكثر من مرة في اليوم نفسه"
+        AppLanguage.CHINESE -> "弹窗每天最多显示一次"
         AppLanguage.ENGLISH -> "Shows at most once per calendar day"
         AppLanguage.ARABIC -> "لن يظهر الإعلان أكثر من مرة في اليوم نفسه"
         AppLanguage.PORTUGUESE -> "Mostra no máximo uma vez por dia"
@@ -133,7 +133,7 @@ object StringsF {
     }
 
     val popupMinLaunches: String get() = when (Strings.lang) {
-        AppLanguage.CHINESE -> "لا يظهر قبل عدد الإطلاقات"
+        AppLanguage.CHINESE -> "至少启动次数"
         AppLanguage.ENGLISH -> "Show after launches"
         AppLanguage.ARABIC -> "لا يظهر قبل عدد الإطلاقات"
         AppLanguage.PORTUGUESE -> "Mostrar após aberturas"
@@ -146,7 +146,7 @@ object StringsF {
     }
 
     val activationPolicyTitle: String get() = when (Strings.lang) {
-        AppLanguage.CHINESE -> "سياسة التفعيل"
+        AppLanguage.CHINESE -> "激活策略"
         AppLanguage.ENGLISH -> "Activation policy"
         AppLanguage.ARABIC -> "سياسة التفعيل"
         AppLanguage.PORTUGUESE -> "Política de ativação"
@@ -158,8 +158,21 @@ object StringsF {
         AppLanguage.KOREAN -> "활성화 정책"
     }
 
+    val activationRemainingFormat: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "剩余 %1\$d 天 %2\$d 小时"
+        AppLanguage.ENGLISH -> "%1\$d days %2\$d hours left"
+        AppLanguage.ARABIC -> "المتبقي: %1\$d يوم و%2\$d ساعة"
+        AppLanguage.PORTUGUESE -> "Restam %1\$d dias e %2\$d horas"
+        AppLanguage.SPANISH -> "Quedan %1\$d días y %2\$d horas"
+        AppLanguage.FRENCH -> "Il reste %1\$d jours et %2\$d heures"
+        AppLanguage.GERMAN -> "Noch %1\$d Tage und %2\$d Stunden"
+        AppLanguage.RUSSIAN -> "Осталось %1\$d дн. %2\$d ч."
+        AppLanguage.JAPANESE -> "残り %1\$d 日 %2\$d 時間"
+        AppLanguage.KOREAN -> "%1\$d일 %2\$d시간 남음"
+    }
+
     val activationTrialDays: String get() = when (Strings.lang) {
-        AppLanguage.CHINESE -> "أيام التجربة المجانية"
+        AppLanguage.CHINESE -> "免费试用天数"
         AppLanguage.ENGLISH -> "Free trial days"
         AppLanguage.ARABIC -> "أيام التجربة المجانية"
         AppLanguage.PORTUGUESE -> "Dias de teste"
@@ -172,7 +185,7 @@ object StringsF {
     }
 
     val activationTrialDaysHint: String get() = when (Strings.lang) {
-        AppLanguage.CHINESE -> "يعمل التطبيق دون رمز لهذه المدة من أول تشغيل، ثم يُطلب الرمز. 0 = بلا تجربة"
+        AppLanguage.CHINESE -> "首次启动后该天数内无需激活码，之后需要输入。0 = 不提供试用"
         AppLanguage.ENGLISH -> "The app runs without a code for this many days from first launch, then asks for one. 0 = no trial"
         AppLanguage.ARABIC -> "يعمل التطبيق دون رمز لهذه المدة من أول تشغيل، ثم يُطلب الرمز. 0 = بلا تجربة"
         AppLanguage.PORTUGUESE -> "O app funciona sem código por esses dias desde a primeira abertura, depois pede um. 0 = sem teste"
@@ -185,7 +198,7 @@ object StringsF {
     }
 
     val activationValidDays: String get() = when (Strings.lang) {
-        AppLanguage.CHINESE -> "صلاحية التفعيل بالأيام"
+        AppLanguage.CHINESE -> "激活有效天数"
         AppLanguage.ENGLISH -> "Activation valid days"
         AppLanguage.ARABIC -> "صلاحية التفعيل بالأيام"
         AppLanguage.PORTUGUESE -> "Dias de validade"
@@ -198,7 +211,7 @@ object StringsF {
     }
 
     val activationValidDaysHint: String get() = when (Strings.lang) {
-        AppLanguage.CHINESE -> "بعد التفعيل يعمل التطبيق هذه المدة ثم يطلب رمزًا جديدًا. 0 = دائم"
+        AppLanguage.CHINESE -> "激活后可使用该天数，之后需要新的激活码。0 = 永久"
         AppLanguage.ENGLISH -> "After activation the app works this long, then asks for a new code. 0 = permanent"
         AppLanguage.ARABIC -> "بعد التفعيل يعمل التطبيق هذه المدة ثم يطلب رمزًا جديدًا. 0 = دائم"
         AppLanguage.PORTUGUESE -> "Após ativar, o app funciona por esses dias e depois pede um novo código. 0 = permanente"
@@ -211,7 +224,7 @@ object StringsF {
     }
 
     val reviewTitle: String get() = when (Strings.lang) {
-        AppLanguage.CHINESE -> "مراجعة قبل البناء"
+        AppLanguage.CHINESE -> "构建前检查"
         AppLanguage.ENGLISH -> "Review before build"
         AppLanguage.ARABIC -> "مراجعة قبل البناء"
         AppLanguage.PORTUGUESE -> "Revisão antes de compilar"
@@ -224,7 +237,7 @@ object StringsF {
     }
 
     val reviewOk: String get() = when (Strings.lang) {
-        AppLanguage.CHINESE -> "كل الإعدادات سليمة وجاهزة للبناء"
+        AppLanguage.CHINESE -> "所有设置正常，可以构建"
         AppLanguage.ENGLISH -> "All settings are valid and ready to build"
         AppLanguage.ARABIC -> "كل الإعدادات سليمة وجاهزة للبناء"
         AppLanguage.PORTUGUESE -> "Todas as configurações estão válidas e prontas"
@@ -237,7 +250,7 @@ object StringsF {
     }
 
     val reviewIssueNameMissing: String get() = when (Strings.lang) {
-        AppLanguage.CHINESE -> "اسم التطبيق مطلوب"
+        AppLanguage.CHINESE -> "需要填写应用名称"
         AppLanguage.ENGLISH -> "App name is required"
         AppLanguage.ARABIC -> "اسم التطبيق مطلوب"
         AppLanguage.PORTUGUESE -> "O nome do app é obrigatório"
@@ -250,7 +263,7 @@ object StringsF {
     }
 
     val reviewIssuePackageInvalid: String get() = when (Strings.lang) {
-        AppLanguage.CHINESE -> "اسم الحزمة غير صالح"
+        AppLanguage.CHINESE -> "包名格式无效"
         AppLanguage.ENGLISH -> "Package name is invalid"
         AppLanguage.ARABIC -> "اسم الحزمة غير صالح"
         AppLanguage.PORTUGUESE -> "Nome do pacote inválido"
@@ -263,7 +276,7 @@ object StringsF {
     }
 
     val reviewIssuePackageInUse: String get() = when (Strings.lang) {
-        AppLanguage.CHINESE -> "اسم الحزمة مستخدم على الجهاز"
+        AppLanguage.CHINESE -> "包名已被本机应用使用"
         AppLanguage.ENGLISH -> "Package name is already installed"
         AppLanguage.ARABIC -> "اسم الحزمة مستخدم على الجهاز"
         AppLanguage.PORTUGUESE -> "O pacote já está instalado"
@@ -276,7 +289,7 @@ object StringsF {
     }
 
     val reviewIssueActivationNoCodes: String get() = when (Strings.lang) {
-        AppLanguage.CHINESE -> "التفعيل مفعّل بدون رموز ولا تحقق عن بُعد"
+        AppLanguage.CHINESE -> "已开启激活，但没有激活码，也没有远程验证"
         AppLanguage.ENGLISH -> "Activation is on with no codes and no remote check"
         AppLanguage.ARABIC -> "التفعيل مفعّل بدون رموز ولا تحقق عن بُعد"
         AppLanguage.PORTUGUESE -> "Ativação ativa sem códigos e sem verificação remota"
@@ -289,7 +302,7 @@ object StringsF {
     }
 
     fun reviewIssueDuplicateCodes(count: Int): String = when (Strings.lang) {
-        AppLanguage.CHINESE -> "رموز مكررة: %d".replace("%d", count.toString())
+        AppLanguage.CHINESE -> "重复的激活码：%d".replace("%d", count.toString())
         AppLanguage.ENGLISH -> "Duplicate codes: %d".replace("%d", count.toString())
         AppLanguage.ARABIC -> "رموز مكررة: %d".replace("%d", count.toString())
         AppLanguage.PORTUGUESE -> "Códigos duplicados: %d".replace("%d", count.toString())
@@ -302,7 +315,7 @@ object StringsF {
     }
 
     fun reviewIssueExpiredCodes(count: Int): String = when (Strings.lang) {
-        AppLanguage.CHINESE -> "رموز منتهية الصلاحية: %d".replace("%d", count.toString())
+        AppLanguage.CHINESE -> "已过期的激活码：%d".replace("%d", count.toString())
         AppLanguage.ENGLISH -> "Expired codes: %d".replace("%d", count.toString())
         AppLanguage.ARABIC -> "رموز منتهية الصلاحية: %d".replace("%d", count.toString())
         AppLanguage.PORTUGUESE -> "Códigos expirados: %d".replace("%d", count.toString())
@@ -315,7 +328,7 @@ object StringsF {
     }
 
     fun reviewIssueInvalidWindow(count: Int): String = when (Strings.lang) {
-        AppLanguage.CHINESE -> "نافذة صلاحية غير صحيحة: %d".replace("%d", count.toString())
+        AppLanguage.CHINESE -> "有效期区间无效：%d".replace("%d", count.toString())
         AppLanguage.ENGLISH -> "Invalid validity window: %d".replace("%d", count.toString())
         AppLanguage.ARABIC -> "نافذة صلاحية غير صحيحة: %d".replace("%d", count.toString())
         AppLanguage.PORTUGUESE -> "Janela de validade inválida: %d".replace("%d", count.toString())
@@ -327,8 +340,23 @@ object StringsF {
         AppLanguage.KOREAN -> "유효 기간 설정 오류: %d".replace("%d", count.toString())
     }
 
+    val reviewIssueTimeLimitMissing: (Int) -> String get() = { count ->
+        when (Strings.lang) {
+            AppLanguage.CHINESE -> "限时激活码没有设置时长：%d".replace("%d", count.toString())
+            AppLanguage.ENGLISH -> "Time-limited codes without a duration: %d".replace("%d", count.toString())
+            AppLanguage.ARABIC -> "رموز محددة بالوقت بدون مدة: %d".replace("%d", count.toString())
+            AppLanguage.PORTUGUESE -> "Códigos com tempo limitado sem duração: %d".replace("%d", count.toString())
+            AppLanguage.SPANISH -> "Códigos de tiempo limitado sin duración: %d".replace("%d", count.toString())
+            AppLanguage.FRENCH -> "Codes à durée limitée sans durée : %d".replace("%d", count.toString())
+            AppLanguage.GERMAN -> "Zeitlich begrenzte Codes ohne Dauer: %d".replace("%d", count.toString())
+            AppLanguage.RUSSIAN -> "Коды с ограничением по времени без срока: %d".replace("%d", count.toString())
+            AppLanguage.JAPANESE -> "期間未設定の期間限定コード：%d".replace("%d", count.toString())
+            AppLanguage.KOREAN -> "기간이 없는 기간제 코드: %d".replace("%d", count.toString())
+        }
+    }
+
     val reviewIssueSplashNoMedia: String get() = when (Strings.lang) {
-        AppLanguage.CHINESE -> "شاشة البداية مفعّلة بدون صورة أو فيديو"
+        AppLanguage.CHINESE -> "已开启启动画面，但没有图片或视频"
         AppLanguage.ENGLISH -> "Splash is on with no image or video"
         AppLanguage.ARABIC -> "شاشة البداية مفعّلة بدون صورة أو فيديو"
         AppLanguage.PORTUGUESE -> "A tela inicial está ativa sem mídia"
@@ -341,7 +369,7 @@ object StringsF {
     }
 
     val reviewIssueAnnouncementNoTitle: String get() = when (Strings.lang) {
-        AppLanguage.CHINESE -> "الإعلان مفعّل بدون عنوان"
+        AppLanguage.CHINESE -> "已开启公告，但没有标题"
         AppLanguage.ENGLISH -> "The popup is on with no title"
         AppLanguage.ARABIC -> "الإعلان مفعّل بدون عنوان"
         AppLanguage.PORTUGUESE -> "O pop-up está ativo sem título"
@@ -354,7 +382,7 @@ object StringsF {
     }
 
     val reviewIssueAnnouncementNeverShown: String get() = when (Strings.lang) {
-        AppLanguage.CHINESE -> "لن يظهر الإعلان: لا مشغّل تشغيل ولا شبكة"
+        AppLanguage.CHINESE -> "公告不会显示：没有启动触发，也没有网络触发"
         AppLanguage.ENGLISH -> "The popup will never show: no launch or network trigger"
         AppLanguage.ARABIC -> "لن يظهر الإعلان: لا مشغّل تشغيل ولا شبكة"
         AppLanguage.PORTUGUESE -> "O pop-up nunca aparecerá: sem gatilho de abertura ou rede"
@@ -367,7 +395,7 @@ object StringsF {
     }
 
     val reviewBlockedByErrors: String get() = when (Strings.lang) {
-        AppLanguage.CHINESE -> "أصلح الأخطاء أعلاه أولًا"
+        AppLanguage.CHINESE -> "请先修复上面的错误"
         AppLanguage.ENGLISH -> "Fix the errors above first"
         AppLanguage.ARABIC -> "أصلح الأخطاء أعلاه أولًا"
         AppLanguage.PORTUGUESE -> "Corrija os erros acima primeiro"

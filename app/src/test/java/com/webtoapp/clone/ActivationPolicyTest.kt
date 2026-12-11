@@ -57,6 +57,26 @@ class ActivationPolicyTest {
     }
 
     @Test
+    fun grantEndPrefersTheShorterLimit() {
+        assertEquals(now + 2 * day, ActivationPolicy.grantEnd(now, 0, 2 * day))
+        assertEquals(now + 2 * day, ActivationPolicy.grantEnd(now, 7, 2 * day))
+        assertEquals(now + 7 * day, ActivationPolicy.grantEnd(now, 7, 0L))
+        assertEquals(0L, ActivationPolicy.grantEnd(now, 0, 0L))
+    }
+
+    @Test
+    fun validUntilExpiresEvenWithoutValidDays() {
+        assertEquals(
+            ActivationPolicy.EXPIRED,
+            ActivationPolicy.decide(true, false, 0, 0, now, now, now - 3 * day, now - day)
+        )
+        assertEquals(
+            ActivationPolicy.ALLOW,
+            ActivationPolicy.decide(true, false, 0, 0, now, now, now - 3 * day, now + day)
+        )
+    }
+
+    @Test
     fun remainingDaysRoundsUp() {
         assertEquals(7, ActivationPolicy.remainingDays(now - day / 2, 7, now))
         assertEquals(0, ActivationPolicy.remainingDays(now - 8 * day, 7, now))

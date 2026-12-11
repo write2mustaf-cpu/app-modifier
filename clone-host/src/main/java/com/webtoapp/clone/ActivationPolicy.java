@@ -22,11 +22,25 @@ public final class ActivationPolicy {
             long firstLaunchAt,
             long activatedAt
     ) {
+        return decide(enabled, requireEveryTime, trialDays, validDays, now, firstLaunchAt, activatedAt, 0L);
+    }
+
+    public static String decide(
+            boolean enabled,
+            boolean requireEveryTime,
+            int trialDays,
+            int validDays,
+            long now,
+            long firstLaunchAt,
+            long activatedAt,
+            long validUntil
+    ) {
         if (!enabled) return SKIP;
         if (requireEveryTime) return PROMPT;
 
         if (activatedAt > 0) {
-            if (validDays > 0 && now - activatedAt > validDays * DAY_MILLIS) return EXPIRED;
+            if (validUntil > 0 && now > validUntil) return EXPIRED;
+            if (validUntil <= 0 && validDays > 0 && now - activatedAt > validDays * DAY_MILLIS) return EXPIRED;
             return ALLOW;
         }
 
@@ -35,6 +49,16 @@ public final class ActivationPolicy {
             if (now - firstLaunchAt <= trialDays * DAY_MILLIS) return TRIAL;
         }
         return PROMPT;
+    }
+
+    public static long grantEnd(long activatedAt, int validDays, long timeLimitMs) {
+        long end = 0L;
+        if (validDays > 0 && activatedAt > 0) end = activatedAt + validDays * DAY_MILLIS;
+        if (timeLimitMs > 0) {
+            long codeEnd = activatedAt + timeLimitMs;
+            if (end == 0 || codeEnd < end) end = codeEnd;
+        }
+        return end;
     }
 
     public static int remainingDays(long sinceMillis, int days, long now) {

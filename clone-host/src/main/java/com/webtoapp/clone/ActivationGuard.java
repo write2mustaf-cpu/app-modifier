@@ -37,6 +37,8 @@ public class ActivationGuard {
         public long startsAt = 0L;
         public long expiresAt = 0L;
         public int usageLimit = 0;
+        public long timeLimitMs = 0L;
+        public boolean showRemainingDays = false;
     }
 
     public static class Match {
@@ -72,6 +74,8 @@ public class ActivationGuard {
         public long activatedAt = 0L;
         public int uses = 0;
         public long firstLaunchAt = 0L;
+        public long validUntil = 0L;
+        public boolean showRemainingDays = false;
     }
 
     public static List<Code> parseCodes(JSONArray array) {
@@ -86,6 +90,8 @@ public class ActivationGuard {
                 code.startsAt = json.optLong("startsAt", 0L);
                 code.expiresAt = json.optLong("expiresAt", 0L);
                 code.usageLimit = Math.max(0, json.optInt("usageLimit", 0));
+                code.timeLimitMs = Math.max(0L, json.optLong("timeLimitMs", 0L));
+                code.showRemainingDays = json.optBoolean("showRemainingDays", false);
             } else {
                 code.value = String.valueOf(item);
             }
@@ -187,6 +193,8 @@ public class ActivationGuard {
                 state.activatedAt = json.optLong("activatedAt", 0L);
                 state.uses = json.optInt("uses", 0);
                 state.firstLaunchAt = json.optLong("firstLaunchAt", 0L);
+                state.validUntil = json.optLong("validUntil", 0L);
+                state.showRemainingDays = json.optBoolean("showRemainingDays", false);
                 return state;
             } catch (Exception e) {
                 return new State();
@@ -209,6 +217,8 @@ public class ActivationGuard {
                 json.put("activatedAt", state.activatedAt);
                 json.put("uses", state.uses);
                 json.put("firstLaunchAt", state.firstLaunchAt);
+                json.put("validUntil", state.validUntil);
+                json.put("showRemainingDays", state.showRemainingDays);
                 String payload = json.toString();
                 context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
                         .edit()

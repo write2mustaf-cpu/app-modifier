@@ -89,6 +89,28 @@ class CloneConfigBuilderTest {
     }
 
     @Test
+    fun codeTimeLimitReachesTheCloneConfig() {
+        val activation = JsonParser.parseString(
+            CloneConfigBuilder.buildJson(
+                config(
+                    activationCodes = listOf(
+                        ActivationCode(
+                            code = "T1",
+                            timeLimitMs = 7L * 24 * 60 * 60 * 1000,
+                            showRemainingDays = true
+                        )
+                    )
+                )
+            )
+        ).asJsonObject.getAsJsonObject("activation")
+
+        val code = activation.getAsJsonArray("codes")[0].asJsonObject
+        assertEquals(7L * 24 * 60 * 60 * 1000, code.get("timeLimitMs").asLong)
+        assertTrue(code.get("showRemainingDays").asBoolean)
+        assertTrue(activation.get("remainingFormat").asString.isNotEmpty())
+    }
+
+    @Test
     fun scheduleOncePerDayAndMinLaunchesReachTheCloneConfig() {
         val announcement = Announcement(
             title = "t",

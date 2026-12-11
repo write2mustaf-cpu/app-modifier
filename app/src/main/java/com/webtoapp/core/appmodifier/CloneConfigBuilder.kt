@@ -2,6 +2,7 @@ package com.webtoapp.core.appmodifier
 
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
+import com.webtoapp.core.i18n.StringsF
 import com.webtoapp.data.model.AnnouncementWindow
 import com.webtoapp.data.model.ShowFrequency
 import com.webtoapp.data.model.ShowSchedule
@@ -50,6 +51,7 @@ object CloneConfigBuilder {
         activation.addProperty("requireEveryTime", config.activationRequireEveryTime)
         activation.addProperty("trialDays", config.activationTrialDays)
         activation.addProperty("validDays", config.activationValidDays)
+        activation.addProperty("remainingFormat", StringsF.activationRemainingFormat)
 
         val codes = JsonArray()
         config.activationCodes.forEach { code ->
@@ -58,6 +60,8 @@ object CloneConfigBuilder {
             item.addProperty("startsAt", code.startsAt)
             item.addProperty("expiresAt", code.expiresAt ?: 0L)
             item.addProperty("usageLimit", code.usageLimit ?: 0)
+            item.addProperty("timeLimitMs", code.timeLimitMs ?: 0L)
+            item.addProperty("showRemainingDays", code.showRemainingDays)
             codes.add(item)
         }
         activation.add("codes", codes)

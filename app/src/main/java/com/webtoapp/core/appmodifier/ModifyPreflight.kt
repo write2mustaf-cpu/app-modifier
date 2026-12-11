@@ -1,6 +1,7 @@
 package com.webtoapp.core.appmodifier
 
 import com.webtoapp.core.activation.ActivationCode
+import com.webtoapp.core.activation.offersRemainingDays
 
 enum class PreflightSeverity { ERROR, WARNING }
 
@@ -18,6 +19,7 @@ enum class PreflightCode {
     ACTIVATION_DUPLICATE_CODES,
     ACTIVATION_EXPIRED_CODES,
     ACTIVATION_INVALID_WINDOW,
+    ACTIVATION_TIME_LIMIT_MISSING,
     SPLASH_NO_MEDIA,
     ANNOUNCEMENT_NO_TITLE,
     ANNOUNCEMENT_NEVER_SHOWN
@@ -87,6 +89,17 @@ object ModifyPreflight {
                     PreflightCode.ACTIVATION_INVALID_WINDOW,
                     PreflightSeverity.ERROR,
                     invalidWindow
+                )
+            }
+
+            val noTimeLimit = codes.count {
+                it.type.offersRemainingDays() && (it.timeLimitMs == null || it.timeLimitMs <= 0L)
+            }
+            if (noTimeLimit > 0) {
+                issues += PreflightIssue(
+                    PreflightCode.ACTIVATION_TIME_LIMIT_MISSING,
+                    PreflightSeverity.ERROR,
+                    noTimeLimit
                 )
             }
         }

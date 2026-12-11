@@ -166,6 +166,21 @@ class CloneRuntimeTest {
     }
 
     @Test
+    fun codeTimeLimitSurvivesParsing() {
+        val payload = """
+            {"targetPackage":"$target","activation":{"enabled":true,
+            "remainingFormat":"days hours left",
+            "codes":[{"code":"T1","timeLimitMs":604800000,"showRemainingDays":true}]}}
+        """.trimIndent()
+
+        val parsed = CloneConfig.parse(payload)!!
+
+        assertEquals(604800000L, parsed.codeEntries[0].timeLimitMs)
+        assertTrue(parsed.codeEntries[0].showRemainingDays)
+        assertTrue(parsed.activationRemainingFormat.contains("days"))
+    }
+
+    @Test
     fun scheduleOptionsSurviveParsing() {
         val payload = """
             {"targetPackage":"$target","schedule":{"oncePerDay":true,"minLaunches":4}}

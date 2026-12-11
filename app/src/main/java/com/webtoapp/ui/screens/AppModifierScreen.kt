@@ -1028,6 +1028,7 @@ private fun preflightMessage(issue: PreflightIssue): String = when (issue.code) 
     PreflightCode.ACTIVATION_DUPLICATE_CODES -> StringsF.reviewIssueDuplicateCodes(issue.count)
     PreflightCode.ACTIVATION_EXPIRED_CODES -> StringsF.reviewIssueExpiredCodes(issue.count)
     PreflightCode.ACTIVATION_INVALID_WINDOW -> StringsF.reviewIssueInvalidWindow(issue.count)
+    PreflightCode.ACTIVATION_TIME_LIMIT_MISSING -> StringsF.reviewIssueTimeLimitMissing(issue.count)
     PreflightCode.SPLASH_NO_MEDIA -> StringsF.reviewIssueSplashNoMedia
     PreflightCode.ANNOUNCEMENT_NO_TITLE -> StringsF.reviewIssueAnnouncementNoTitle
     PreflightCode.ANNOUNCEMENT_NEVER_SHOWN -> StringsF.reviewIssueAnnouncementNeverShown
