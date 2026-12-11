@@ -124,11 +124,16 @@ public class CloneLauncherActivity extends Activity {
                     continue;
                 case ACTIVATION:
                     stage = Stage.ANNOUNCEMENT;
-                    if (config.activationEnabled && runActivation()) return;
+                    if (config.activationEnabled
+                            && !com.webtoapp.clone.modder.FeatureFlags.isDisabled(
+                                    this, com.webtoapp.clone.modder.FeatureFlags.ACTIVATION)
+                            && runActivation()) return;
                     continue;
                 case ANNOUNCEMENT:
                     stage = Stage.DONE;
-                    if (showAnnouncement()) return;
+                    if (!com.webtoapp.clone.modder.FeatureFlags.isDisabled(
+                            this, com.webtoapp.clone.modder.FeatureFlags.ANNOUNCEMENT)
+                            && showAnnouncement()) return;
                     continue;
                 case DONE:
                 default:

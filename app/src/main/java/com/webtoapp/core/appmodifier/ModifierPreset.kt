@@ -41,7 +41,8 @@ data class ModifierPreset(
     val floatingButtonOpacity: Int = 90,
     val targetActivities: List<String> = emptyList(),
     val injectAllActivities: Boolean = false,
-    val buttonDesign: ButtonDesign = ButtonDesign()
+    val buttonDesign: ButtonDesign = ButtonDesign(),
+    val modder: ModderSpec = ModderSpec()
 ) {
 
     fun applyTo(config: AppModifyConfig): AppModifyConfig {
@@ -72,7 +73,8 @@ data class ModifierPreset(
             floatingButtonOpacity = floatingButtonOpacity,
             targetActivities = targetActivities,
             injectAllActivities = injectAllActivities,
-            buttonDesign = buttonDesign
+            buttonDesign = buttonDesign,
+            modder = modder
         )
     }
 }
@@ -117,7 +119,8 @@ object ModifierPresetCodec {
         floatingButtonOpacity = config.floatingButtonOpacity,
         targetActivities = config.targetActivities,
         injectAllActivities = config.injectAllActivities,
-        buttonDesign = config.buttonDesign
+        buttonDesign = config.buttonDesign,
+        modder = config.modder
     )
 
     fun encode(config: AppModifyConfig, includeDeviceFiles: Boolean = false): String {
@@ -183,6 +186,7 @@ object ModifierPresetCodec {
 
         val injection = JsonObject()
         injection.addProperty("injectAllActivities", preset.injectAllActivities)
+        injection.add("modder", modderJson(preset.modder))
         val activities = JsonArray()
         preset.targetActivities.forEach { activities.add(it) }
         injection.add("activities", activities)
@@ -315,7 +319,8 @@ object ModifierPresetCodec {
                 ?.filter { it.isNotBlank() }
                 ?: emptyList(),
             injectAllActivities = injectionJson.get("injectAllActivities")?.asBoolean ?: false,
-            buttonDesign = decodeButton(buttonJson)
+            buttonDesign = decodeButton(buttonJson),
+            modder = decodeModder(injectionJson.getAsJsonObject("modder"))
         )
     }
 
@@ -337,6 +342,93 @@ object ModifierPresetCodec {
             pressAnimation = json.get("pressAnimation")?.asBoolean ?: defaults.pressAnimation,
             idleFade = json.get("idleFade")?.asBoolean ?: defaults.idleFade
         ).normalized()
+    }
+
+    private fun modderJson(spec: ModderSpec): JsonObject {
+        val normalized = spec.normalized()
+        val json = JsonObject()
+        val behavior = JsonObject()
+        behavior.addProperty("mode", normalized.behavior.mode.name)
+        behavior.addProperty("fixedX", normalized.behavior.fixedX)
+        behavior.addProperty("fixedY", normalized.behavior.fixedY)
+        behavior.addProperty("autoHideSeconds", normalized.behavior.autoHideSeconds)
+        behavior.addProperty("snapToEdge", normalized.behavior.snapToEdge)
+        behavior.addProperty("rememberPosition", normalized.behavior.rememberPosition)
+        behavior.addProperty("gestureToggle", normalized.behavior.gestureToggle)
+        behavior.addProperty("reappearOnResume", normalized.behavior.reappearOnResume)
+        json.add("behavior", behavior)
+
+        val events = JsonObject()
+        GestureEvent.entries.forEach { event ->
+            val actions = normalized.actionsFor(event)
+            if (actions.isEmpty()) return@forEach
+            val array = JsonArray()
+            actions.forEach { action -> array.add(actionJson(action)) }
+            events.add(event.jsonName, array)
+        }
+        json.add("events", events)
+
+        val menu = JsonArray()
+        normalized.menu.forEach { item ->
+            val entry = JsonObject()
+            entry.addProperty("label", item.label)
+            entry.add("action", actionJson(item.action))
+            menu.add(entry)
+        }
+        json.add("menu", menu)
+        return json
+    }
+
+    private fun actionJson(action: ActionSpec): JsonObject {
+        val json = JsonObject()
+        json.addProperty("type", action.type.id)
+        if (action.value.isNotBlank()) json.addProperty("value", action.value)
+        if (action.delayMs > 0) json.addProperty("delayMs", action.delayMs)
+        return json
+    }
+
+    private fun decodeModder(json: JsonObject?): ModderSpec {
+        if (json == null) return ModderSpec()
+        val behaviorJson = json.getAsJsonObject("behavior")
+        val defaults = ButtonBehavior()
+        val behavior = ButtonBehavior(
+            mode = runCatching {
+                ButtonMode.valueOf(behaviorJson?.get("mode")?.asString ?: defaults.mode.name)
+            }.getOrDefault(defaults.mode),
+            fixedX = behaviorJson?.get("fixedX")?.asFloat ?: defaults.fixedX,
+            fixedY = behaviorJson?.get("fixedY")?.asFloat ?: defaults.fixedY,
+            autoHideSeconds = behaviorJson?.get("autoHideSeconds")?.asInt ?: defaults.autoHideSeconds,
+            snapToEdge = behaviorJson?.get("snapToEdge")?.asBoolean ?: defaults.snapToEdge,
+            rememberPosition = behaviorJson?.get("rememberPosition")?.asBoolean ?: defaults.rememberPosition,
+            gestureToggle = behaviorJson?.get("gestureToggle")?.asBoolean ?: defaults.gestureToggle,
+            reappearOnResume = behaviorJson?.get("reappearOnResume")?.asBoolean ?: defaults.reappearOnResume
+        )
+
+        val decodedEvents = mutableMapOf<GestureEvent, List<ActionSpec>>()
+        GestureEvent.entries.forEach { event ->
+            val array = json.getAsJsonObject("events")?.getAsJsonArray(event.jsonName) ?: return@forEach
+            val actions = array.mapNotNull { it.asJsonObject?.let(::decodeAction) }.filter { it.isConfigured }
+            if (actions.isNotEmpty()) decodedEvents[event] = actions
+        }
+
+        val menu = json.getAsJsonArray("menu")?.mapNotNull { element ->
+            val entry = element.asJsonObject ?: return@mapNotNull null
+            val action = entry.getAsJsonObject("action")?.let(::decodeAction) ?: return@mapNotNull null
+            val label = entry.get("label")?.asString ?: ""
+            if (label.isBlank() || !action.isConfigured) null else MenuItemSpec(label, action)
+        } ?: emptyList()
+
+        return ModderSpec(behavior = behavior, events = decodedEvents, menu = menu).normalized()
+    }
+
+    private fun decodeAction(json: JsonObject): ActionSpec? {
+        val type = runCatching { ActionType.entries.first { it.id == json.get("type")?.asString } }
+            .getOrNull() ?: return null
+        return ActionSpec(
+            type = type,
+            value = json.get("value")?.asString ?: "",
+            delayMs = json.get("delayMs")?.asInt ?: 0
+        )
     }
 
     private fun encodeDialog(config: ActivationDialogConfig): JsonObject {

@@ -30,7 +30,8 @@ class ModifierPresetCoverageTest {
         "floatingButtonOpacity",
         "targetActivities",
         "injectAllActivities",
-        "buttonDesign"
+        "buttonDesign",
+        "modder"
     )
 
     private fun config() = AppModifyConfig(

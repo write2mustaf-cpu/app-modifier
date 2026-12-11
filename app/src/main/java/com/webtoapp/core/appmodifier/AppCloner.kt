@@ -238,6 +238,7 @@ class AppCloner(private val context: Context) {
                 injectSplashType = splashType,
                 injectWindowIconPath = windowIconPath,
                 injectButtonIconPath = CloneConfigBuilder.buttonIconPath(config),
+                injectModderJson = CloneConfigBuilder.modderJson(config),
                 injectActivityRouter = hasModifications && CloneConfigBuilder.needsActivityRouter(config),
                 injectSplashLogoPath = splashLogoPath,
                 injectButtonPayloads = CloneConfigBuilder.buttonHtmlAssets(config),
@@ -366,6 +367,7 @@ class AppCloner(private val context: Context) {
         injectSplashType: String = "IMAGE",
         injectWindowIconPath: String? = null,
         injectButtonIconPath: String? = null,
+        injectModderJson: String? = null,
         injectSplashLogoPath: String? = null,
         injectButtonPayloads: List<Pair<String, String>> = emptyList(),
         injectPermissions: List<String> = emptyList(),
@@ -472,6 +474,11 @@ class AppCloner(private val context: Context) {
                             AppLogger.d("AppCloner", "Skipping existing clone_config.json (re-injected after the loop)")
                         }
 
+                        injectModderJson != null &&
+                            entry.name == "assets/${CloneConfigBuilder.MODDER_ASSET}" -> {
+                            AppLogger.d("AppCloner", "Skipping existing modder config (re-injected after the loop)")
+                        }
+
                         injectSplashMediaPath != null && (
                             entry.name == "assets/splash_media.png" ||
                             entry.name == "assets/splash_media.mp4"
@@ -510,6 +517,15 @@ class AppCloner(private val context: Context) {
                     }
                     AppLogger.d("AppCloner", "Injecting clone_config.json (${finalConfigJson.length} chars)")
                     writeEntryDeflated(zipOut, "assets/clone_config.json", finalConfigJson.toByteArray(Charsets.UTF_8))
+                }
+
+                if (injectModderJson != null) {
+                    AppLogger.d("AppCloner", "Injecting modder config (${injectModderJson.length} chars)")
+                    writeEntryDeflated(
+                        zipOut,
+                        "assets/${CloneConfigBuilder.MODDER_ASSET}",
+                        injectModderJson.toByteArray(Charsets.UTF_8)
+                    )
                 }
 
                 val targetActivity = originalLauncherActivity

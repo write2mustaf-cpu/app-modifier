@@ -58,7 +58,8 @@ data class AppModifyConfig(
 
     val targetActivities: List<String> = emptyList(),
     val injectAllActivities: Boolean = false,
-    val buttonDesign: ButtonDesign = ButtonDesign()
+    val buttonDesign: ButtonDesign = ButtonDesign(),
+    val modder: ModderSpec = ModderSpec()
 )
 
 sealed class AppModifyResult {

@@ -1,6 +1,5 @@
 package com.webtoapp.clone;
 
-import android.animation.ValueAnimator;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.res.Configuration;
@@ -13,12 +12,8 @@ import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.RectF;
 import android.graphics.Shader;
-import android.graphics.drawable.GradientDrawable;
-import android.graphics.drawable.Drawable;
-import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
-import android.util.AttributeSet;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
@@ -26,22 +21,31 @@ import android.view.ViewOutlineProvider;
 import android.view.animation.DecelerateInterpolator;
 import android.widget.FrameLayout;
 
+import com.webtoapp.clone.modder.GestureDispatcher;
+import com.webtoapp.clone.modder.GestureTracker;
+import com.webtoapp.clone.modder.ModderConfig;
+import com.webtoapp.clone.modder.ModderGestures;
+
 import java.io.InputStream;
 
 public class CloneInjectedButton extends FrameLayout {
 
     public interface Listener {
-        void onOpen();
+        void onGesture(String gesture);
 
         void onHidden(String activityClass);
     }
 
     private static final long IDLE_FADE_DELAY_MS = 4000L;
     private static final float IDLE_ALPHA = 0.45f;
+    private static final float DORMANT_ALPHA = 0.18f;
+    private static final float DORMANT_SCALE = 0.78f;
     private static final float PRESS_SCALE = 0.92f;
     private static final int DRAG_SLOP_DP = 6;
+    private static final int SWIPE_THRESHOLD_DP = 40;
     private static final int DROP_ZONE_DP = 72;
     private static final int ICON_MAX_PX = 128;
+    private static final long LONG_PRESS_MS = 500L;
 
     private final Paint fillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint borderPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -53,64 +57,86 @@ public class CloneInjectedButton extends FrameLayout {
     private final RectF shapeRect = new RectF();
     private final Handler handler = new Handler(Looper.getMainLooper());
 
-    private CloneConfig config;
+    private ModderConfig config;
     private Listener listener;
+    private GestureTracker tracker;
+    private GestureDispatcher dispatcher;
     private Bitmap icon;
     private String activityClass = "";
     private int sizePx;
     private int borderPx;
     private int dropZonePx;
 
-    private float downRawX;
-    private float downRawY;
     private float startX;
     private float startY;
     private boolean dragging;
     private boolean overDropZone;
-    private boolean idle;
+    private boolean dormant;
+    private boolean wakeTap;
+    private boolean positionApplied;
 
     private final Runnable idleRunnable = new Runnable() {
         @Override
         public void run() {
-            if (!dragging) {
-                idle = true;
+            if (dragging) return;
+            if (config.autoHideSeconds > 0) {
+                dormant = true;
+                animate().alpha(DORMANT_ALPHA)
+                        .scaleX(DORMANT_SCALE)
+                        .scaleY(DORMANT_SCALE)
+                        .setDuration(240)
+                        .start();
+            } else if (config.idleFade) {
                 animate().alpha(IDLE_ALPHA).setDuration(220).start();
             }
         }
     };
 
-    public CloneInjectedButton(Context context, CloneConfig config) {
+    private final Runnable longPressRunnable = new Runnable() {
+        @Override
+        public void run() {
+            if (tracker == null || tracker.isMoved()) return;
+            tracker.markLongPress();
+            if (config.pressAnimation) {
+                animate().scaleX(1f).scaleY(1f).setDuration(90).start();
+            }
+            dispatcher.longPress();
+        }
+    };
+
+    public CloneInjectedButton(Context context, ModderConfig config) {
         super(context);
-        this.config = config;
+        this.config = config == null ? new ModderConfig() : config;
         this.activityClass = context.getClass().getName();
         init();
     }
 
-    public CloneInjectedButton(Context context, AttributeSet attrs) {
-        super(context, attrs);
-        init();
-    }
-
     private void init() {
-        if (config == null) config = new CloneConfig();
         float density = getResources().getDisplayMetrics().density;
-        int sizeDp = Math.max(36, Math.min(96, config.floatingSizeDp));
+        int sizeDp = Math.max(36, Math.min(96, config.sizeDp));
         sizePx = Math.round(sizeDp * density);
-        borderPx = Math.round(Math.max(0, config.buttonBorderWidthDp) * density);
+        borderPx = Math.round(Math.max(0, config.borderWidthDp) * density);
         dropZonePx = Math.round(DROP_ZONE_DP * density);
+
+        tracker = new GestureTracker(DRAG_SLOP_DP * density, SWIPE_THRESHOLD_DP * density);
+        dispatcher = new GestureDispatcher(new GestureDispatcher.Sink() {
+            @Override
+            public void onGesture(String gesture) {
+                if (listener != null) listener.onGesture(gesture);
+            }
+        });
 
         setWillNotDraw(false);
         setClickable(true);
         setFocusable(false);
-        setElevation(Math.round(Math.max(0, config.buttonElevationDp) * density));
+        setElevation(Math.max(0, config.elevationDp) * density);
         setOutlineProvider(new ViewOutlineProvider() {
             @Override
             public void getOutline(View view, android.graphics.Outline outline) {
                 outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), cornerRadius());
             }
         });
-
-        setAlpha(clampOpacity(config.floatingOpacity));
+        setAlpha(clampOpacity(config.opacity));
 
         textPaint.setColor(Color.WHITE);
         textPaint.setTextAlign(Paint.Align.CENTER);
@@ -119,7 +145,7 @@ public class CloneInjectedButton extends FrameLayout {
 
         borderPaint.setStyle(Paint.Style.STROKE);
         borderPaint.setStrokeWidth(borderPx);
-        borderPaint.setColor(parseColor(config.buttonBorderColor, 0x40FFFFFF));
+        borderPaint.setColor(parseColor(config.borderColor, 0x40FFFFFF));
 
         dropZonePaint.setColor(0xCC111827);
         dropCrossPaint.setColor(0xFFFFFFFF);
@@ -127,23 +153,20 @@ public class CloneInjectedButton extends FrameLayout {
         dropCrossPaint.setStrokeWidth(2f * density);
         dropCrossPaint.setStrokeCap(Paint.Cap.ROUND);
 
-        icon = loadIcon(config.buttonIconAsset);
+        icon = loadIcon(config.iconAsset);
 
-        FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(sizePx, sizePx);
-        setLayoutParams(params);
+        setLayoutParams(new FrameLayout.LayoutParams(sizePx, sizePx));
         scheduleIdleFade();
     }
 
     private float cornerRadius() {
-        if (config == null) return sizePx / 2f;
-        if ("SQUARE".equalsIgnoreCase(config.buttonShape)) return sizePx * 0.24f;
-        if ("CAPSULE".equalsIgnoreCase(config.buttonShape)) return sizePx * 0.32f;
+        if ("SQUARE".equalsIgnoreCase(config.shape)) return sizePx * 0.24f;
+        if ("CAPSULE".equalsIgnoreCase(config.shape)) return sizePx * 0.32f;
         return sizePx / 2f;
     }
 
-    private float clampOpacity(int opacity) {
-        int clamped = Math.max(20, Math.min(100, opacity));
-        return clamped / 100f;
+    private float clampOpacity(int percent) {
+        return Math.max(0.2f, Math.min(1f, percent / 100f));
     }
 
     private Bitmap loadIcon(String asset) {
@@ -184,21 +207,33 @@ public class CloneInjectedButton extends FrameLayout {
         this.listener = listener;
     }
 
+    public boolean isDormant() {
+        return dormant;
+    }
+
     public void flashPressed() {
         animate().scaleX(1f).scaleY(1f).setDuration(120).start();
     }
 
     private void scheduleIdleFade() {
         handler.removeCallbacks(idleRunnable);
-        if (config != null && config.buttonIdleFade) {
+        if (config.autoHideSeconds > 0) {
+            handler.postDelayed(idleRunnable, config.autoHideSeconds * 1000L);
+        } else if (config.idleFade) {
             handler.postDelayed(idleRunnable, IDLE_FADE_DELAY_MS);
         }
     }
 
     private void wake() {
-        if (idle) {
-            idle = false;
-            animate().alpha(clampOpacity(config.floatingOpacity)).setDuration(150).start();
+        if (dormant) {
+            dormant = false;
+            animate().alpha(clampOpacity(config.opacity))
+                    .scaleX(1f)
+                    .scaleY(1f)
+                    .setDuration(160)
+                    .start();
+        } else if (getAlpha() < clampOpacity(config.opacity) - 0.01f) {
+            animate().alpha(clampOpacity(config.opacity)).setDuration(150).start();
         }
         scheduleIdleFade();
     }
@@ -209,9 +244,24 @@ public class CloneInjectedButton extends FrameLayout {
         post(new Runnable() {
             @Override
             public void run() {
-                clampIntoParent();
+                applyConfiguredPosition();
             }
         });
+    }
+
+    @Override
+    protected void onDetachedFromWindow() {
+        handler.removeCallbacksAndMessages(null);
+        if (dispatcher != null) dispatcher.release();
+        super.onDetachedFromWindow();
+    }
+
+    @Override
+    protected void onLayout(boolean changed, int left, int top, int right, int bottom) {
+        super.onLayout(changed, left, top, right, bottom);
+        if (changed || !positionApplied) {
+            applyConfiguredPosition();
+        }
     }
 
     @Override
@@ -222,8 +272,8 @@ public class CloneInjectedButton extends FrameLayout {
     }
 
     private void buildShader() {
-        int start = parseColor(config.buttonColorStart, 0xFF5B3FD1);
-        int end = parseColor(config.buttonColorEnd, 0xFF8B5CF6);
+        int start = parseColor(config.colorStart, 0xFF5B3FD1);
+        int end = parseColor(config.colorEnd, 0xFF8B5CF6);
         if (start == end) {
             fillPaint.setShader(null);
             fillPaint.setColor(start);
@@ -246,15 +296,10 @@ public class CloneInjectedButton extends FrameLayout {
             canvas.drawPath(shapePath, borderPaint);
         }
 
-        String label = config.buttonText == null ? "" : config.buttonText.trim();
+        String label = config.text == null ? "" : config.text.trim();
         if (icon != null) {
             int inset = Math.round(getWidth() * 0.22f);
-            canvas.drawBitmap(
-                    icon,
-                    null,
-                    new RectF(inset, inset, getWidth() - inset, getHeight() - inset),
-                    iconPaint
-            );
+            canvas.drawBitmap(icon, null, new RectF(inset, inset, getWidth() - inset, getHeight() - inset), iconPaint);
         } else if (!label.isEmpty()) {
             Paint.FontMetrics metrics = textPaint.getFontMetrics();
             float baseline = getHeight() / 2f - (metrics.ascent + metrics.descent) / 2f;
@@ -291,24 +336,30 @@ public class CloneInjectedButton extends FrameLayout {
     public boolean onTouchEvent(MotionEvent event) {
         switch (event.getActionMasked()) {
             case MotionEvent.ACTION_DOWN:
+                wakeTap = dormant;
                 wake();
-                downRawX = event.getRawX();
-                downRawY = event.getRawY();
+                tracker.down(event.getRawX(), event.getRawY(), event.getEventTime());
                 startX = getX();
                 startY = getY();
                 dragging = false;
-                if (config.buttonPressAnimation) {
+                overDropZone = false;
+                handler.postDelayed(longPressRunnable, LONG_PRESS_MS);
+                if (config.pressAnimation) {
                     animate().scaleX(PRESS_SCALE).scaleY(PRESS_SCALE).setDuration(90).start();
                 }
                 return true;
             case MotionEvent.ACTION_MOVE: {
-                float dx = event.getRawX() - downRawX;
-                float dy = event.getRawY() - downRawY;
-                if (!dragging && Math.hypot(dx, dy) > DRAG_SLOP_DP * density()) {
+                tracker.move(event.getRawX(), event.getRawY());
+                if (!config.isDraggable()) return true;
+                if (!dragging && tracker.isMoved()) {
                     dragging = true;
+                    handler.removeCallbacks(longPressRunnable);
                 }
                 if (dragging) {
-                    moveTo(startX + dx, startY + dy);
+                    moveTo(
+                            startX + (event.getRawX() - tracker.downX()),
+                            startY + (event.getRawY() - tracker.downY())
+                    );
                     overDropZone = isOverDropZone(event.getRawX(), event.getRawY());
                     invalidate();
                 }
@@ -316,20 +367,32 @@ public class CloneInjectedButton extends FrameLayout {
             }
             case MotionEvent.ACTION_UP:
             case MotionEvent.ACTION_CANCEL: {
-                if (config.buttonPressAnimation) {
+                handler.removeCallbacks(longPressRunnable);
+                if (config.pressAnimation) {
                     animate().scaleX(1f).scaleY(1f).setDuration(120).start();
                 }
+                boolean wasDormant = wakeTap;
+                wakeTap = false;
                 if (dragging) {
                     if (isOverDropZone(event.getRawX(), event.getRawY())) {
+                        overDropZone = false;
+                        invalidate();
                         hide();
                         return true;
                     }
                     overDropZone = false;
                     invalidate();
-                    snapToEdge();
+                    if (config.snapToEdge) snapToEdge();
                     persistPosition();
                 } else {
-                    open();
+                    String gesture = tracker.release(event.getRawX(), event.getRawY());
+                    if (gesture != null && !wasDormant) {
+                        if (ModderGestures.TAP.equals(gesture)) {
+                            dispatcher.tap();
+                        } else {
+                            dispatcher.swipe(gesture);
+                        }
+                    }
                 }
                 scheduleIdleFade();
                 return true;
@@ -337,10 +400,6 @@ public class CloneInjectedButton extends FrameLayout {
             default:
                 return super.onTouchEvent(event);
         }
-    }
-
-    private float density() {
-        return getResources().getDisplayMetrics().density;
     }
 
     private boolean isOverDropZone(float rawX, float rawY) {
@@ -353,11 +412,8 @@ public class CloneInjectedButton extends FrameLayout {
         return Math.hypot(rawX - cx, rawY - cy) < dropZonePx;
     }
 
-    private void open() {
-        if (listener != null) listener.onOpen();
-    }
-
     private void hide() {
+        handler.removeCallbacksAndMessages(null);
         animate().alpha(0f).scaleX(0.6f).scaleY(0.6f).setDuration(160)
                 .withEndAction(new Runnable() {
                     @Override
@@ -380,22 +436,19 @@ public class CloneInjectedButton extends FrameLayout {
     private void snapToEdge() {
         View parent = (View) getParent();
         if (parent == null) return;
+        animate().x(snapTargetX()).setDuration(180).setInterpolator(new DecelerateInterpolator()).start();
+    }
+
+    public float snapTargetX() {
+        View parent = (View) getParent();
+        if (parent == null) return getX();
         float maxX = Math.max(0, parent.getWidth() - getWidth());
-        boolean rtl = isRtl();
-        float targetX;
-        if (getX() + getWidth() / 2f < parent.getWidth() / 2f) {
-            targetX = rtl ? maxX : 0f;
-        } else {
-            targetX = rtl ? 0f : maxX;
-        }
-        animate().x(targetX).setDuration(180).setInterpolator(new DecelerateInterpolator()).start();
+        boolean leftHalf = getX() + getWidth() / 2f < parent.getWidth() / 2f;
+        return leftHalf == !isRtl() ? 0f : maxX;
     }
 
     private boolean isRtl() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR1) {
-            return getLayoutDirection() == LAYOUT_DIRECTION_RTL;
-        }
-        return false;
+        return getLayoutDirection() == LAYOUT_DIRECTION_RTL;
     }
 
     @Override
@@ -404,52 +457,47 @@ public class CloneInjectedButton extends FrameLayout {
         handler.post(new Runnable() {
             @Override
             public void run() {
-                clampIntoParent();
+                applyConfiguredPosition();
             }
         });
     }
 
-    private void clampIntoParent() {
+    void applyConfiguredPosition() {
         View parent = (View) getParent();
-        if (parent == null) return;
-        moveTo(getX(), getY());
-    }
-
-    void restorePosition(SharedPreferences prefs, String key) {
-        activityClass = key;
-        float ratioX = prefs.getFloat(CloneActivityRouter.keyButtonX() + key, -1f);
-        float ratioY = prefs.getFloat(CloneActivityRouter.keyButtonY() + key, -1f);
-        if (ratioX < 0f || ratioY < 0f) {
-            ratioX = isRtl() ? 0.02f : 0.92f;
-            ratioY = 0.55f;
+        if (parent == null || parent.getWidth() == 0) return;
+        float maxX = Math.max(0, parent.getWidth() - getWidth());
+        float maxY = Math.max(0, parent.getHeight() - getHeight());
+        float ratioX = config.fixedX;
+        float ratioY = config.fixedY;
+        if (config.rememberPosition) {
+            SharedPreferences prefs = prefs();
+            ratioX = prefs.getFloat(CloneActivityRouter.keyButtonX() + activityClass, ratioX);
+            ratioY = prefs.getFloat(CloneActivityRouter.keyButtonY() + activityClass, ratioY);
         }
-        final float x = ratioX;
-        final float y = ratioY;
-        post(new Runnable() {
-            @Override
-            public void run() {
-                View parent = (View) getParent();
-                if (parent == null) return;
-                float maxX = Math.max(0, parent.getWidth() - getWidth());
-                float maxY = Math.max(0, parent.getHeight() - getHeight());
-                setX(Math.max(0, Math.min(maxX, maxX * x)));
-                setY(Math.max(0, Math.min(maxY, maxY * y)));
-            }
-        });
+        setX(Math.max(0, Math.min(maxX, maxX * ratioX)));
+        setY(Math.max(0, Math.min(maxY, maxY * ratioY)));
+        positionApplied = true;
     }
 
-    void persistPosition() {
+    public void restorePosition(SharedPreferences prefs, String key) {
+        activityClass = key;
+        applyConfiguredPosition();
+    }
+
+    public void persistPosition() {
+        if (!config.rememberPosition) return;
         View parent = (View) getParent();
         if (parent == null) return;
         float maxX = Math.max(1, parent.getWidth() - getWidth());
         float maxY = Math.max(1, parent.getHeight() - getHeight());
-        float ratioX = Math.max(0f, Math.min(1f, getX() / maxX));
-        float ratioY = Math.max(0f, Math.min(1f, getY() / maxY));
-        getContext().getSharedPreferences("clone_injection", Context.MODE_PRIVATE)
-                .edit()
-                .putFloat(CloneActivityRouter.keyButtonX() + activityClass, ratioX)
-                .putFloat(CloneActivityRouter.keyButtonY() + activityClass, ratioY)
+        prefs().edit()
+                .putFloat(CloneActivityRouter.keyButtonX() + activityClass, Math.max(0f, Math.min(1f, getX() / maxX)))
+                .putFloat(CloneActivityRouter.keyButtonY() + activityClass, Math.max(0f, Math.min(1f, getY() / maxY)))
                 .apply();
+    }
+
+    private SharedPreferences prefs() {
+        return getContext().getSharedPreferences("clone_injection", Context.MODE_PRIVATE);
     }
 
     static int parseColor(String value, int fallback) {
@@ -457,13 +505,8 @@ public class CloneInjectedButton extends FrameLayout {
         String trimmed = value.trim();
         if (!trimmed.startsWith("#")) return fallback;
         try {
-            if (trimmed.length() == 7) {
-                return Color.parseColor(trimmed);
-            }
-            if (trimmed.length() == 9) {
-                long parsed = Long.parseLong(trimmed.substring(1), 16);
-                return (int) parsed;
-            }
+            if (trimmed.length() == 7) return Color.parseColor(trimmed);
+            if (trimmed.length() == 9) return (int) Long.parseLong(trimmed.substring(1), 16);
         } catch (Exception ignored) {
         }
         return fallback;

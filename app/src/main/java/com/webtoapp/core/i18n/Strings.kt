@@ -1043,6 +1043,61 @@ object Strings {
 
     fun appModifierResultCount(count: Int): String = StringsE.appModifierResultCount(count)
 
+    val appModderBehaviorTitle: String get() = StringsG.appModderBehaviorTitle
+    val appModderModeLabel: String get() = StringsG.appModderModeLabel
+    val appModderModeFixed: String get() = StringsG.appModderModeFixed
+    val appModderModeDraggable: String get() = StringsG.appModderModeDraggable
+    val appModderFixedX: String get() = StringsG.appModderFixedX
+    val appModderFixedY: String get() = StringsG.appModderFixedY
+    val appModderAutoHide: String get() = StringsG.appModderAutoHide
+    val appModderSnapEdge: String get() = StringsG.appModderSnapEdge
+    val appModderRemember: String get() = StringsG.appModderRemember
+    val appModderGestureToggle: String get() = StringsG.appModderGestureToggle
+    val appModderReappear: String get() = StringsG.appModderReappear
+    val appModderActionsTitle: String get() = StringsG.appModderActionsTitle
+    val appModderPickAction: String get() = StringsG.appModderPickAction
+    val appModderNoAction: String get() = StringsG.appModderNoAction
+    val appModderActionValue: String get() = StringsG.appModderActionValue
+    val appModderActionDelay: String get() = StringsG.appModderActionDelay
+    val appModderActionAdd: String get() = StringsG.appModderActionAdd
+    val appModderActionRemove: String get() = StringsG.appModderActionRemove
+    val appModderMenuTitle: String get() = StringsG.appModderMenuTitle
+    val appModderMenuAdd: String get() = StringsG.appModderMenuAdd
+    val appModderMenuLabel: String get() = StringsG.appModderMenuLabel
+    val appModderPreviewTitle: String get() = StringsG.appModderPreviewTitle
+    val appModderPreviewHint: String get() = StringsG.appModderPreviewHint
+    val appModderPreviewTry: String get() = StringsG.appModderPreviewTry
+    val appModderEventTap: String get() = StringsG.appModderEventTap
+    val appModderEventDoubleTap: String get() = StringsG.appModderEventDoubleTap
+    val appModderEventLongPress: String get() = StringsG.appModderEventLongPress
+    val appModderEventSwipeUp: String get() = StringsG.appModderEventSwipeUp
+    val appModderEventSwipeDown: String get() = StringsG.appModderEventSwipeDown
+    val appModderEventSwipeLeft: String get() = StringsG.appModderEventSwipeLeft
+    val appModderEventSwipeRight: String get() = StringsG.appModderEventSwipeRight
+    val appModderActMenu: String get() = StringsG.appModderActMenu
+    val appModderActToggleActivation: String get() = StringsG.appModderActToggleActivation
+    val appModderActToggleAnnouncement: String get() = StringsG.appModderActToggleAnnouncement
+    val appModderActFullscreen: String get() = StringsG.appModderActFullscreen
+    val appModderActTimer: String get() = StringsG.appModderActTimer
+    val appModderActScreenshot: String get() = StringsG.appModderActScreenshot
+    val appModderActScreenRecord: String get() = StringsG.appModderActScreenRecord
+    val appModderActCopyText: String get() = StringsG.appModderActCopyText
+    val appModderActBrightness: String get() = StringsG.appModderActBrightness
+    val appModderActVolume: String get() = StringsG.appModderActVolume
+    val appModderActNightMode: String get() = StringsG.appModderActNightMode
+    val appModderActOpenActivity: String get() = StringsG.appModderActOpenActivity
+    val appModderActOpenUrl: String get() = StringsG.appModderActOpenUrl
+    val appModderActOpenApp: String get() = StringsG.appModderActOpenApp
+    val appModderActTapAt: String get() = StringsG.appModderActTapAt
+    val appModderActSwipe: String get() = StringsG.appModderActSwipe
+    val appModderActRunMacro: String get() = StringsG.appModderActRunMacro
+    val appModderActRecordMacro: String get() = StringsG.appModderActRecordMacro
+    val appModderActInfoPanel: String get() = StringsG.appModderActInfoPanel
+    val appModderActCloseApp: String get() = StringsG.appModderActCloseApp
+    val appModderActRestartApp: String get() = StringsG.appModderActRestartApp
+    val appModderActClearCache: String get() = StringsG.appModderActClearCache
+    val appModderActHideButton: String get() = StringsG.appModderActHideButton
+
     fun videoTrimSeconds(seconds: Int, tenths: Int): String = StringsE.videoTrimSeconds(seconds, tenths)
 }
 

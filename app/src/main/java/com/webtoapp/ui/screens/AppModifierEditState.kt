@@ -38,7 +38,8 @@ data class AppModifierEditState(
 
     val targetActivities: List<String> = emptyList(),
     val injectAllActivities: Boolean = false,
-    val buttonDesign: com.webtoapp.core.appmodifier.ButtonDesign = com.webtoapp.core.appmodifier.ButtonDesign()
+    val buttonDesign: com.webtoapp.core.appmodifier.ButtonDesign = com.webtoapp.core.appmodifier.ButtonDesign(),
+    val modder: com.webtoapp.core.appmodifier.ModderSpec = com.webtoapp.core.appmodifier.ModderSpec()
 ) {
     fun toConfig(originalApp: InstalledAppInfo): AppModifyConfig {
         return AppModifyConfig(
@@ -62,7 +63,8 @@ data class AppModifierEditState(
             floatingButtonOpacity = floatingButtonOpacity,
             targetActivities = targetActivities,
             injectAllActivities = injectAllActivities,
-            buttonDesign = buttonDesign
+            buttonDesign = buttonDesign,
+            modder = modder.normalized()
         )
     }
 

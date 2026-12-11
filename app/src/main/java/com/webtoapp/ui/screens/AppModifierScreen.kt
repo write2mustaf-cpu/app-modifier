@@ -72,7 +72,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
 import com.webtoapp.core.apkbuilder.ApkInstaller
+import android.widget.Toast
 import com.webtoapp.core.appmodifier.AppCloner
+import com.webtoapp.core.appmodifier.GestureEvent
 import com.webtoapp.core.appmodifier.BuildHistoryStore
 import com.webtoapp.core.appmodifier.BuildRecord
 import com.webtoapp.core.appmodifier.ModifierDraftStore
@@ -746,6 +748,18 @@ private fun AppModifyContent(
             )
         )
     }
+    var previewGesture by remember(app.packageName) { mutableStateOf<GestureEvent?>(null) }
+    LaunchedEffect(previewGesture) {
+        val gesture = previewGesture ?: return@LaunchedEffect
+        val actions = editState.modder.actionsFor(gesture)
+        val detail = if (actions.isEmpty()) {
+            Strings.appModderNoAction
+        } else {
+            actions.joinToString(" → ") { actionLabel(it.type) }
+        }
+        Toast.makeText(context, "${eventLabel(gesture)}: $detail", Toast.LENGTH_SHORT).show()
+        previewGesture = null
+    }
     val draftStore = remember(app.packageName) { ModifierDraftStore(context, app.packageName) }
     var draftRestored by remember(app.packageName) { mutableStateOf(false) }
 
@@ -1214,6 +1228,27 @@ private fun AppModifyContent(
                 onDesignChange = { update { copy(buttonDesign = it) } },
                 onPickIcon = { buttonIconPickerLauncher.launch("image/*") },
                 onClearIcon = { update { copy(buttonDesign = buttonDesign.copy(iconPath = null)) } }
+            )
+
+            ButtonBehaviorCard(
+                behavior = editState.modder.behavior,
+                enabled = editState.floatingButtonEnabled,
+                onChange = { behavior ->
+                    update { copy(modder = modder.copy(behavior = behavior)) }
+                }
+            )
+
+            ButtonActionsCard(
+                spec = editState.modder,
+                enabled = editState.floatingButtonEnabled,
+                onChange = { spec -> update { copy(modder = spec) } }
+            )
+
+            ModderPreviewCard(
+                design = editState.buttonDesign,
+                behavior = editState.modder.behavior,
+                spec = editState.modder,
+                onGesture = { event -> previewGesture = event }
             )
 
             InjectionReviewCard(injectionPlan)

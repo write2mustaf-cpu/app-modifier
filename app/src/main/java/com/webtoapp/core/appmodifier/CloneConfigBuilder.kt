@@ -18,6 +18,83 @@ object CloneConfigBuilder {
     const val BUTTON_ICON_ASSET = "clone_button_icon.png"
     const val INJECTION_MODE_LIFECYCLE = "lifecycle"
     const val SPLASH_LOGO_ASSET = "clone_splash_logo.png"
+    const val MODDER_ASSET = "modder_config.json"
+
+    fun modderJson(config: AppModifyConfig): String {
+        val spec = config.modder.normalized()
+        val design = config.buttonDesign.normalized()
+        val root = JsonObject()
+        root.addProperty("version", 1)
+        root.addProperty("enabled", config.floatingButtonEnabled)
+        root.addProperty("allActivities", config.injectAllActivities)
+        root.addProperty("targetPackage", config.originalApp.packageName)
+
+        val targets = JsonArray()
+        injectionTargets(config).forEach { targets.add(it) }
+        root.add("activities", targets)
+
+        val behavior = JsonObject()
+        behavior.addProperty("mode", spec.behavior.mode.name)
+        behavior.addProperty("fixedX", spec.behavior.fixedX)
+        behavior.addProperty("fixedY", spec.behavior.fixedY)
+        behavior.addProperty("sizeDp", config.floatingButtonSizeDp.coerceIn(36, 96))
+        behavior.addProperty("opacity", config.floatingButtonOpacity.coerceIn(20, 100))
+        behavior.addProperty("autoHideSeconds", spec.behavior.autoHideSeconds)
+        behavior.addProperty("snapToEdge", spec.behavior.snapToEdge)
+        behavior.addProperty("rememberPosition", spec.behavior.rememberPosition)
+        behavior.addProperty("gestureToggle", spec.behavior.gestureToggle)
+        behavior.addProperty("reappearOnResume", spec.behavior.reappearOnResume)
+        root.add("behavior", behavior)
+
+        val button = JsonObject()
+        button.addProperty("shape", design.shape.name)
+        button.addProperty("text", design.text)
+        button.addProperty("colorStart", design.colorStart)
+        button.addProperty("colorEnd", design.colorEnd)
+        button.addProperty("borderColor", design.borderColor)
+        button.addProperty("borderWidthDp", design.borderWidthDp)
+        button.addProperty("elevationDp", design.elevationDp)
+        button.addProperty("pressAnimation", design.pressAnimation)
+        button.addProperty("idleFade", design.idleFade)
+        if (buttonIconPath(config) != null) {
+            button.addProperty("iconAsset", BUTTON_ICON_ASSET)
+        }
+        root.add("button", button)
+
+        val events = JsonObject()
+        GestureEvent.entries.forEach { event ->
+            val actions = spec.actionsFor(event)
+            if (actions.isNotEmpty()) {
+                events.add(event.jsonName, actionArray(actions))
+            }
+        }
+        root.add("events", events)
+
+        val menu = JsonArray()
+        spec.menu.forEach { item ->
+            val entry = JsonObject()
+            entry.addProperty("label", item.label)
+            entry.add("action", actionJson(item.action))
+            menu.add(entry)
+        }
+        root.add("menu", menu)
+
+        return root.toString()
+    }
+
+    private fun actionArray(actions: List<ActionSpec>): JsonArray {
+        val array = JsonArray()
+        actions.forEach { array.add(actionJson(it)) }
+        return array
+    }
+
+    private fun actionJson(action: ActionSpec): JsonObject {
+        val json = JsonObject()
+        json.addProperty("type", action.type.id)
+        if (action.value.isNotBlank()) json.addProperty("value", action.value)
+        if (action.delayMs > 0) json.addProperty("delayMs", action.delayMs)
+        return json
+    }
 
     fun buttonHtmlAssetName(buttonId: String): String {
         val safe = buttonId.filter { it.isLetterOrDigit() }.ifBlank { "payload" }
