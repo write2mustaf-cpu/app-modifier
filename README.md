@@ -7,7 +7,7 @@ A standalone Android app that clones any installed APK, renames it, re-signs it 
 custom splash screen, activation codes and scheduled announcements.
 
 - **الحزمة / Package:** `com.webtoapp.appmodifier`
-- **الإصدار / Version:** 1.7.0 (`versionCode 8`)
+- **الإصدار / Version:** 1.7.1 (`versionCode 9`)
 - **أندرويد / Android:** 7.0 (API 24) وأحدث — target/compile SDK 36
 - **الترخيص / License:** [MIT](LICENSE)
 

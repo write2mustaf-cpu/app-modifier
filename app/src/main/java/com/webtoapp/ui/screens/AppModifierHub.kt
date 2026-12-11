@@ -213,49 +213,8 @@ fun AppModifierHubScreen(
                 modifier = Modifier.fillMaxWidth(),
                 variant = WtaButtonVariant.Primary,
                 size = WtaButtonSize.Large,
-                leadingIcon = Icons.Outlined.Tune,
-                trailingIcon = Icons.Outlined.MoreVert
+                leadingIcon = Icons.Outlined.Tune
             )
-            Spacer(Modifier.height(WtaSpacing.SectionGap))
-            WtaSection(title = Strings.appModifierQuickSettings) {
-                WtaSettingCard {
-                    Column {
-                        Column(
-                            modifier = Modifier.padding(
-                                horizontal = WtaSpacing.RowHorizontal,
-                                vertical = WtaSpacing.ContentGap
-                            )
-                        ) {
-                            Text(
-                                text = Strings.appModifierDisplayMode,
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.primary
-                            )
-                            Spacer(Modifier.height(WtaSpacing.Small))
-                            DisplayModeSelector()
-                        }
-                        WtaSectionDivider()
-                        WtaSettingRow(
-                            title = Strings.appModifierLanguageSection,
-                            subtitle = Strings.currentLanguage.value.nativeName,
-                            icon = Icons.Outlined.Translate,
-                            onClick = onOpenSettings
-                        )
-                        WtaSectionDivider()
-                        WtaSettingRow(
-                            title = Strings.appModifierAllSettings,
-                            icon = Icons.Outlined.Settings,
-                            onClick = onOpenSettings
-                        )
-                        WtaSectionDivider()
-                        WtaSettingRow(
-                            title = Strings.appModifierAboutApp,
-                            icon = Icons.Outlined.Info,
-                            onClick = onOpenAbout
-                        )
-                    }
-                }
-            }
             Spacer(Modifier.height(WtaSpacing.SectionGap))
         }
     }
@@ -467,22 +426,6 @@ private fun SettingZone(
         )
         content()
     }
-}
-
-@Composable
-private fun DisplayModeSelector(modifier: Modifier = Modifier) {
-    val context = LocalContext.current
-    val themeManager = remember { ThemeManager.getInstance(context) }
-    val scope = rememberCoroutineScope()
-    val darkMode by themeManager.darkModeFlow.collectAsStateWithLifecycle()
-    val modes = ThemeManager.DarkModeSettings.entries
-
-    WtaSegmentedRow(
-        options = modes.map { it.getDisplayName() },
-        selectedIndex = modes.indexOf(darkMode).coerceAtLeast(0),
-        onSelect = { index -> scope.launch { themeManager.setDarkMode(modes[index]) } },
-        modifier = modifier
-    )
 }
 
 @Composable

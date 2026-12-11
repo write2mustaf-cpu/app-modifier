@@ -5,6 +5,7 @@ import android.content.Context
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -82,14 +83,19 @@ class AppModifierHubTest {
         }
         compose.waitForIdle()
 
-        compose.onAllNodesWithText(Strings.appModifierAllSettings)[0].performClick()
+        compose.onNodeWithContentDescription(Strings.appModifierMoreOptions).performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText(Strings.appModifierAppSettings).performClick()
         assertTrue(settings)
-        compose.onAllNodesWithText(Strings.appModifierAboutApp)[0].performClick()
+
+        compose.onNodeWithContentDescription(Strings.appModifierMoreOptions).performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText(Strings.appModifierAboutApp).performClick()
         assertTrue(about)
     }
 
     @Test
-    fun homeScreenExposesRealSettingsNotOnlyTheDropdown() {
+    fun homeScreenHoldsOnlyAppManagement() {
         compose.setContent {
             WebToAppTheme { _ ->
                 AppModifierHubScreen(
@@ -102,12 +108,15 @@ class AppModifierHubTest {
         }
         compose.waitForIdle()
 
-        compose.onNodeWithText(Strings.appModifierQuickSettings).assertIsDisplayed()
-        compose.onNodeWithText(Strings.appModifierDisplayMode).assertIsDisplayed()
-        compose.onNodeWithText(Strings.appModifierLanguageSection).assertIsDisplayed()
-        compose.onNodeWithText(Strings.followSystem).assertIsDisplayed()
-        compose.onNodeWithText(Strings.alwaysLight).assertIsDisplayed()
-        compose.onNodeWithText(Strings.alwaysDark).assertIsDisplayed()
+        compose.onNodeWithText(Strings.appModifierManageApps).assertIsDisplayed()
+        listOf(
+            Strings.appModifierAppSettings,
+            Strings.appModifierAboutApp,
+            Strings.appModifierDisplayMode,
+            Strings.appModifierLanguageSection
+        ).forEach {
+            assertEquals(0, compose.onAllNodesWithText(it).fetchSemanticsNodes().size)
+        }
     }
 
     @Test
