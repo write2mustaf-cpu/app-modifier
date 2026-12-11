@@ -26,6 +26,8 @@ class CloneManifestRewriter {
         private const val CONFIG_CHANGES_FLAGS = 0x40003784
 
         private const val CLONE_LAUNCHER_CLASS = "com.webtoapp.clone.CloneLauncherActivity"
+        private const val CLONE_OVERLAY_SERVICE = "com.webtoapp.clone.CloneOverlayService"
+        private const val CLONE_PANEL_ACTIVITY = "com.webtoapp.clone.ClonePanelActivity"
     }
 
     data class RewriteResult(
@@ -37,12 +39,17 @@ class CloneManifestRewriter {
         axmlData: ByteArray,
         originalPackage: String,
         newPackage: String,
-        requiredPermissions: List<String> = emptyList()
+        requiredPermissions: List<String> = emptyList(),
+        injectFloatingOverlay: Boolean = false
     ): RewriteResult {
         return try {
             val parsed = parseAxml(axmlData) ?: return RewriteResult(axmlData, null)
 
             requiredPermissions.forEach { addPermissionIfMissing(parsed, it) }
+            if (injectFloatingOverlay) {
+                addComponent(parsed, "service", CLONE_OVERLAY_SERVICE)
+                addComponent(parsed, "activity", CLONE_PANEL_ACTIVITY)
+            }
 
             val expansions = findRelativeClassNames(parsed, originalPackage)
             if (expansions.isNotEmpty()) {
@@ -98,6 +105,83 @@ class CloneManifestRewriter {
             )
         )
         AppLogger.d(TAG, "Added manifest permission $permission")
+    }
+
+    private fun addComponent(parsed: ParsedAxml, tag: String, className: String) {
+        val resourceMap = parsed.resourceMap ?: return
+        val nameAttrIndex = resourceMap.indexOf(ATTR_NAME)
+        val exportedAttrIndex = resourceMap.indexOf(ATTR_EXPORTED)
+        if (nameAttrIndex < 0 || exportedAttrIndex < 0) {
+            AppLogger.e(TAG, "Missing attribute indices while injecting $className")
+            return
+        }
+
+        val appEndIndex = findApplicationEndIndex(parsed)
+        if (appEndIndex < 0) {
+            AppLogger.e(TAG, "Cannot find </application> while injecting $className")
+            return
+        }
+
+        val androidNsIndex = getOrAddString(parsed.stringPool, "http://schemas.android.com/apk/res/android")
+        val tagIndex = getOrAddString(parsed.stringPool, tag)
+        val classIndex = getOrAddString(parsed.stringPool, className)
+
+        parsed.chunks.addAll(
+            appEndIndex,
+            listOf(
+                buildComponentStartElement(
+                    androidNsIndex, tagIndex, nameAttrIndex, classIndex, exportedAttrIndex
+                ),
+                buildEndElement(androidNsIndex, tagIndex)
+            )
+        )
+        AppLogger.d(TAG, "Injected <$tag> $className")
+    }
+
+    private fun buildComponentStartElement(
+        androidNsIndex: Int,
+        elementNameIndex: Int,
+        nameAttrIndex: Int,
+        nameValueIndex: Int,
+        exportedAttrIndex: Int
+    ): Chunk {
+        val attrSize = 20
+        val headerSize = 16
+        val chunkSize = 36 + attrSize * 2
+
+        val buffer = ByteBuffer.allocate(chunkSize).order(ByteOrder.LITTLE_ENDIAN)
+
+        buffer.putShort(CHUNK_START_ELEMENT.toShort())
+        buffer.putShort(headerSize.toShort())
+        buffer.putInt(chunkSize)
+        buffer.putInt(0)
+        buffer.putInt(-1)
+        buffer.putInt(-1)
+        buffer.putInt(elementNameIndex)
+        buffer.putShort(20.toShort())
+        buffer.putShort(attrSize.toShort())
+        buffer.putShort(2.toShort())
+        buffer.putShort(0)
+        buffer.putShort(0)
+        buffer.putShort(0)
+
+        buffer.putInt(androidNsIndex)
+        buffer.putInt(nameAttrIndex)
+        buffer.putInt(nameValueIndex)
+        buffer.putShort(8)
+        buffer.put(0)
+        buffer.put(0x03)
+        buffer.putInt(nameValueIndex)
+
+        buffer.putInt(androidNsIndex)
+        buffer.putInt(exportedAttrIndex)
+        buffer.putInt(-1)
+        buffer.putShort(8)
+        buffer.put(0)
+        buffer.put(0x12)
+        buffer.putInt(-1)
+
+        return Chunk(CHUNK_START_ELEMENT, 0, chunkSize, buffer.array())
     }
 
     private fun hasPermission(parsed: ParsedAxml, nameAttrIndex: Int, permission: String): Boolean =

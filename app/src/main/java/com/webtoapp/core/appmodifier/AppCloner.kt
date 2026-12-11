@@ -240,6 +240,7 @@ class AppCloner(private val context: Context) {
                 injectSplashLogoPath = splashLogoPath,
                 injectButtonPayloads = CloneConfigBuilder.buttonHtmlAssets(config),
                 injectSecrets = secretsPlan,
+                configFloatingOverlay = config.floatingButtonEnabled,
                 injectPermissions = CloneConfigBuilder.requiredPermissions(config),
                 useManifestRewriter = hasModifications
             ) { progress ->
@@ -366,6 +367,7 @@ class AppCloner(private val context: Context) {
         injectButtonPayloads: List<Pair<String, String>> = emptyList(),
         injectPermissions: List<String> = emptyList(),
         injectSecrets: CloneSecretsPlan? = null,
+        configFloatingOverlay: Boolean = false,
         useManifestRewriter: Boolean = false,
         onProgress: (Int) -> Unit = {}
     ) {
@@ -412,7 +414,8 @@ class AppCloner(private val context: Context) {
                                         originalData,
                                         originalPackageName,
                                         newPackageName,
-                                        injectPermissions
+                                        injectPermissions,
+                                        injectFloatingOverlay = configFloatingOverlay
                                     )
                                     modifiedData = rewriteResult.axmlData
                                     originalLauncherActivity = rewriteResult.originalLauncherActivity

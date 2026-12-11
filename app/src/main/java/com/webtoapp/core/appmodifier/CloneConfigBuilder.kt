@@ -37,12 +37,17 @@ object CloneConfigBuilder {
         }
 
     fun requiredPermissions(config: AppModifyConfig): List<String> {
+        val permissions = mutableListOf<String>()
         val needsNetwork = allWindows(config).any { window ->
             window.buttons.any {
                 it.action == WindowActionType.AI_CHAT || it.action == WindowActionType.SHOW_HTML
             }
         }
-        return if (needsNetwork) listOf("android.permission.INTERNET") else emptyList()
+        if (needsNetwork) permissions.add("android.permission.INTERNET")
+        if (config.floatingButtonEnabled) {
+            permissions.add("android.permission.SYSTEM_ALERT_WINDOW")
+        }
+        return permissions
     }
 
     private fun allWindows(config: AppModifyConfig): List<AnnouncementWindow> = buildList {
@@ -95,6 +100,12 @@ object CloneConfigBuilder {
         root.add("activation", activationJson(config, secrets))
         root.add("announcement", announcementJson(config, windowIconAsset, secrets))
         root.add("schedule", scheduleJson(config.announcement.schedule))
+        val floating = JsonObject()
+        floating.addProperty("enabled", config.floatingButtonEnabled)
+        floating.addProperty("sizeDp", config.floatingButtonSizeDp.coerceIn(36, 96))
+        floating.addProperty("opacity", config.floatingButtonOpacity.coerceIn(20, 100))
+        root.add("floating", floating)
+
         if (secrets != null) {
             val secret = JsonObject()
             secret.addProperty("salt", secrets.salt)

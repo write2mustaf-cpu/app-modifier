@@ -581,4 +581,33 @@ class CloneConfigBuilderTest {
             CloneConfigBuilder.requiredPermissions(html)
         )
     }
+
+    @Test
+    fun floatingButtonReachesTheCloneConfigAndAsksForOverlayPermission() {
+        val withFloating = config().copy(
+            floatingButtonEnabled = true,
+            floatingButtonSizeDp = 64,
+            floatingButtonOpacity = 70
+        )
+        val floating = JsonParser.parseString(CloneConfigBuilder.buildJson(withFloating))
+            .asJsonObject.getAsJsonObject("floating")
+
+        assertTrue(floating.get("enabled").asBoolean)
+        assertEquals(64, floating.get("sizeDp").asInt)
+        assertEquals(70, floating.get("opacity").asInt)
+        assertTrue(
+            "the overlay permission is required for the bubble: " +
+                CloneConfigBuilder.requiredPermissions(withFloating),
+            "android.permission.SYSTEM_ALERT_WINDOW" in
+                CloneConfigBuilder.requiredPermissions(withFloating)
+        )
+
+        val withoutFloating = JsonParser.parseString(CloneConfigBuilder.buildJson(config()))
+            .asJsonObject.getAsJsonObject("floating")
+        assertFalse(withoutFloating.get("enabled").asBoolean)
+        assertFalse(
+            "android.permission.SYSTEM_ALERT_WINDOW" in
+                CloneConfigBuilder.requiredPermissions(config())
+        )
+    }
 }

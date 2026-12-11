@@ -30,7 +30,11 @@ data class AppModifierEditState(
     val activationRemoteConfig: com.webtoapp.data.model.RemoteActivationConfig = com.webtoapp.data.model.RemoteActivationConfig(),
 
     val announcementEnabled: Boolean = false,
-    val announcement: Announcement = Announcement()
+    val announcement: Announcement = Announcement(),
+
+    val floatingButtonEnabled: Boolean = false,
+    val floatingButtonSizeDp: Int = 52,
+    val floatingButtonOpacity: Int = 90
 ) {
     fun toConfig(originalApp: InstalledAppInfo): AppModifyConfig {
         return AppModifyConfig(
@@ -48,7 +52,10 @@ data class AppModifierEditState(
             activationDialogConfig = activationDialogConfig,
             activationRemoteConfig = activationRemoteConfig,
             announcementEnabled = announcementEnabled,
-            announcement = announcement
+            announcement = announcement,
+            floatingButtonEnabled = floatingButtonEnabled,
+            floatingButtonSizeDp = floatingButtonSizeDp,
+            floatingButtonOpacity = floatingButtonOpacity
         )
     }
 
@@ -75,7 +82,10 @@ data class AppModifierEditState(
                 secondWindow = preset.announcement.secondWindow?.copy(
                     iconPath = announcement.secondWindow?.iconPath
                 )
-            )
+            ),
+            floatingButtonEnabled = preset.floatingButtonEnabled,
+            floatingButtonSizeDp = preset.floatingButtonSizeDp,
+            floatingButtonOpacity = preset.floatingButtonOpacity
         )
     }
 }

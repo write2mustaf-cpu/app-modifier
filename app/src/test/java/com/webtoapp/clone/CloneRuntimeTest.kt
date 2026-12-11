@@ -408,4 +408,18 @@ class CloneRuntimeTest {
         assertTrue(startedTargets(activity).none { it == CloneLauncherActivity::class.java.name })
         assertNull(shadowOf(activity).nextStartedActivity)
     }
+
+    @Test
+    fun floatingBubbleWithoutOverlayPermissionNeverBreaksTheLaunch() {
+        val activity = start(jsonOf(config().copy(floatingButtonEnabled = true)))
+
+        assertTrue(
+            "a missing overlay permission must not stop the target from opening",
+            activity.isFinishing
+        )
+        assertTrue(
+            "the bubble must fail soft: ${CloneDiagnostics.lastTrace}",
+            CloneDiagnostics.lastTrace.isEmpty()
+        )
+    }
 }

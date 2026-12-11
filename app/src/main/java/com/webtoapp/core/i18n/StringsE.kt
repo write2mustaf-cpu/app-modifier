@@ -1470,6 +1470,58 @@ object StringsE {
         AppLanguage.KOREAN -> "아이콘 크기 (dp)"
     }
 
+    val appModifierFloating: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "悬浮按钮"
+        AppLanguage.ENGLISH -> "Floating button"
+        AppLanguage.ARABIC -> "زر عائم"
+        AppLanguage.PORTUGUESE -> "Botão flutuante"
+        AppLanguage.SPANISH -> "Botón flotante"
+        AppLanguage.FRENCH -> "Bouton flottant"
+        AppLanguage.GERMAN -> "Schwebende Schaltfläche"
+        AppLanguage.RUSSIAN -> "Плавающая кнопка"
+        AppLanguage.JAPANESE -> "フローティングボタン"
+        AppLanguage.KOREAN -> "플로팅 버튼"
+    }
+
+    val appModifierFloatingHint: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "在被修改的应用上方显示一个可拖动的圆形按钮，点击后打开窗口。需要「显示在其他应用上层」权限。"
+        AppLanguage.ENGLISH -> "Shows a draggable bubble over the modified app; tapping it opens the window. Requires the \"display over other apps\" permission."
+        AppLanguage.ARABIC -> "يعرض زرًا دائريًا قابلًا للسحب فوق التطبيق المعدّل، والضغط عليه يفتح النافذة. يحتاج إذن «العرض فوق التطبيقات الأخرى»."
+        AppLanguage.PORTUGUESE -> "Mostra um botão arrastável sobre o app modificado; tocar nele abre a janela. Requer a permissão «exibir sobre outros apps»."
+        AppLanguage.SPANISH -> "Muestra un botón arrastrable sobre la app modificada; al pulsarlo se abre la ventana. Requiere el permiso «mostrar sobre otras apps»."
+        AppLanguage.FRENCH -> "Affiche une pastille déplaçable par-dessus l'application modifiée ; un appui ouvre la fenêtre. Nécessite l'autorisation « afficher par-dessus les autres applications »."
+        AppLanguage.GERMAN -> "Zeigt eine verschiebbare Blase über der geänderten App; ein Tippen öffnet das Fenster. Erfordert die Berechtigung „Über anderen Apps anzeigen“."
+        AppLanguage.RUSSIAN -> "Показывает перетаскиваемую кнопку поверх изменённого приложения; нажатие открывает окно. Требуется разрешение «поверх других приложений»."
+        AppLanguage.JAPANESE -> "変更したアプリの上にドラッグ可能なボタンを表示し、タップでウィンドウを開きます。「他のアプリの上に重ねて表示」権限が必要です。"
+        AppLanguage.KOREAN -> "수정된 앱 위에 드래그 가능한 버튼을 표시하고, 누르면 창이 열립니다. '다른 앱 위에 표시' 권한이 필요합니다."
+    }
+
+    val appModifierFloatingSize: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "按钮尺寸 (dp)"
+        AppLanguage.ENGLISH -> "Button size (dp)"
+        AppLanguage.ARABIC -> "حجم الزر (dp)"
+        AppLanguage.PORTUGUESE -> "Tamanho (dp)"
+        AppLanguage.SPANISH -> "Tamaño (dp)"
+        AppLanguage.FRENCH -> "Taille (dp)"
+        AppLanguage.GERMAN -> "Größe (dp)"
+        AppLanguage.RUSSIAN -> "Размер (dp)"
+        AppLanguage.JAPANESE -> "サイズ (dp)"
+        AppLanguage.KOREAN -> "크기 (dp)"
+    }
+
+    val appModifierFloatingOpacity: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "不透明度 %"
+        AppLanguage.ENGLISH -> "Opacity %"
+        AppLanguage.ARABIC -> "الشفافية %"
+        AppLanguage.PORTUGUESE -> "Opacidade %"
+        AppLanguage.SPANISH -> "Opacidad %"
+        AppLanguage.FRENCH -> "Opacité %"
+        AppLanguage.GERMAN -> "Deckkraft %"
+        AppLanguage.RUSSIAN -> "Непрозрачность %"
+        AppLanguage.JAPANESE -> "不透明度 %"
+        AppLanguage.KOREAN -> "불투명도 %"
+    }
+
     val appModifierSecretsNote: String get() = when (Strings.lang) {
         AppLanguage.CHINESE -> "窗口载荷与 AI 密钥将用激活码派生的密钥加密，无法从 APK 中直接读取。"
         AppLanguage.ENGLISH -> "Payloads and AI keys are encrypted with a key derived from the activation codes, so they cannot be read from inside the APK."

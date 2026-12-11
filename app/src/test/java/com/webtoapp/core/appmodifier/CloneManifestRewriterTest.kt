@@ -310,4 +310,42 @@ class CloneManifestRewriterTest {
 
         assertEquals(listOf("android.permission.INTERNET"), after)
     }
+
+    @Test
+    fun floatingOverlayInjectsItsServiceAndPanelActivity() {
+        val manifest = ManifestReader(
+            CloneManifestRewriter().rewrite(
+                sourceManifest,
+                "com.webtoapp.appmodifier",
+                "com.webtoapp.appmodifier.clone1",
+                listOf("android.permission.SYSTEM_ALERT_WINDOW"),
+                injectFloatingOverlay = true
+            ).axmlData
+        )
+
+        val services = manifest.elements("service").mapNotNull { it.attributes["name"] }
+        assertTrue(
+            "the bubble service must be declared: $services",
+            "com.webtoapp.clone.CloneOverlayService" in services
+        )
+
+        val activities = manifest.elements("activity").mapNotNull { it.attributes["name"] }
+        assertTrue(
+            "the payload panel must be declared: $activities",
+            "com.webtoapp.clone.ClonePanelActivity" in activities
+        )
+
+        val permissions = manifest.elements("uses-permission").mapNotNull { it.attributes["name"] }
+        assertTrue("android.permission.SYSTEM_ALERT_WINDOW" in permissions)
+    }
+
+    @Test
+    fun overlayComponentsStayOutWhenTheFeatureIsOff() {
+        val manifest = ManifestReader(rewrite(sourceManifest, "com.webtoapp.appmodifier").axmlData)
+        val services = manifest.elements("service").mapNotNull { it.attributes["name"] }
+        assertTrue(
+            "no bubble service without the feature: $services",
+            "com.webtoapp.clone.CloneOverlayService" !in services
+        )
+    }
 }

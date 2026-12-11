@@ -35,7 +35,10 @@ data class ModifierPreset(
     val activationDialog: ActivationDialogConfig,
     val activationRemote: RemoteActivationConfig,
     val announcementEnabled: Boolean,
-    val announcement: Announcement
+    val announcement: Announcement,
+    val floatingButtonEnabled: Boolean = false,
+    val floatingButtonSizeDp: Int = 52,
+    val floatingButtonOpacity: Int = 90
 ) {
 
     fun applyTo(config: AppModifyConfig): AppModifyConfig {
@@ -60,7 +63,10 @@ data class ModifierPreset(
                 secondWindow = announcement.secondWindow?.copy(
                     iconPath = config.announcement.secondWindow?.iconPath
                 )
-            )
+            ),
+            floatingButtonEnabled = floatingButtonEnabled,
+            floatingButtonSizeDp = floatingButtonSizeDp,
+            floatingButtonOpacity = floatingButtonOpacity
         )
     }
 }
@@ -99,7 +105,10 @@ object ModifierPresetCodec {
             customIconPath = null,
             window = config.announcement.window.copy(iconPath = null),
             secondWindow = config.announcement.secondWindow?.copy(iconPath = null)
-        )
+        ),
+        floatingButtonEnabled = config.floatingButtonEnabled,
+        floatingButtonSizeDp = config.floatingButtonSizeDp,
+        floatingButtonOpacity = config.floatingButtonOpacity
     )
 
     fun encode(config: AppModifyConfig, includeDeviceFiles: Boolean = false): String {
@@ -157,6 +166,12 @@ object ModifierPresetCodec {
         announcement.add("content", encodeAnnouncement(preset.announcement))
         root.add("announcement", announcement)
 
+        val floating = JsonObject()
+        floating.addProperty("enabled", preset.floatingButtonEnabled)
+        floating.addProperty("sizeDp", preset.floatingButtonSizeDp)
+        floating.addProperty("opacity", preset.floatingButtonOpacity)
+        root.add("floating", floating)
+
         if (includeDeviceFiles) {
             val app = JsonObject()
             app.addProperty("package", config.originalApp.packageName)
@@ -213,6 +228,7 @@ object ModifierPresetCodec {
         val splashJson = root.getAsJsonObject("splash") ?: JsonObject()
         val activationJson = root.getAsJsonObject("activation") ?: JsonObject()
         val announcementJson = root.getAsJsonObject("announcement") ?: JsonObject()
+        val floatingJson = root.getAsJsonObject("floating") ?: JsonObject()
 
         val codes = mutableListOf<ActivationCode>()
         activationJson.getAsJsonArray("codes")?.forEach { element ->
@@ -259,7 +275,10 @@ object ModifierPresetCodec {
             activationDialog = decodeDialog(activationJson.getAsJsonObject("dialog")),
             activationRemote = decodeRemote(activationJson.getAsJsonObject("remote")),
             announcementEnabled = announcementJson.get("enabled")?.asBoolean ?: false,
-            announcement = decodeAnnouncement(announcementJson.getAsJsonObject("content"))
+            announcement = decodeAnnouncement(announcementJson.getAsJsonObject("content")),
+            floatingButtonEnabled = floatingJson.get("enabled")?.asBoolean ?: false,
+            floatingButtonSizeDp = floatingJson.get("sizeDp")?.asInt ?: 52,
+            floatingButtonOpacity = floatingJson.get("opacity")?.asInt ?: 90
         )
     }
 

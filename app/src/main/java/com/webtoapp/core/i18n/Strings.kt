@@ -934,6 +934,10 @@ object Strings {
     val appModifierAiPrompt: String get() = StringsE.appModifierAiPrompt
     val appModifierAiKeyWarning: String get() = StringsE.appModifierAiKeyWarning
     val appModifierSecretsNote: String get() = StringsE.appModifierSecretsNote
+    val appModifierFloating: String get() = StringsE.appModifierFloating
+    val appModifierFloatingHint: String get() = StringsE.appModifierFloatingHint
+    val appModifierFloatingSize: String get() = StringsE.appModifierFloatingSize
+    val appModifierFloatingOpacity: String get() = StringsE.appModifierFloatingOpacity
     val appModifierAiTest: String get() = StringsE.appModifierAiTest
     val appModifierAiTesting: String get() = StringsE.appModifierAiTesting
     val appModifierAiOk: String get() = StringsE.appModifierAiOk

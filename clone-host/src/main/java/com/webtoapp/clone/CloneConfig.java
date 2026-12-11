@@ -75,6 +75,10 @@ public class CloneConfig {
         return config;
     }
 
+    public String floatingPrompt = "Allow \"display over other apps\" to keep the floating button";
+    public boolean floatingEnabled = false;
+    public int floatingSizeDp = 52;
+    public int floatingOpacity = 90;
     public javax.crypto.SecretKey secretsKey = null;
     public String secretSalt = "";
     public int secretIterations = 0;
@@ -96,6 +100,15 @@ public class CloneConfig {
         CloneConfig config = new CloneConfig();
         config.targetPackage = obj.optString("targetPackage", "");
         config.originalLauncherActivity = obj.optString("originalLauncherActivity", "");
+        JSONObject floating = obj.optJSONObject("floating");
+        if (floating != null) {
+            config.floatingEnabled = floating.optBoolean("enabled", false);
+            config.floatingSizeDp = floating.optInt("sizeDp", 52);
+            config.floatingOpacity = floating.optInt("opacity", 90);
+            String prompt = floating.optString("prompt", "");
+            if (!prompt.isEmpty()) config.floatingPrompt = prompt;
+        }
+
         JSONObject secret = obj.optJSONObject("secret");
         if (secret != null) {
             config.secretSalt = secret.optString("salt", "");

@@ -93,6 +93,7 @@ import com.webtoapp.data.model.AnnouncementWindow
 import com.webtoapp.data.model.SplashConfig
 import com.webtoapp.data.model.SplashType
 import com.webtoapp.ui.components.ActivationCodeCard
+import com.webtoapp.ui.components.FloatingButtonCard
 import com.webtoapp.ui.components.AppNameTextFieldSimple
 import com.webtoapp.ui.components.IconPickerWithLibrary
 import com.webtoapp.ui.design.WtaAlertDialog
@@ -1037,6 +1038,15 @@ private fun AppModifyContent(
                 announcement = editState.announcement,
                 onEnabledChange = { update { copy(announcementEnabled = it) } },
                 onAnnouncementChange = { update { copy(announcement = it) } }
+            )
+
+            FloatingButtonCard(
+                enabled = editState.floatingButtonEnabled,
+                sizeDp = editState.floatingButtonSizeDp,
+                opacity = editState.floatingButtonOpacity,
+                onEnabledChange = { update { copy(floatingButtonEnabled = it) } },
+                onSizeChange = { update { copy(floatingButtonSizeDp = it) } },
+                onOpacityChange = { update { copy(floatingButtonOpacity = it) } }
             )
 
             SplashScreenCard(

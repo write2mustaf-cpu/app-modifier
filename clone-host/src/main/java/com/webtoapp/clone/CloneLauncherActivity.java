@@ -868,10 +868,28 @@ public class CloneLauncherActivity extends Activity {
         }
     }
 
+    private void startFloatingBubble() {
+        if (config == null || !config.floatingEnabled) return;
+        if (CloneOverlayService.canDraw(this)) {
+            CloneOverlayService.startIfAllowed(this);
+            return;
+        }
+        try {
+            android.widget.Toast.makeText(this, config.floatingPrompt, android.widget.Toast.LENGTH_LONG).show();
+        } catch (Exception ignored) {
+        }
+        CloneOverlayService.requestPermission(this);
+    }
+
     private void openTarget() {
         if (targetLaunched) return;
         targetLaunched = true;
         releasePlayer();
+        try {
+            startFloatingBubble();
+        } catch (Throwable error) {
+            CloneDiagnostics.record(this, "overlay", error);
+        }
         try {
             if (!startDeclaredTarget() && !startResolvedLauncher()) {
                 CloneDiagnostics.record(this, "launch.noTarget",

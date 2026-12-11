@@ -50,7 +50,11 @@ data class AppModifyConfig(
     val activationRemoteConfig: com.webtoapp.data.model.RemoteActivationConfig = com.webtoapp.data.model.RemoteActivationConfig(),
 
     val announcementEnabled: Boolean = false,
-    val announcement: Announcement = Announcement()
+    val announcement: Announcement = Announcement(),
+
+    val floatingButtonEnabled: Boolean = false,
+    val floatingButtonSizeDp: Int = 52,
+    val floatingButtonOpacity: Int = 90
 )
 
 sealed class AppModifyResult {
