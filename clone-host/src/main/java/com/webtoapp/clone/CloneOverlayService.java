@@ -105,20 +105,31 @@ public class CloneOverlayService extends Service {
         }
 
         CloneConfig config = CloneConfig.parse(readConfigJson());
+        if (ClonePanelSpec.primary(config) == null) {
+            stopSelf();
+            return;
+        }
         int sizeDp = config != null ? config.floatingSizeDp : DEFAULT_SIZE_DP;
         int opacity = config != null ? config.floatingOpacity : DEFAULT_OPACITY;
         int sizePx = dp(sizeDp);
 
         TextView view = new TextView(this);
-        view.setText("≡");
+        android.graphics.drawable.Drawable icon = loadIcon(config);
+        if (icon != null) {
+            view.setBackground(icon);
+        } else {
+            view.setText("≡");
+        }
         view.setTextColor(Color.WHITE);
         view.setTextSize(TypedValue.COMPLEX_UNIT_SP, sizeDp * 0.45f);
         view.setGravity(Gravity.CENTER);
-        GradientDrawable background = new GradientDrawable();
-        background.setShape(GradientDrawable.OVAL);
-        background.setColor(Color.parseColor("#5B3FD1"));
-        background.setStroke(dp(1), Color.parseColor("#40FFFFFF"));
-        view.setBackground(background);
+        if (icon == null) {
+            GradientDrawable background = new GradientDrawable();
+            background.setShape(GradientDrawable.OVAL);
+            background.setColor(Color.parseColor("#5B3FD1"));
+            background.setStroke(dp(1), Color.parseColor("#40FFFFFF"));
+            view.setBackground(background);
+        }
         view.setAlpha(Math.max(0.2f, Math.min(1f, opacity / 100f)));
         view.setElevation(dp(6));
 
@@ -141,6 +152,25 @@ public class CloneOverlayService extends Service {
         view.setOnTouchListener(new DragTapListener());
         bubble = view;
         windowManager.addView(view, params);
+    }
+
+    private android.graphics.drawable.Drawable loadIcon(CloneConfig config) {
+        String asset = ClonePanelSpec.iconAsset(config);
+        if (asset.isEmpty()) return null;
+        java.io.InputStream stream = null;
+        try {
+            stream = getAssets().open(asset);
+            return android.graphics.drawable.Drawable.createFromStream(stream, asset);
+        } catch (Exception e) {
+            return null;
+        } finally {
+            if (stream != null) {
+                try {
+                    stream.close();
+                } catch (Exception ignored) {
+                }
+            }
+        }
     }
 
     private String readConfigJson() {

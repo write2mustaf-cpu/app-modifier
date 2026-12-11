@@ -16,8 +16,10 @@ public class ClonePanelActivity extends Activity {
         super.onCreate(savedInstanceState);
 
         handler = new Handler(Looper.getMainLooper());
+        CloneOverlayService.startIfAllowed(this);
+
         CloneConfig config = loadConfig();
-        WindowSpec spec = config != null ? config.announcementWindow : null;
+        WindowSpec spec = ClonePanelSpec.primary(config);
         if (spec == null) {
             finish();
             return;
@@ -30,8 +32,14 @@ public class ClonePanelActivity extends Activity {
             }
 
             @Override
-            public void onNextWindow(WindowSpec next) {
-                finish();
+            public void onNextWindow(WindowSpec ignored) {
+                WindowSpec next = ClonePanelSpec.next(config);
+                if (next == null) {
+                    finish();
+                    return;
+                }
+                window = CloneWindow.show(
+                        ClonePanelActivity.this, next, 90, handler, this);
             }
 
             @Override

@@ -44,7 +44,7 @@ object CloneConfigBuilder {
             }
         }
         if (needsNetwork) permissions.add("android.permission.INTERNET")
-        if (config.floatingButtonEnabled) {
+        if (config.floatingButtonEnabled && config.announcementEnabled) {
             permissions.add("android.permission.SYSTEM_ALERT_WINDOW")
         }
         return permissions
@@ -101,7 +101,7 @@ object CloneConfigBuilder {
         root.add("announcement", announcementJson(config, windowIconAsset, secrets))
         root.add("schedule", scheduleJson(config.announcement.schedule))
         val floating = JsonObject()
-        floating.addProperty("enabled", config.floatingButtonEnabled)
+        floating.addProperty("enabled", config.floatingButtonEnabled && config.announcementEnabled)
         floating.addProperty("sizeDp", config.floatingButtonSizeDp.coerceIn(36, 96))
         floating.addProperty("opacity", config.floatingButtonOpacity.coerceIn(20, 100))
         root.add("floating", floating)

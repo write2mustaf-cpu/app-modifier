@@ -610,4 +610,24 @@ class CloneConfigBuilderTest {
                 CloneConfigBuilder.requiredPermissions(config())
         )
     }
+
+    @Test
+    fun theBubbleIsDroppedWhenTheAnnouncementIsOff() {
+        val floatingWithoutPanel = JsonParser.parseString(
+            CloneConfigBuilder.buildJson(
+                config().copy(floatingButtonEnabled = true, announcementEnabled = false)
+            )
+        ).asJsonObject.getAsJsonObject("floating")
+
+        assertFalse(
+            "a bubble with no window to open is dead weight",
+            floatingWithoutPanel.get("enabled").asBoolean
+        )
+        assertFalse(
+            "android.permission.SYSTEM_ALERT_WINDOW" in
+                CloneConfigBuilder.requiredPermissions(
+                    config().copy(floatingButtonEnabled = true, announcementEnabled = false)
+                )
+        )
+    }
 }
