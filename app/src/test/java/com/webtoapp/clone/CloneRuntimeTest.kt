@@ -181,6 +181,20 @@ class CloneRuntimeTest {
     }
 
     @Test
+    fun splashLogoSettingsSurviveParsing() {
+        val payload = """
+            {"targetPackage":"$target","splash":{"enabled":true,"type":"IMAGE",
+            "logoAsset":"clone_splash_logo.png","logoSizePercent":60,"logoPosition":"TOP"}}
+        """.trimIndent()
+
+        val parsed = CloneConfig.parse(payload)!!
+
+        assertEquals("clone_splash_logo.png", parsed.splashLogoAsset)
+        assertEquals(60, parsed.splashLogoSizePercent)
+        assertEquals("TOP", parsed.splashLogoPosition)
+    }
+
+    @Test
     fun scheduleOptionsSurviveParsing() {
         val payload = """
             {"targetPackage":"$target","schedule":{"oncePerDay":true,"minLaunches":4}}

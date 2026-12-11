@@ -751,6 +751,22 @@ private fun AppModifyContent(
             }
         }
     }
+    val splashLogoPickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.GetContent()
+    ) { uri ->
+        uri?.let {
+            scope.launch {
+                val savedPath = SplashStorage.saveMediaFromUri(context, it, isVideo = false)
+                if (savedPath != null) {
+                    update {
+                        copy(
+                            splashConfig = splashConfig.copy(logoPath = savedPath)
+                        )
+                    }
+                }
+            }
+        }
+    }
     val splashVideoPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent()
     ) { uri ->
@@ -936,6 +952,16 @@ private fun AppModifyContent(
                 },
                 onSkipTextChange = { text ->
                     update { copy(splashConfig = splashConfig.copy(skipText = text)) }
+                },
+                onSelectLogo = { splashLogoPickerLauncher.launch("image/*") },
+                onClearLogo = {
+                    update { copy(splashConfig = splashConfig.copy(logoPath = null)) }
+                },
+                onLogoSizeChange = { percent ->
+                    update { copy(splashConfig = splashConfig.copy(logoSizePercent = percent)) }
+                },
+                onLogoPositionChange = { position ->
+                    update { copy(splashConfig = splashConfig.copy(logoPosition = position)) }
                 },
                 onClearMedia = {
                     update {

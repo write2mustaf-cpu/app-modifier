@@ -2,6 +2,123 @@ package com.webtoapp.core.i18n
 
 object StringsF {
 
+    val splashLogoTitle: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "启动画面标志"
+        AppLanguage.ENGLISH -> "Splash logo"
+        AppLanguage.ARABIC -> "شعار شاشة البداية"
+        AppLanguage.PORTUGUESE -> "Logotipo da tela inicial"
+        AppLanguage.SPANISH -> "Logotipo de la pantalla de inicio"
+        AppLanguage.FRENCH -> "Logo de l'écran de démarrage"
+        AppLanguage.GERMAN -> "Startbildschirm-Logo"
+        AppLanguage.RUSSIAN -> "Логотип заставки"
+        AppLanguage.JAPANESE -> "スプラッシュのロゴ"
+        AppLanguage.KOREAN -> "스플래시 로고"
+    }
+
+    val splashLogoPick: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "选择标志"
+        AppLanguage.ENGLISH -> "Choose logo"
+        AppLanguage.ARABIC -> "اختيار شعار"
+        AppLanguage.PORTUGUESE -> "Escolher logotipo"
+        AppLanguage.SPANISH -> "Elegir logotipo"
+        AppLanguage.FRENCH -> "Choisir un logo"
+        AppLanguage.GERMAN -> "Logo auswählen"
+        AppLanguage.RUSSIAN -> "Выбрать логотип"
+        AppLanguage.JAPANESE -> "ロゴを選択"
+        AppLanguage.KOREAN -> "로고 선택"
+    }
+
+    val splashLogoReplace: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "更换标志"
+        AppLanguage.ENGLISH -> "Replace logo"
+        AppLanguage.ARABIC -> "تغيير الشعار"
+        AppLanguage.PORTUGUESE -> "Substituir logotipo"
+        AppLanguage.SPANISH -> "Cambiar logotipo"
+        AppLanguage.FRENCH -> "Remplacer le logo"
+        AppLanguage.GERMAN -> "Logo ersetzen"
+        AppLanguage.RUSSIAN -> "Заменить логотип"
+        AppLanguage.JAPANESE -> "ロゴを変更"
+        AppLanguage.KOREAN -> "로고 교체"
+    }
+
+    val splashLogoRemove: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "移除标志"
+        AppLanguage.ENGLISH -> "Remove logo"
+        AppLanguage.ARABIC -> "إزالة الشعار"
+        AppLanguage.PORTUGUESE -> "Remover logotipo"
+        AppLanguage.SPANISH -> "Quitar logotipo"
+        AppLanguage.FRENCH -> "Retirer le logo"
+        AppLanguage.GERMAN -> "Logo entfernen"
+        AppLanguage.RUSSIAN -> "Удалить логотип"
+        AppLanguage.JAPANESE -> "ロゴを削除"
+        AppLanguage.KOREAN -> "로고 제거"
+    }
+
+    val splashLogoPositionTitle: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "标志位置"
+        AppLanguage.ENGLISH -> "Logo position"
+        AppLanguage.ARABIC -> "موضع الشعار"
+        AppLanguage.PORTUGUESE -> "Posição do logotipo"
+        AppLanguage.SPANISH -> "Posición del logotipo"
+        AppLanguage.FRENCH -> "Position du logo"
+        AppLanguage.GERMAN -> "Logo-Position"
+        AppLanguage.RUSSIAN -> "Положение логотипа"
+        AppLanguage.JAPANESE -> "ロゴの位置"
+        AppLanguage.KOREAN -> "로고 위치"
+    }
+
+    val splashLogoPositionTop: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "顶部"
+        AppLanguage.ENGLISH -> "Top"
+        AppLanguage.ARABIC -> "أعلى"
+        AppLanguage.PORTUGUESE -> "Topo"
+        AppLanguage.SPANISH -> "Arriba"
+        AppLanguage.FRENCH -> "Haut"
+        AppLanguage.GERMAN -> "Oben"
+        AppLanguage.RUSSIAN -> "Сверху"
+        AppLanguage.JAPANESE -> "上"
+        AppLanguage.KOREAN -> "위"
+    }
+
+    val splashLogoPositionCenter: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "中间"
+        AppLanguage.ENGLISH -> "Center"
+        AppLanguage.ARABIC -> "وسط"
+        AppLanguage.PORTUGUESE -> "Centro"
+        AppLanguage.SPANISH -> "Centro"
+        AppLanguage.FRENCH -> "Centre"
+        AppLanguage.GERMAN -> "Mitte"
+        AppLanguage.RUSSIAN -> "По центру"
+        AppLanguage.JAPANESE -> "中央"
+        AppLanguage.KOREAN -> "가운데"
+    }
+
+    val splashLogoPositionBottom: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "底部"
+        AppLanguage.ENGLISH -> "Bottom"
+        AppLanguage.ARABIC -> "أسفل"
+        AppLanguage.PORTUGUESE -> "Fundo"
+        AppLanguage.SPANISH -> "Abajo"
+        AppLanguage.FRENCH -> "Bas"
+        AppLanguage.GERMAN -> "Unten"
+        AppLanguage.RUSSIAN -> "Снизу"
+        AppLanguage.JAPANESE -> "下"
+        AppLanguage.KOREAN -> "아래"
+    }
+
+    val splashLogoSize: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "标志大小"
+        AppLanguage.ENGLISH -> "Logo size"
+        AppLanguage.ARABIC -> "حجم الشعار"
+        AppLanguage.PORTUGUESE -> "Tamanho do logotipo"
+        AppLanguage.SPANISH -> "Tamaño del logotipo"
+        AppLanguage.FRENCH -> "Taille du logo"
+        AppLanguage.GERMAN -> "Logo-Größe"
+        AppLanguage.RUSSIAN -> "Размер логотипа"
+        AppLanguage.JAPANESE -> "ロゴのサイズ"
+        AppLanguage.KOREAN -> "로고 크기"
+    }
+
     val splashStyleTitle: String get() = when (Strings.lang) {
         AppLanguage.CHINESE -> "闪屏样式"
         AppLanguage.ENGLISH -> "Splash style"

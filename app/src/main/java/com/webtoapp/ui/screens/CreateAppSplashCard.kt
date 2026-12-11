@@ -70,7 +70,11 @@ fun SplashScreenCard(
     onBackgroundColorChange: (String?) -> Unit,
     onGradientEndColorChange: (String?) -> Unit,
     onCaptionChange: (String) -> Unit,
-    onSkipTextChange: (String) -> Unit
+    onSkipTextChange: (String) -> Unit,
+    onSelectLogo: () -> Unit,
+    onClearLogo: () -> Unit,
+    onLogoSizeChange: (Int) -> Unit,
+    onLogoPositionChange: (SplashLogoPosition) -> Unit
 ) {
     val context = LocalContext.current
 
@@ -297,7 +301,11 @@ fun SplashScreenCard(
                             onBackgroundColorChange = onBackgroundColorChange,
                             onGradientEndColorChange = onGradientEndColorChange,
                             onCaptionChange = onCaptionChange,
-                            onSkipTextChange = onSkipTextChange
+                            onSkipTextChange = onSkipTextChange,
+                            onSelectLogo = onSelectLogo,
+                            onClearLogo = onClearLogo,
+                            onLogoSizeChange = onLogoSizeChange,
+                            onLogoPositionChange = onLogoPositionChange
                         )
 
                         AnimatedVisibility(
@@ -329,12 +337,114 @@ private fun SplashStyleSection(
     onBackgroundColorChange: (String?) -> Unit,
     onGradientEndColorChange: (String?) -> Unit,
     onCaptionChange: (String) -> Unit,
-    onSkipTextChange: (String) -> Unit
+    onSkipTextChange: (String) -> Unit,
+    onSelectLogo: () -> Unit,
+    onClearLogo: () -> Unit,
+    onLogoSizeChange: (Int) -> Unit,
+    onLogoPositionChange: (SplashLogoPosition) -> Unit
 ) {
     var pickingStart by remember { mutableStateOf(false) }
     var pickingEnd by remember { mutableStateOf(false) }
 
     Column(verticalArrangement = Arrangement.spacedBy(WtaSpacing.Small)) {
+        Text(
+            StringsF.splashLogoTitle,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.primary
+        )
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(WtaSpacing.Small),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            val logoPath = config.logoPath
+            Box(
+                modifier = Modifier
+                    .size(56.dp)
+                    .clip(MaterialTheme.shapes.small)
+                    .background(MaterialTheme.colorScheme.surfaceVariant),
+                contentAlignment = Alignment.Center
+            ) {
+                if (!logoPath.isNullOrBlank()) {
+                    AsyncImage(
+                        model = ImageRequest.Builder(LocalContext.current)
+                            .data(java.io.File(logoPath))
+                            .crossfade(true)
+                            .build(),
+                        contentDescription = null,
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier.fillMaxSize().padding(4.dp)
+                    )
+                } else {
+                    Icon(
+                        Icons.Outlined.Image,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+            Column(modifier = Modifier.weight(1f)) {
+                TextButton(onClick = onSelectLogo) {
+                    Text(if (logoPath.isNullOrBlank()) StringsF.splashLogoPick else StringsF.splashLogoReplace)
+                }
+                if (!logoPath.isNullOrBlank()) {
+                    TextButton(onClick = onClearLogo) {
+                        Text(StringsF.splashLogoRemove, style = MaterialTheme.typography.labelSmall)
+                    }
+                }
+            }
+        }
+
+        if (!config.logoPath.isNullOrBlank()) {
+            Text(
+                StringsF.splashLogoPositionTitle,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            WtaSegmentedRow(
+                options = listOf(
+                    StringsF.splashLogoPositionTop,
+                    StringsF.splashLogoPositionCenter,
+                    StringsF.splashLogoPositionBottom
+                ),
+                selectedIndex = when (config.logoPosition) {
+                    SplashLogoPosition.TOP -> 0
+                    SplashLogoPosition.CENTER -> 1
+                    SplashLogoPosition.BOTTOM -> 2
+                },
+                onSelect = { index ->
+                    onLogoPositionChange(
+                        when (index) {
+                            0 -> SplashLogoPosition.TOP
+                            2 -> SplashLogoPosition.BOTTOM
+                            else -> SplashLogoPosition.CENTER
+                        }
+                    )
+                }
+            )
+
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    StringsF.splashLogoSize,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1f)
+                )
+                Text(
+                    "${config.logoSizePercent}%",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
+            Slider(
+                value = config.logoSizePercent.toFloat(),
+                onValueChange = { onLogoSizeChange(it.toInt()) },
+                valueRange = 10f..90f,
+                steps = 15
+            )
+        }
+
         Text(
             StringsF.splashStyleTitle,
             style = MaterialTheme.typography.labelMedium,

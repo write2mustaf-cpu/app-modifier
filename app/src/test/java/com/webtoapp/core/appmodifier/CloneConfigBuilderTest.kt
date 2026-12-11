@@ -9,6 +9,7 @@ import com.webtoapp.data.model.ActivationDialogConfig
 import com.webtoapp.data.model.ShowFrequency
 import com.webtoapp.data.model.ShowSchedule
 import com.webtoapp.data.model.SplashConfig
+import com.webtoapp.data.model.SplashLogoPosition
 import com.webtoapp.data.model.SplashType
 import com.webtoapp.data.model.WindowActionType
 import com.webtoapp.data.model.WindowButtonSpec
@@ -159,6 +160,42 @@ class CloneConfigBuilderTest {
             .asJsonObject.getAsJsonObject("announcement").getAsJsonObject("window")
 
         assertEquals("DARK", window.get("theme").asString)
+    }
+
+    @Test
+    fun splashLogoIsExportedOnlyWhenTheFileExists() {
+        val logo = kotlin.io.path.createTempFile("logo", ".png").toFile()
+        logo.writeBytes(byteArrayOf(1, 2, 3))
+        try {
+            val splash = JsonParser.parseString(
+                CloneConfigBuilder.buildJson(
+                    config(
+                        splash = SplashConfig(
+                            mediaPath = "/tmp/splash.png",
+                            logoPath = logo.absolutePath,
+                            logoSizePercent = 50,
+                            logoPosition = SplashLogoPosition.BOTTOM
+                        ),
+                        splashEnabled = true
+                    )
+                )
+            ).asJsonObject.getAsJsonObject("splash")
+            assertEquals(CloneConfigBuilder.SPLASH_LOGO_ASSET, splash.get("logoAsset").asString)
+            assertEquals(50, splash.get("logoSizePercent").asInt)
+            assertEquals("BOTTOM", splash.get("logoPosition").asString)
+        } finally {
+            logo.delete()
+        }
+
+        val missing = JsonParser.parseString(
+            CloneConfigBuilder.buildJson(
+                config(
+                    splash = SplashConfig(mediaPath = "/tmp/splash.png", logoPath = "/tmp/does-not-exist.png"),
+                    splashEnabled = true
+                )
+            )
+        ).asJsonObject.getAsJsonObject("splash")
+        assertFalse(missing.has("logoAsset"))
     }
 
     @Test

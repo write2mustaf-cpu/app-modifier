@@ -6,6 +6,7 @@ import com.webtoapp.core.i18n.StringsF
 import com.webtoapp.data.model.AnnouncementWindow
 import com.webtoapp.data.model.ShowFrequency
 import com.webtoapp.data.model.ShowSchedule
+import com.webtoapp.data.model.SplashLogoPosition
 import com.webtoapp.data.model.SplashOrientation
 import com.webtoapp.data.model.SplashType
 import com.webtoapp.data.model.WindowButtonSpec
@@ -13,6 +14,7 @@ import com.webtoapp.data.model.WindowButtonSpec
 object CloneConfigBuilder {
 
     const val WINDOW_ICON_ASSET = "clone_window_icon.png"
+    const val SPLASH_LOGO_ASSET = "clone_splash_logo.png"
 
     fun buildJson(config: AppModifyConfig, windowIconAsset: String = ""): String {
         val root = JsonObject()
@@ -37,6 +39,18 @@ object CloneConfigBuilder {
         splashConfig.gradientEndColor?.let { splash.addProperty("gradientEndColor", it) }
         splash.addProperty("captionText", splashConfig.captionText)
         splash.addProperty("skipText", splashConfig.skipText)
+        if (splashLogoPath(config) != null) {
+            splash.addProperty("logoAsset", SPLASH_LOGO_ASSET)
+            splash.addProperty("logoSizePercent", splashConfig.logoSizePercent.coerceIn(10, 90))
+            splash.addProperty(
+                "logoPosition",
+                when (splashConfig.logoPosition) {
+                    SplashLogoPosition.TOP -> "TOP"
+                    SplashLogoPosition.BOTTOM -> "BOTTOM"
+                    SplashLogoPosition.CENTER -> "CENTER"
+                }
+            )
+        }
         root.add("splash", splash)
 
         root.add("activation", activationJson(config))
@@ -254,6 +268,12 @@ object CloneConfigBuilder {
 
     fun getSplashType(config: AppModifyConfig): String {
         return if (config.splashConfig.type == SplashType.VIDEO) "VIDEO" else "IMAGE"
+    }
+
+    fun splashLogoPath(config: AppModifyConfig): String? {
+        if (!config.splashEnabled) return null
+        val path = config.splashConfig.logoPath
+        return if (path.isNullOrBlank() || !java.io.File(path).exists()) null else path
     }
 
     fun getWindowIconPath(config: AppModifyConfig): String? {

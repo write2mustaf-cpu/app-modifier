@@ -3,6 +3,8 @@ package com.webtoapp.clone;
 import android.app.Activity;
 import android.content.Intent;
 import android.content.pm.ActivityInfo;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.media.MediaPlayer;
@@ -602,6 +604,8 @@ public class CloneLauncherActivity extends Activity {
             });
         }
 
+        addSplashLogo(rootView);
+
         final TextView countdownText = new TextView(this);
         countdownText.setTextColor(Color.WHITE);
         countdownText.setTextSize(12f);
@@ -671,6 +675,85 @@ public class CloneLauncherActivity extends Activity {
             });
         }
         return true;
+    }
+
+    private void addSplashLogo(FrameLayout root) {
+        if (config.splashLogoAsset == null || config.splashLogoAsset.trim().isEmpty()) return;
+        File logoFile = extractAsset(config.splashLogoAsset);
+        if (logoFile == null) return;
+        Bitmap bitmap = decodeBounded(logoFile);
+        if (bitmap == null) return;
+
+        ImageView logo = new ImageView(this);
+        logo.setImageBitmap(bitmap);
+        logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
+
+        int percent = Math.min(90, Math.max(10, config.splashLogoSizePercent));
+        int width = Math.max(dp(48), getResources().getDisplayMetrics().widthPixels * percent / 100);
+        String position = config.splashLogoPosition == null ? "CENTER" : config.splashLogoPosition;
+        int gravity;
+        int topMargin = 0;
+        int bottomMargin = 0;
+        if ("TOP".equalsIgnoreCase(position)) {
+            gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
+            topMargin = dp(64);
+        } else if ("BOTTOM".equalsIgnoreCase(position)) {
+            gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
+            bottomMargin = dp(96);
+        } else {
+            gravity = Gravity.CENTER;
+        }
+        FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
+                width, FrameLayout.LayoutParams.WRAP_CONTENT, gravity);
+        params.setMargins(0, topMargin, 0, bottomMargin);
+        root.addView(logo, params);
+    }
+
+    private File extractAsset(String assetName) {
+        InputStream input = null;
+        FileOutputStream output = null;
+        try {
+            File cacheFile = new File(getCacheDir(), assetName);
+            input = getAssets().open(assetName);
+            output = new FileOutputStream(cacheFile);
+            byte[] buffer = new byte[8192];
+            int read = input.read(buffer);
+            while (read > 0) {
+                output.write(buffer, 0, read);
+                read = input.read(buffer);
+            }
+            return cacheFile;
+        } catch (Exception e) {
+            CloneDiagnostics.record(this, "splash.logo", e);
+            return null;
+        } finally {
+            try {
+                if (output != null) output.close();
+            } catch (Exception ignored) {
+            }
+            try {
+                if (input != null) input.close();
+            } catch (Exception ignored) {
+            }
+        }
+    }
+
+    private static Bitmap decodeBounded(File file) {
+        try {
+            BitmapFactory.Options bounds = new BitmapFactory.Options();
+            bounds.inJustDecodeBounds = true;
+            BitmapFactory.decodeFile(file.getAbsolutePath(), bounds);
+            if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null;
+            if (bounds.outWidth > 8192 || bounds.outHeight > 8192) return null;
+            BitmapFactory.Options options = new BitmapFactory.Options();
+            int largest = Math.max(bounds.outWidth, bounds.outHeight);
+            int sample = 1;
+            while (largest / sample > 2048) sample *= 2;
+            options.inSampleSize = sample;
+            return BitmapFactory.decodeFile(file.getAbsolutePath(), options);
+        } catch (Throwable error) {
+            return null;
+        }
     }
 
     private void playSplashVideo(File splashFile, SurfaceHolder holder) {

@@ -33,6 +33,9 @@ public class CloneConfig {
     public String splashGradientEndColor = "";
     public String splashCaptionText = "";
     public String splashSkipText = "";
+    public String splashLogoAsset = "";
+    public int splashLogoSizePercent = 35;
+    public String splashLogoPosition = "CENTER";
 
     public boolean activationEnabled = false;
     public List<String> activationCodes = new ArrayList<>();
@@ -108,6 +111,9 @@ public class CloneConfig {
             config.splashGradientEndColor = splash.optString("gradientEndColor", "");
             config.splashCaptionText = splash.optString("captionText", "");
             config.splashSkipText = splash.optString("skipText", "");
+            config.splashLogoAsset = splash.optString("logoAsset", "");
+            config.splashLogoSizePercent = splash.optInt("logoSizePercent", 35);
+            config.splashLogoPosition = splash.optString("logoPosition", "CENTER");
             return;
         }
         config.splashEnabled = obj.optBoolean("splashEnabled", false);

@@ -201,6 +201,7 @@ class AppCloner(private val context: Context) {
                 CloneConfigBuilder.getSplashMediaPath(config)
             } else null
 
+            val splashLogoPath = CloneConfigBuilder.splashLogoPath(config)
             val windowIconPath = CloneConfigBuilder.getWindowIconPath(config)
             val configJson = if (hasModifications) {
                 CloneConfigBuilder.buildJson(
@@ -232,6 +233,7 @@ class AppCloner(private val context: Context) {
                 injectSplashMediaPath = splashMediaPath,
                 injectSplashType = splashType,
                 injectWindowIconPath = windowIconPath,
+                injectSplashLogoPath = splashLogoPath,
                 useManifestRewriter = hasModifications
             ) { progress ->
                 val scaled = 30 + (progress * 40) / 100
@@ -353,6 +355,7 @@ class AppCloner(private val context: Context) {
         injectSplashMediaPath: String? = null,
         injectSplashType: String = "IMAGE",
         injectWindowIconPath: String? = null,
+        injectSplashLogoPath: String? = null,
         useManifestRewriter: Boolean = false,
         onProgress: (Int) -> Unit = {}
     ) {
@@ -508,6 +511,19 @@ class AppCloner(private val context: Context) {
                         }
                     } else {
                         AppLogger.w("AppCloner", "Splash media file not found: ${splashFile.absolutePath}")
+                    }
+                }
+
+                if (injectSplashLogoPath != null) {
+                    val logoFile = File(injectSplashLogoPath)
+                    if (logoFile.exists()) {
+                        writeEntryDeflated(
+                            zipOut,
+                            "assets/${CloneConfigBuilder.SPLASH_LOGO_ASSET}",
+                            logoFile.readBytes()
+                        )
+                    } else {
+                        AppLogger.w("AppCloner", "Splash logo missing: ${logoFile.absolutePath}")
                     }
                 }
 

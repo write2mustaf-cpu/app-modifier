@@ -124,8 +124,17 @@ data class SplashConfig(
     val backgroundColor: String? = null,
     val gradientEndColor: String? = null,
     val captionText: String = "",
-    val skipText: String = ""
+    val skipText: String = "",
+    val logoPath: String? = null,
+    val logoSizePercent: Int = 35,
+    val logoPosition: SplashLogoPosition = SplashLogoPosition.CENTER
 )
+
+enum class SplashLogoPosition {
+    TOP,
+    CENTER,
+    BOTTOM
+}
 
 enum class SplashType {
     IMAGE,
