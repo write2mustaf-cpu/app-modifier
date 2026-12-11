@@ -65,6 +65,20 @@ class ModderSpecTest {
     }
 
     @Test
+    fun theMenuStopsAtTheLimitInsteadOfDroppingItemsLater() {
+        var spec = ModderSpec()
+        repeat(ModderSpec.MAX_MENU_ITEMS + 3) { index ->
+            spec = spec.withMenuItem(
+                MenuItemSpec("item$index", ActionSpec(ActionType.SCREENSHOT))
+            )
+        }
+
+        assertEquals(ModderSpec.MAX_MENU_ITEMS, spec.menu.size)
+        assertFalse(spec.canAddMenuItem)
+        assertEquals(spec.menu, spec.normalized().menu)
+    }
+
+    @Test
     fun theBehaviourClampsToTheSafeRange() {
         val behavior = ButtonBehavior(
             fixedX = 1.4f,

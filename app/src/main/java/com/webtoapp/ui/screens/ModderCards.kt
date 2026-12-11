@@ -216,7 +216,10 @@ fun ButtonActionsCard(
                         }
                     }
                 }
-                TextButton(onClick = { addingMenu = true }) {
+                TextButton(
+                    enabled = spec.canAddMenuItem,
+                    onClick = { addingMenu = true }
+                ) {
                     Text(Strings.appModderMenuAdd)
                 }
             }
@@ -241,8 +244,8 @@ fun ButtonActionsCard(
             onDismiss = { addingMenu = false },
             onConfirm = { action, label ->
                 onChange(
-                    spec.copy(
-                        menu = spec.menu + MenuItemSpec(
+                    spec.withMenuItem(
+                        MenuItemSpec(
                             label = label.ifBlank { actionLabel(action.type) },
                             action = action
                         )

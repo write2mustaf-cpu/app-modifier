@@ -11,8 +11,10 @@ import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.media.AudioManager;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
+import android.view.PixelCopy;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
@@ -148,29 +150,65 @@ public final class ModderActions {
         }
 
         @Override
-        public void execute(ModderContext context, String value) throws Exception {
+        public void execute(ModderContext context, String value) {
             final Activity activity = context.activity();
-            View decor = activity.getWindow().getDecorView();
+            final View decor = activity.getWindow().getDecorView();
             int width = decor.getWidth();
             int height = decor.getHeight();
             if (width <= 0 || height <= 0) return;
-            Bitmap bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
-            Canvas canvas = new Canvas(bitmap);
-            decor.draw(canvas);
-            File dir = new File(activity.getExternalFilesDir(null), "screenshots");
-            if (!dir.exists() && !dir.mkdirs()) {
-                context.toast("تعذّر إنشاء مجلد اللقطات");
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
+                save(context, drawDecor(decor, width, height));
                 return;
             }
-            File file = new File(dir, "shot-" + System.currentTimeMillis() + ".png");
-            FileOutputStream out = new FileOutputStream(file);
+            final Bitmap bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
             try {
-                bitmap.compress(Bitmap.CompressFormat.PNG, 100, out);
-            } finally {
-                out.close();
+                PixelCopy.request(
+                        activity.getWindow(),
+                        bitmap,
+                        result -> {
+                            if (result == PixelCopy.SUCCESS) {
+                                save(context, bitmap);
+                            } else {
+                                bitmap.recycle();
+                                save(context, drawDecor(decor, width, height));
+                            }
+                        },
+                        new Handler(Looper.getMainLooper())
+                );
+            } catch (Exception error) {
                 bitmap.recycle();
+                context.log("PixelCopy unavailable: " + error);
+                save(context, drawDecor(decor, width, height));
             }
-            context.toast("تم حفظ اللقطة: " + file.getName());
+        }
+
+        private static Bitmap drawDecor(View decor, int width, int height) {
+            Bitmap bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
+            decor.draw(new Canvas(bitmap));
+            return bitmap;
+        }
+
+        private static void save(ModderContext context, Bitmap bitmap) {
+            try {
+                Activity activity = context.activity();
+                File dir = new File(activity.getExternalFilesDir(null), "screenshots");
+                if (!dir.exists() && !dir.mkdirs()) {
+                    context.toast("تعذّر إنشاء مجلد اللقطات");
+                    return;
+                }
+                File file = new File(dir, "shot-" + System.currentTimeMillis() + ".png");
+                FileOutputStream out = new FileOutputStream(file);
+                try {
+                    bitmap.compress(Bitmap.CompressFormat.PNG, 100, out);
+                } finally {
+                    out.close();
+                    bitmap.recycle();
+                }
+                context.toast("تم حفظ اللقطة: " + file.getName());
+            } catch (Exception error) {
+                context.log("screenshot save failed: " + error);
+                context.toast("تعذّر حفظ اللقطة");
+            }
         }
     }
 

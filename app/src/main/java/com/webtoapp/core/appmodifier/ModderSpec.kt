@@ -78,6 +78,11 @@ data class ModderSpec(
     val menu: List<MenuItemSpec> = emptyList()
 ) {
 
+    val canAddMenuItem: Boolean get() = menu.size < MAX_MENU_ITEMS
+
+    fun withMenuItem(item: MenuItemSpec): ModderSpec =
+        if (canAddMenuItem) copy(menu = menu + item) else this
+
     fun actionsFor(event: GestureEvent): List<ActionSpec> =
         (events[event] ?: emptyList()).filter { it.isConfigured }
 
@@ -95,6 +100,10 @@ data class ModderSpec(
         events = events.mapValues { (_, actions) ->
             actions.filter { it.isConfigured }.map { it.copy(delayMs = it.delayMs.coerceIn(0, 5000)) }
         }.filterValues { it.isNotEmpty() },
-        menu = menu.filter { it.label.isNotBlank() && it.action.isConfigured }.take(8)
+        menu = menu.filter { it.label.isNotBlank() && it.action.isConfigured }.take(MAX_MENU_ITEMS)
     )
+
+    companion object {
+        const val MAX_MENU_ITEMS = 8
+    }
 }
