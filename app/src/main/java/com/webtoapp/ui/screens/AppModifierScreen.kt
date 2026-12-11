@@ -32,6 +32,7 @@ import androidx.compose.material.icons.outlined.SortByAlpha
 import androidx.compose.material.icons.outlined.Storage
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Warning
+import androidx.compose.material3.Icon
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -71,12 +72,17 @@ import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
 import com.webtoapp.core.apkbuilder.ApkInstaller
 import com.webtoapp.core.appmodifier.AppCloner
+import com.webtoapp.core.appmodifier.ModifyPreflight
+import com.webtoapp.core.appmodifier.PreflightCode
+import com.webtoapp.core.appmodifier.PreflightIssue
+import com.webtoapp.core.appmodifier.PreflightSeverity
 import com.webtoapp.core.appmodifier.AppFilterType
 import com.webtoapp.core.appmodifier.AppListProvider
 import com.webtoapp.core.appmodifier.AppModifyResult
 import com.webtoapp.core.appmodifier.ClonePackageNames
 import com.webtoapp.core.appmodifier.InstalledAppInfo
 import com.webtoapp.core.i18n.Strings
+import com.webtoapp.core.i18n.StringsF
 import com.webtoapp.data.model.SplashType
 import com.webtoapp.ui.components.ActivationCodeCard
 import com.webtoapp.ui.components.AppNameTextFieldSimple
@@ -791,6 +797,22 @@ private fun AppModifyContent(
         }
     }
 
+    val preflightIssues = ModifyPreflight.check(
+        appName = editState.newAppName,
+        packageName = trimmedPackageName,
+        packageInstalled = packageNameInstalled,
+        activationEnabled = editState.activationEnabled,
+        codes = editState.activationCodes,
+        remoteEnabled = editState.activationRemoteConfig.enabled,
+        splashEnabled = editState.splashEnabled,
+        splashMediaPath = editState.splashConfig.mediaPath,
+        announcementEnabled = editState.announcementEnabled,
+        announcementTitle = editState.announcement.title,
+        announcementShowOnLaunch = editState.announcement.schedule.showOnLaunch,
+        announcementShowOnNoNetwork = editState.announcement.schedule.showOnNoNetwork
+    )
+    val preflightBlocked = ModifyPreflight.hasErrors(preflightIssues)
+
     val hasCustomIcon = editState.newIconPath != null
     val cloneBlockedReason = if (app.hasSplitApks) {
         Strings.appModifierSplitApkUnsupported
@@ -814,7 +836,7 @@ private fun AppModifyContent(
                 progressText = progressText,
                 canClone = canClone,
                 cloneBlockedReason = cloneBlockedReason,
-                actionEnabled = nameReady && !isProcessing && canClone && packageNameError == null,
+                actionEnabled = nameReady && !isProcessing && canClone && packageNameError == null && !preflightBlocked,
                 onPrimary = { runClone() }
             )
         }
@@ -846,11 +868,15 @@ private fun AppModifyContent(
                 enabled = editState.activationEnabled,
                 activationCodes = editState.activationCodes,
                 requireEveryTime = editState.activationRequireEveryTime,
+                trialDays = editState.activationTrialDays,
+                validDays = editState.activationValidDays,
                 dialogConfig = editState.activationDialogConfig,
                 remoteConfig = editState.activationRemoteConfig,
                 onEnabledChange = { update { copy(activationEnabled = it) } },
                 onCodesChange = { update { copy(activationCodes = it) } },
                 onRequireEveryTimeChange = { update { copy(activationRequireEveryTime = it) } },
+                onTrialDaysChange = { update { copy(activationTrialDays = it) } },
+                onValidDaysChange = { update { copy(activationValidDays = it) } },
                 onDialogConfigChange = { update { copy(activationDialogConfig = it) } },
                 onRemoteConfigChange = { update { copy(activationRemoteConfig = it) } }
             )
@@ -899,6 +925,18 @@ private fun AppModifyContent(
                         )
                     }
                 },
+                onBackgroundColorChange = { color ->
+                    update { copy(splashConfig = splashConfig.copy(backgroundColor = color)) }
+                },
+                onGradientEndColorChange = { color ->
+                    update { copy(splashConfig = splashConfig.copy(gradientEndColor = color)) }
+                },
+                onCaptionChange = { text ->
+                    update { copy(splashConfig = splashConfig.copy(captionText = text)) }
+                },
+                onSkipTextChange = { text ->
+                    update { copy(splashConfig = splashConfig.copy(skipText = text)) }
+                },
                 onClearMedia = {
                     update {
                         copy(
@@ -915,12 +953,84 @@ private fun AppModifyContent(
                 }
             )
 
+            ModifyReviewCard(issues = preflightIssues)
+
             WtaStatusBanner(
                 message = Strings.cloneInstallWarning,
                 tone = WtaStatusTone.Warning
             )
         }
     }
+}
+
+@Composable
+private fun ModifyReviewCard(issues: List<PreflightIssue>) {
+    val errors = issues.count { it.severity == PreflightSeverity.ERROR }
+    WtaCard(tone = WtaCardTone.Surface, contentPadding = PaddingValues(16.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                StringsF.reviewTitle,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.primary
+            )
+            if (issues.isEmpty()) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        Icons.Filled.CheckCircle,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(StringsF.reviewOk, style = MaterialTheme.typography.bodySmall)
+                }
+            } else {
+                issues.forEach { issue ->
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            if (issue.severity == PreflightSeverity.ERROR) {
+                                Icons.Outlined.Warning
+                            } else {
+                                Icons.Outlined.Info
+                            },
+                            contentDescription = null,
+                            tint = if (issue.severity == PreflightSeverity.ERROR) {
+                                MaterialTheme.colorScheme.error
+                            } else {
+                                MaterialTheme.colorScheme.tertiary
+                            },
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            preflightMessage(issue),
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
+                }
+                if (errors > 0) {
+                    Text(
+                        StringsF.reviewBlockedByErrors,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
+            }
+        }
+    }
+}
+
+private fun preflightMessage(issue: PreflightIssue): String = when (issue.code) {
+    PreflightCode.NAME_MISSING -> StringsF.reviewIssueNameMissing
+    PreflightCode.PACKAGE_INVALID -> StringsF.reviewIssuePackageInvalid
+    PreflightCode.PACKAGE_IN_USE -> StringsF.reviewIssuePackageInUse
+    PreflightCode.ACTIVATION_NO_CODES -> StringsF.reviewIssueActivationNoCodes
+    PreflightCode.ACTIVATION_DUPLICATE_CODES -> StringsF.reviewIssueDuplicateCodes(issue.count)
+    PreflightCode.ACTIVATION_EXPIRED_CODES -> StringsF.reviewIssueExpiredCodes(issue.count)
+    PreflightCode.ACTIVATION_INVALID_WINDOW -> StringsF.reviewIssueInvalidWindow(issue.count)
+    PreflightCode.SPLASH_NO_MEDIA -> StringsF.reviewIssueSplashNoMedia
+    PreflightCode.ANNOUNCEMENT_NO_TITLE -> StringsF.reviewIssueAnnouncementNoTitle
+    PreflightCode.ANNOUNCEMENT_NEVER_SHOWN -> StringsF.reviewIssueAnnouncementNeverShown
 }
 
 @Composable

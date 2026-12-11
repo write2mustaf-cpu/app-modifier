@@ -81,7 +81,9 @@ data class ShowSchedule(
     val showOnNoNetwork: Boolean = false,
     val networkDelaySeconds: Int = 0,
     val networkReappearMinutes: Int = 0,
-    val bypassIntervalOnLaunch: Boolean = false
+    val bypassIntervalOnLaunch: Boolean = false,
+    val oncePerDay: Boolean = false,
+    val minLaunches: Int = 0
 )
 
 data class Announcement(
@@ -118,7 +120,11 @@ data class SplashConfig(
     val videoStartMs: Long = 0,
     val videoEndMs: Long = 5000,
     val videoDurationMs: Long = 0,
-    val showCountdown: Boolean = true
+    val showCountdown: Boolean = true,
+    val backgroundColor: String? = null,
+    val gradientEndColor: String? = null,
+    val captionText: String = "",
+    val skipText: String = ""
 )
 
 enum class SplashType {

@@ -32,6 +32,10 @@ object CloneConfigBuilder {
         splash.addProperty("showCountdown", splashConfig.showCountdown)
         splash.addProperty("videoStartMs", splashConfig.videoStartMs)
         splash.addProperty("videoEndMs", splashConfig.videoEndMs)
+        splashConfig.backgroundColor?.let { splash.addProperty("backgroundColor", it) }
+        splashConfig.gradientEndColor?.let { splash.addProperty("gradientEndColor", it) }
+        splash.addProperty("captionText", splashConfig.captionText)
+        splash.addProperty("skipText", splashConfig.skipText)
         root.add("splash", splash)
 
         root.add("activation", activationJson(config))
@@ -44,6 +48,8 @@ object CloneConfigBuilder {
         val activation = JsonObject()
         activation.addProperty("enabled", config.activationEnabled)
         activation.addProperty("requireEveryTime", config.activationRequireEveryTime)
+        activation.addProperty("trialDays", config.activationTrialDays)
+        activation.addProperty("validDays", config.activationValidDays)
 
         val codes = JsonArray()
         config.activationCodes.forEach { code ->
@@ -229,6 +235,8 @@ object CloneConfigBuilder {
         json.addProperty("networkDelaySeconds", schedule.networkDelaySeconds)
         json.addProperty("networkReappearMinutes", schedule.networkReappearMinutes)
         json.addProperty("bypassIntervalOnLaunch", schedule.bypassIntervalOnLaunch)
+        json.addProperty("oncePerDay", schedule.oncePerDay)
+        json.addProperty("minLaunches", schedule.minLaunches)
         return json
     }
 

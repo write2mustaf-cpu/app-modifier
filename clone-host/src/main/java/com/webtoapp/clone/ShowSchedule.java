@@ -19,6 +19,8 @@ public class ShowSchedule {
         public int shownCount = 0;
         public long lastShownAt = 0L;
         public boolean paused = false;
+        public int launches = 0;
+        public long lastShownDay = 0L;
     }
 
     public String mode = MODE_EVERY_LAUNCH;
@@ -36,6 +38,8 @@ public class ShowSchedule {
     public int networkDelaySeconds = 0;
     public int networkReappearMinutes = 0;
     public boolean bypassIntervalOnLaunch = false;
+    public boolean oncePerDay = false;
+    public int minLaunches = 0;
 
     public static ShowSchedule parse(JSONObject json) {
         ShowSchedule schedule = new ShowSchedule();
@@ -55,6 +59,8 @@ public class ShowSchedule {
         schedule.networkDelaySeconds = Math.max(0, json.optInt("networkDelaySeconds", 0));
         schedule.networkReappearMinutes = Math.max(0, json.optInt("networkReappearMinutes", 0));
         schedule.bypassIntervalOnLaunch = json.optBoolean("bypassIntervalOnLaunch", false);
+        schedule.oncePerDay = json.optBoolean("oncePerDay", false);
+        schedule.minLaunches = Math.max(0, json.optInt("minLaunches", 0));
         return schedule;
     }
 
@@ -81,6 +87,10 @@ public class ShowSchedule {
                     : minute >= timeStartMinute || minute <= timeEndMinute;
             if (!inside) return false;
         }
+
+        if (minLaunches > 0 && state.launches < minLaunches) return false;
+
+        if (oncePerDay && state.lastShownDay > 0 && state.lastShownDay == epochDay(nowMillis)) return false;
 
         if (maxShows > 0 && state.shownCount >= maxShows) return false;
 
@@ -138,6 +148,8 @@ public class ShowSchedule {
             state.shownCount = prefs.getInt(scope + "_count", 0);
             state.lastShownAt = prefs.getLong(scope + "_last", 0L);
             state.paused = prefs.getBoolean(scope + "_paused", false);
+            state.launches = prefs.getInt(scope + "_launches", 0);
+            state.lastShownDay = prefs.getLong(scope + "_last_day", 0L);
             return state;
         }
 
@@ -147,7 +159,15 @@ public class ShowSchedule {
             prefs.edit()
                     .putInt(scope + "_count", count)
                     .putLong(scope + "_last", nowMillis)
+                    .putLong(scope + "_last_day", epochDay(nowMillis))
                     .apply();
+        }
+
+        public static int recordLaunch(Context context, String scope) {
+            SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+            int launches = prefs.getInt(scope + "_launches", 0) + 1;
+            prefs.edit().putInt(scope + "_launches", launches).apply();
+            return launches;
         }
 
         public static void setPaused(Context context, String scope, boolean paused) {
@@ -162,6 +182,8 @@ public class ShowSchedule {
                     .edit()
                     .remove(scope + "_count")
                     .remove(scope + "_last")
+                    .remove(scope + "_last_day")
+                    .remove(scope + "_launches")
                     .apply();
         }
 

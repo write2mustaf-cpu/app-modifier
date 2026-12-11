@@ -29,11 +29,17 @@ public class CloneConfig {
     public boolean splashShowCountdown = true;
     public long splashVideoStartMs = 0L;
     public long splashVideoEndMs = 5000L;
+    public String splashBackgroundColor = "";
+    public String splashGradientEndColor = "";
+    public String splashCaptionText = "";
+    public String splashSkipText = "";
 
     public boolean activationEnabled = false;
     public List<String> activationCodes = new ArrayList<>();
     public List<ActivationGuard.Code> codeEntries = new ArrayList<>();
     public boolean activationRequireEveryTime = false;
+    public int activationTrialDays = 0;
+    public int activationValidDays = 0;
     public String activationDialogTitle = "";
     public String activationDialogSubtitle = "";
     public String activationDialogInputLabel = "";
@@ -97,6 +103,10 @@ public class CloneConfig {
             config.splashShowCountdown = splash.optBoolean("showCountdown", true);
             config.splashVideoStartMs = splash.optLong("videoStartMs", 0L);
             config.splashVideoEndMs = splash.optLong("videoEndMs", 5000L);
+            config.splashBackgroundColor = splash.optString("backgroundColor", "");
+            config.splashGradientEndColor = splash.optString("gradientEndColor", "");
+            config.splashCaptionText = splash.optString("captionText", "");
+            config.splashSkipText = splash.optString("skipText", "");
             return;
         }
         config.splashEnabled = obj.optBoolean("splashEnabled", false);
@@ -109,6 +119,10 @@ public class CloneConfig {
         config.splashShowCountdown = obj.optBoolean("splashShowCountdown", true);
         config.splashVideoStartMs = obj.optLong("splashVideoStartMs", 0L);
         config.splashVideoEndMs = obj.optLong("splashVideoEndMs", 5000L);
+        config.splashBackgroundColor = obj.optString("splashBackgroundColor", "");
+        config.splashGradientEndColor = obj.optString("splashGradientEndColor", "");
+        config.splashCaptionText = obj.optString("splashCaptionText", "");
+        config.splashSkipText = obj.optString("splashSkipText", "");
     }
 
     private static void parseActivation(CloneConfig config, JSONObject obj) {
@@ -118,6 +132,8 @@ public class CloneConfig {
             config.activationEnabled = obj.optBoolean("activationEnabled", false);
             readStringList(obj.optJSONArray("activationCodes"), config.activationCodes);
             config.activationRequireEveryTime = obj.optBoolean("activationRequireEveryTime", false);
+            config.activationTrialDays = Math.max(0, obj.optInt("activationTrialDays", 0));
+            config.activationValidDays = Math.max(0, obj.optInt("activationValidDays", 0));
             config.remote.enabled = obj.optBoolean("remoteActivationEnabled", false);
             config.remote.verifyUrl = obj.optString("remoteVerifyUrl", "");
             config.remote.offlinePolicy = obj.optString("remoteOfflinePolicy", "ALLOW_CACHED");
@@ -131,6 +147,8 @@ public class CloneConfig {
         } else {
             config.activationEnabled = activation.optBoolean("enabled", false);
             config.activationRequireEveryTime = activation.optBoolean("requireEveryTime", false);
+            config.activationTrialDays = Math.max(0, activation.optInt("trialDays", 0));
+            config.activationValidDays = Math.max(0, activation.optInt("validDays", 0));
             config.codeEntries = ActivationGuard.parseCodes(activation.optJSONArray("codes"));
             for (ActivationGuard.Code code : config.codeEntries) {
                 config.activationCodes.add(code.value);

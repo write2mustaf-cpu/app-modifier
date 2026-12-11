@@ -49,6 +49,7 @@ import com.webtoapp.core.activation.ActivationCode
 import com.webtoapp.core.activation.ActivationCodeType
 import com.webtoapp.core.activation.offersRemainingDays
 import com.webtoapp.core.i18n.Strings
+import com.webtoapp.core.i18n.StringsF
 import kotlinx.coroutines.launch
 import com.webtoapp.ui.theme.LocalShowDescriptions
 import com.webtoapp.ui.theme.ifDescriptionsShown
@@ -93,11 +94,15 @@ fun ActivationCodeCard(
     enabled: Boolean,
     activationCodes: List<ActivationCode>,
     requireEveryTime: Boolean = false,
+    trialDays: Int = 0,
+    validDays: Int = 0,
     dialogConfig: com.webtoapp.data.model.ActivationDialogConfig = com.webtoapp.data.model.ActivationDialogConfig(),
     remoteConfig: com.webtoapp.data.model.RemoteActivationConfig = com.webtoapp.data.model.RemoteActivationConfig(),
     onEnabledChange: (Boolean) -> Unit,
     onCodesChange: (List<ActivationCode>) -> Unit,
     onRequireEveryTimeChange: (Boolean) -> Unit = {},
+    onTrialDaysChange: (Int) -> Unit = {},
+    onValidDaysChange: (Int) -> Unit = {},
     onDialogConfigChange: (com.webtoapp.data.model.ActivationDialogConfig) -> Unit = {},
     onRemoteConfigChange: (com.webtoapp.data.model.RemoteActivationConfig) -> Unit = {}
 ) {
@@ -285,6 +290,46 @@ fun ActivationCodeCard(
                         checked = requireEveryTime,
                         onCheckedChange = onRequireEveryTimeChange
                     )
+
+                    WtaSectionDivider()
+
+                    Column(
+                        modifier = Modifier.padding(
+                            horizontal = WtaSpacing.RowHorizontal,
+                            vertical = WtaSpacing.ContentGap
+                        ),
+                        verticalArrangement = Arrangement.spacedBy(WtaSpacing.ContentGap)
+                    ) {
+                        Text(
+                            text = StringsF.activationPolicyTitle,
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                        NumericField(
+                            label = StringsF.activationTrialDays,
+                            value = trialDays,
+                            enabled = enabled
+                        ) { onTrialDaysChange(it) }
+                        if (LocalShowDescriptions.current) {
+                            Text(
+                                text = StringsF.activationTrialDaysHint,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        NumericField(
+                            label = StringsF.activationValidDays,
+                            value = validDays,
+                            enabled = enabled
+                        ) { onValidDaysChange(it) }
+                        if (LocalShowDescriptions.current) {
+                            Text(
+                                text = StringsF.activationValidDaysHint,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
 
                     WtaSectionDivider()
 

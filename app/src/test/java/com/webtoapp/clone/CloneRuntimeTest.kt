@@ -137,6 +137,62 @@ class CloneRuntimeTest {
     }
 
     @Test
+    fun splashStyleFieldsSurviveParsing() {
+        val payload = """
+            {"targetPackage":"$target","splash":{"enabled":true,"type":"IMAGE",
+            "backgroundColor":"#101820","gradientEndColor":"#334455",
+            "captionText":"Welcome","skipText":"Skip"}}
+        """.trimIndent()
+
+        val parsed = CloneConfig.parse(payload)!!
+
+        assertEquals("#101820", parsed.splashBackgroundColor)
+        assertEquals("#334455", parsed.splashGradientEndColor)
+        assertEquals("Welcome", parsed.splashCaptionText)
+        assertEquals("Skip", parsed.splashSkipText)
+    }
+
+    @Test
+    fun activationPolicyFieldsSurviveParsing() {
+        val payload = """
+            {"targetPackage":"$target","activation":{"enabled":true,"trialDays":3,
+            "validDays":30,"codes":[{"code":"A1"}]}}
+        """.trimIndent()
+
+        val parsed = CloneConfig.parse(payload)!!
+
+        assertEquals(3, parsed.activationTrialDays)
+        assertEquals(30, parsed.activationValidDays)
+    }
+
+    @Test
+    fun scheduleOptionsSurviveParsing() {
+        val payload = """
+            {"targetPackage":"$target","schedule":{"oncePerDay":true,"minLaunches":4}}
+        """.trimIndent()
+
+        val parsed = CloneConfig.parse(payload)!!
+
+        assertTrue(parsed.schedule.oncePerDay)
+        assertEquals(4, parsed.schedule.minLaunches)
+    }
+
+    @Test
+    fun trialActivationOpensTheTargetWithoutAPrompt() {
+        val payload = """
+            {"targetPackage":"$target","activation":{"enabled":true,"trialDays":7,
+            "codes":[{"code":"A1"}]}}
+        """.trimIndent()
+
+        val activity = start(payload)
+        shadowOf(android.os.Looper.getMainLooper()).idle()
+
+        assertTrue(startedTargets(activity).isNotEmpty())
+        assertTrue(activity.isFinishing)
+        assertTrue("trial must not fail", CloneDiagnostics.lastTrace.isEmpty())
+    }
+
+    @Test
     fun activationFeatureShowsItsWindowWithoutCrashing() {
         val activity = start(
             jsonOf(

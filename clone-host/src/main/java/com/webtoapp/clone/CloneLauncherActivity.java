@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.Intent;
 import android.content.pm.ActivityInfo;
 import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
 import android.media.MediaPlayer;
 import android.net.Uri;
 import android.os.Bundle;
@@ -172,20 +173,39 @@ public class CloneLauncherActivity extends Activity {
     }
 
     private boolean runActivation() {
+        long now = System.currentTimeMillis();
         ActivationGuard.State state = ActivationGuard.Store.load(this);
+        long firstLaunchAt = state.firstLaunchAt > 0
+                ? state.firstLaunchAt
+                : ActivationGuard.Store.touchFirstLaunch(this, now);
 
-        if (config.activationRequireEveryTime) {
-            ActivationGuard.Store.clear(this);
-            showActivationPrompt("");
-            return true;
-        }
+        String decision = ActivationPolicy.decide(
+                config.activationEnabled,
+                config.activationRequireEveryTime,
+                config.activationTrialDays,
+                config.activationValidDays,
+                now,
+                firstLaunchAt,
+                state.activatedAt);
 
-        if (state.activatedAt > 0) {
-            if (config.remote.enabled) {
+        if (ActivationPolicy.SKIP.equals(decision)
+                || ActivationPolicy.TRIAL.equals(decision)
+                || ActivationPolicy.ALLOW.equals(decision)) {
+            if (ActivationPolicy.ALLOW.equals(decision) && config.remote.enabled) {
                 reverifyRemote(state);
                 return true;
             }
             return false;
+        }
+
+        if (ActivationPolicy.EXPIRED.equals(decision)) {
+            ActivationGuard.Store.clear(this);
+            showActivationPrompt(config.messageFor(ActivationGuard.EXPIRED));
+            return true;
+        }
+
+        if (config.activationRequireEveryTime) {
+            ActivationGuard.Store.clear(this);
         }
         showActivationPrompt("");
         return true;
@@ -394,6 +414,7 @@ public class CloneLauncherActivity extends Activity {
 
         final long now = System.currentTimeMillis();
         ShowSchedule.State state = ShowSchedule.Store.load(this, scope);
+        state.launches = ShowSchedule.Store.recordLaunch(this, scope);
         boolean launchAllowed = config.schedule.showOnLaunch
                 && config.schedule.allowsNow(now, state, config.schedule.bypassIntervalOnLaunch);
         if (!launchAllowed) return false;
@@ -487,6 +508,29 @@ public class CloneLauncherActivity extends Activity {
         return root;
     }
 
+    private void applySplashBackground(FrameLayout root) {
+        int start = parseColor(config.splashBackgroundColor, Color.BLACK);
+        int end = parseColor(config.splashGradientEndColor, 0);
+        if (end == 0) {
+            root.setBackgroundColor(start);
+            return;
+        }
+        root.setBackground(new GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{start, end}));
+    }
+
+    private static int parseColor(String value, int fallback) {
+        if (value == null) return fallback;
+        String trimmed = value.trim();
+        if (trimmed.isEmpty()) return fallback;
+        try {
+            return Color.parseColor(trimmed);
+        } catch (Throwable ignored) {
+            return fallback;
+        }
+    }
+
     private boolean showSplash() {
         if (!config.splashEnabled) return false;
 
@@ -494,7 +538,7 @@ public class CloneLauncherActivity extends Activity {
         if (splashFile == null) return false;
 
         FrameLayout rootView = new FrameLayout(this);
-        rootView.setBackgroundColor(Color.BLACK);
+        applySplashBackground(rootView);
 
         if ("IMAGE".equals(config.splashType)) {
             ImageView imageView = new ImageView(this);
@@ -540,8 +584,37 @@ public class CloneLauncherActivity extends Activity {
         countdownParams.setMargins(0, dp(16), dp(16), 0);
         rootView.addView(countdownText, countdownParams);
 
+        if (!config.splashCaptionText.trim().isEmpty()) {
+            TextView caption = new TextView(this);
+            caption.setText(config.splashCaptionText);
+            caption.setTextColor(Color.WHITE);
+            caption.setTextSize(16f);
+            caption.setGravity(Gravity.CENTER);
+            caption.setPadding(dp(24), dp(12), dp(24), dp(12));
+            caption.setBackgroundColor(0x66000000);
+            FrameLayout.LayoutParams captionParams = new FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.MATCH_PARENT,
+                    FrameLayout.LayoutParams.WRAP_CONTENT,
+                    Gravity.BOTTOM);
+            rootView.addView(caption, captionParams);
+        }
+
         if (config.splashClickToSkip) {
             rootView.setOnClickListener(v -> advance());
+            if (!config.splashSkipText.trim().isEmpty()) {
+                TextView skip = new TextView(this);
+                skip.setText(config.splashSkipText);
+                skip.setTextColor(Color.WHITE);
+                skip.setTextSize(12f);
+                skip.setPadding(dp(12), dp(6), dp(12), dp(6));
+                skip.setBackgroundColor(0x99000000);
+                FrameLayout.LayoutParams skipParams = new FrameLayout.LayoutParams(
+                        FrameLayout.LayoutParams.WRAP_CONTENT,
+                        FrameLayout.LayoutParams.WRAP_CONTENT,
+                        Gravity.BOTTOM | Gravity.START);
+                skipParams.setMargins(dp(16), 0, 0, dp(16));
+                rootView.addView(skip, skipParams);
+            }
         }
 
         setContentView(rootView);

@@ -71,6 +71,7 @@ public class ActivationGuard {
         public String code = "";
         public long activatedAt = 0L;
         public int uses = 0;
+        public long firstLaunchAt = 0L;
     }
 
     public static List<Code> parseCodes(JSONArray array) {
@@ -185,10 +186,19 @@ public class ActivationGuard {
                 state.code = json.optString("code", "");
                 state.activatedAt = json.optLong("activatedAt", 0L);
                 state.uses = json.optInt("uses", 0);
+                state.firstLaunchAt = json.optLong("firstLaunchAt", 0L);
                 return state;
             } catch (Exception e) {
                 return new State();
             }
+        }
+
+        public static long touchFirstLaunch(Context context, long nowMillis) {
+            State state = load(context);
+            if (state.firstLaunchAt > 0) return state.firstLaunchAt;
+            state.firstLaunchAt = nowMillis;
+            save(context, state);
+            return nowMillis;
         }
 
         public static void save(Context context, State state) {
@@ -198,6 +208,7 @@ public class ActivationGuard {
                 json.put("code", state.code);
                 json.put("activatedAt", state.activatedAt);
                 json.put("uses", state.uses);
+                json.put("firstLaunchAt", state.firstLaunchAt);
                 String payload = json.toString();
                 context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
                         .edit()
@@ -209,11 +220,17 @@ public class ActivationGuard {
         }
 
         public static void clear(Context context) {
+            State previous = load(context);
             context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
                     .edit()
                     .remove("state")
                     .remove("state_sig")
                     .apply();
+            if (previous.firstLaunchAt > 0) {
+                State kept = new State();
+                kept.firstLaunchAt = previous.firstLaunchAt;
+                save(context, kept);
+            }
         }
 
         private static String sign(Context context, String payload) {

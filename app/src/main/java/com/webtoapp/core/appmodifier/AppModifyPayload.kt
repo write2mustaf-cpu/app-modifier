@@ -13,6 +13,8 @@ data class AppModifyPayload(
     val activationEnabled: Boolean = false,
     val activationCodes: List<ActivationCode> = emptyList(),
     val activationRequireEveryTime: Boolean = false,
+    val activationTrialDays: Int = 0,
+    val activationValidDays: Int = 0,
     val activationDialogConfig: ActivationDialogConfig = ActivationDialogConfig(),
     val activationRemoteConfig: com.webtoapp.data.model.RemoteActivationConfig = com.webtoapp.data.model.RemoteActivationConfig(),
     val announcementEnabled: Boolean = false,

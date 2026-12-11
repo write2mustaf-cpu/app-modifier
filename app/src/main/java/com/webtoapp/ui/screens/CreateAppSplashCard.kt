@@ -4,7 +4,9 @@ import android.net.Uri
 import androidx.compose.animation.AnimatedVisibility
 import com.webtoapp.ui.animation.CardExpandTransition
 import com.webtoapp.ui.animation.CardCollapseTransition
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.VolumeUp
@@ -15,6 +17,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -23,6 +27,7 @@ import com.webtoapp.R
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.webtoapp.core.i18n.Strings
+import com.webtoapp.core.i18n.StringsF
 import com.webtoapp.ui.theme.ifDescriptionsShown
 import com.webtoapp.data.model.*
 import com.webtoapp.ui.components.*
@@ -61,7 +66,11 @@ fun SplashScreenCard(
     onFillScreenChange: (Boolean) -> Unit,
     onEnableAudioChange: (Boolean) -> Unit,
     onVideoTrimChange: (startMs: Long, endMs: Long, totalDurationMs: Long) -> Unit,
-    onClearMedia: () -> Unit
+    onClearMedia: () -> Unit,
+    onBackgroundColorChange: (String?) -> Unit,
+    onGradientEndColorChange: (String?) -> Unit,
+    onCaptionChange: (String) -> Unit,
+    onSkipTextChange: (String) -> Unit
 ) {
     val context = LocalContext.current
 
@@ -283,6 +292,14 @@ fun SplashScreenCard(
                             onCheckedChange = onFillScreenChange
                         )
 
+                        SplashStyleSection(
+                            config = splashConfig,
+                            onBackgroundColorChange = onBackgroundColorChange,
+                            onGradientEndColorChange = onGradientEndColorChange,
+                            onCaptionChange = onCaptionChange,
+                            onSkipTextChange = onSkipTextChange
+                        )
+
                         AnimatedVisibility(
                             visible = splashConfig.type == SplashType.VIDEO,
                             enter = CardExpandTransition,
@@ -303,5 +320,136 @@ fun SplashScreenCard(
               }
             }
         }
+    }
+}
+
+@Composable
+private fun SplashStyleSection(
+    config: SplashConfig,
+    onBackgroundColorChange: (String?) -> Unit,
+    onGradientEndColorChange: (String?) -> Unit,
+    onCaptionChange: (String) -> Unit,
+    onSkipTextChange: (String) -> Unit
+) {
+    var pickingStart by remember { mutableStateOf(false) }
+    var pickingEnd by remember { mutableStateOf(false) }
+
+    Column(verticalArrangement = Arrangement.spacedBy(WtaSpacing.Small)) {
+        Text(
+            StringsF.splashStyleTitle,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.primary
+        )
+
+        Row(horizontalArrangement = Arrangement.spacedBy(WtaSpacing.Small)) {
+            SplashColorSwatch(
+                label = StringsF.splashBackgroundColor,
+                color = config.backgroundColor,
+                modifier = Modifier.weight(1f),
+                onClick = { pickingStart = true }
+            )
+            SplashColorSwatch(
+                label = StringsF.splashGradientEnd,
+                color = config.gradientEndColor,
+                modifier = Modifier.weight(1f),
+                onClick = { pickingEnd = true }
+            )
+        }
+
+        if (config.backgroundColor != null || config.gradientEndColor != null) {
+            TextButton(onClick = {
+                onBackgroundColorChange(null)
+                onGradientEndColorChange(null)
+            }) {
+                Text(StringsF.splashColorReset, style = MaterialTheme.typography.labelSmall)
+            }
+        }
+
+        PremiumTextField(
+            value = config.captionText,
+            onValueChange = onCaptionChange,
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text(StringsF.splashCaptionLabel) },
+            placeholder = { Text(StringsF.splashCaptionHint) },
+            singleLine = true
+        )
+
+        if (config.clickToSkip) {
+            PremiumTextField(
+                value = config.skipText,
+                onValueChange = onSkipTextChange,
+                modifier = Modifier.fillMaxWidth(),
+                label = { Text(StringsF.splashSkipLabel) },
+                placeholder = { Text(StringsF.splashSkipHint) },
+                singleLine = true
+            )
+        }
+    }
+
+    if (pickingStart) {
+        ColorPickerDialog(
+            currentColor = config.backgroundColor,
+            onColorSelected = {
+                pickingStart = false
+                onBackgroundColorChange(it)
+            },
+            onDismiss = { pickingStart = false }
+        )
+    }
+
+    if (pickingEnd) {
+        ColorPickerDialog(
+            currentColor = config.gradientEndColor,
+            onColorSelected = {
+                pickingEnd = false
+                onGradientEndColorChange(it)
+            },
+            onDismiss = { pickingEnd = false }
+        )
+    }
+}
+
+@Composable
+private fun SplashColorSwatch(
+    label: String,
+    color: String?,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
+    val parsed = remember(color) {
+        try {
+            if (color.isNullOrBlank()) null else android.graphics.Color.parseColor(color)
+        } catch (e: Exception) {
+            null
+        }
+    }
+    Row(
+        modifier = modifier
+            .clip(MaterialTheme.shapes.small)
+            .border(
+                1.dp,
+                MaterialTheme.colorScheme.outlineVariant,
+                MaterialTheme.shapes.small
+            )
+            .clickable(onClick = onClick)
+            .padding(horizontal = 10.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            modifier = Modifier
+                .size(18.dp)
+                .clip(MaterialTheme.shapes.extraSmall)
+                .background(
+                    if (parsed != null) Color(parsed) else MaterialTheme.colorScheme.surfaceVariant
+                )
+                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.extraSmall)
+        )
+        Spacer(Modifier.width(8.dp))
+        Text(
+            label,
+            style = MaterialTheme.typography.labelSmall,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
     }
 }

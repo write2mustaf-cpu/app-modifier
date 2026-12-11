@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Today
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,6 +35,8 @@ import com.webtoapp.clone.CloneWindow
 import com.webtoapp.clone.CloneWindowView
 import com.webtoapp.clone.WindowSpec
 import com.webtoapp.core.i18n.Strings
+import com.webtoapp.core.i18n.StringsF
+import com.webtoapp.ui.theme.ifDescriptionsShown
 import com.webtoapp.data.model.AnnouncementWindow
 import com.webtoapp.data.model.ShowFrequency
 import com.webtoapp.data.model.ShowSchedule
@@ -157,6 +161,21 @@ fun AnnouncementRunSettingsGroup(
             enabled = enabled,
             onCheckedChange = { onChange(schedule.copy(paused = it)) }
         )
+
+        WtaToggleRow(
+            title = StringsF.popupOncePerDay,
+            subtitle = StringsF.popupOncePerDayHint.ifDescriptionsShown(),
+            icon = Icons.Outlined.Today,
+            checked = schedule.oncePerDay,
+            enabled = enabled,
+            onCheckedChange = { onChange(schedule.copy(oncePerDay = it)) }
+        )
+
+        NumericField(
+            label = StringsF.popupMinLaunches,
+            value = schedule.minLaunches,
+            enabled = enabled
+        ) { onChange(schedule.copy(minLaunches = it)) }
 
         Text(
             text = Strings.appModifierScheduleWeekdays,
@@ -587,7 +606,7 @@ fun AnnouncementWindowPreview(
 }
 
 @Composable
-private fun NumericField(
+internal fun NumericField(
     label: String,
     value: Int,
     enabled: Boolean,

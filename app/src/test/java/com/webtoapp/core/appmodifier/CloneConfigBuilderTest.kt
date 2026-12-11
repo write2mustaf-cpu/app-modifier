@@ -53,6 +53,56 @@ class CloneConfigBuilderTest {
     )
 
     @Test
+    fun splashStyleReachesTheCloneConfig() {
+        val splash = JsonParser.parseString(
+            CloneConfigBuilder.buildJson(
+                config(
+                    splash = SplashConfig(
+                        mediaPath = "/tmp/splash.png",
+                        backgroundColor = "#101820",
+                        gradientEndColor = "#334455",
+                        captionText = "Welcome",
+                        skipText = "Skip"
+                    ),
+                    splashEnabled = true
+                )
+            )
+        ).asJsonObject.getAsJsonObject("splash")
+
+        assertEquals("#101820", splash.get("backgroundColor").asString)
+        assertEquals("#334455", splash.get("gradientEndColor").asString)
+        assertEquals("Welcome", splash.get("captionText").asString)
+        assertEquals("Skip", splash.get("skipText").asString)
+    }
+
+    @Test
+    fun activationTrialAndValidityDaysReachTheCloneConfig() {
+        val activation = JsonParser.parseString(
+            CloneConfigBuilder.buildJson(
+                config(activationCodes = listOf(ActivationCode(code = "A1")))
+                    .copy(activationTrialDays = 3, activationValidDays = 30)
+            )
+        ).asJsonObject.getAsJsonObject("activation")
+
+        assertEquals(3, activation.get("trialDays").asInt)
+        assertEquals(30, activation.get("validDays").asInt)
+    }
+
+    @Test
+    fun scheduleOncePerDayAndMinLaunchesReachTheCloneConfig() {
+        val announcement = Announcement(
+            title = "t",
+            schedule = ShowSchedule(oncePerDay = true, minLaunches = 4)
+        )
+        val schedule = JsonParser.parseString(
+            CloneConfigBuilder.buildJson(config(announcement = announcement))
+        ).asJsonObject.getAsJsonObject("schedule")
+
+        assertTrue(schedule.get("oncePerDay").asBoolean)
+        assertEquals(4, schedule.get("minLaunches").asInt)
+    }
+
+    @Test
     fun requireConfirmationAndDismissalTogglesReachTheWindow() {
         val strict = JsonParser.parseString(
             CloneConfigBuilder.buildJson(
