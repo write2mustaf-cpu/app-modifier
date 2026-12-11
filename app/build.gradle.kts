@@ -1,6 +1,4 @@
-import java.util.zip.ZipEntry
 import java.util.zip.ZipFile
-import java.util.zip.ZipOutputStream
 
 plugins {
     id("com.android.application")
@@ -14,10 +12,10 @@ android {
 
     defaultConfig {
         applicationId = "com.webtoapp.appmodifier"
-        minSdk = 26
+        minSdk = 24
         targetSdk = 36
-        versionCode = 12
-        versionName = "1.8.2"
+        versionCode = 13
+        versionName = "1.9.0"
 
         vectorDrawables {
             useSupportLibrary = true
@@ -162,35 +160,6 @@ tasks.matching { it.name == "preBuild" }.configureEach {
     dependsOn("syncCloneHostDex")
 }
 
-val apktoolRaw: Configuration by configurations.creating { isTransitive = false }
-
-val rawApktoolJar: Provider<File> = apktoolRaw.elements.map { it.single().asFile }
-
-val patchedApktoolJar: Provider<RegularFile> =
-    layout.buildDirectory.file("patched-libs/apktool-lib-2.9.3-patched.jar")
-
-val patchApktoolLib = tasks.register("patchApktoolLib") {
-    val source = rawApktoolJar
-    val target = patchedApktoolJar
-    inputs.file(source)
-    outputs.file(target)
-    doLast {
-        val dst = target.get().asFile
-        dst.parentFile.mkdirs()
-        ZipFile(source.get()).use { zip ->
-            ZipOutputStream(dst.outputStream()).use { out ->
-                zip.entries().asSequence()
-                    .filterNot { entry -> entry.name.startsWith("brut/androlib/res/decoder/Res9patchStreamDecoder") }
-                    .forEach { entry ->
-                        out.putNextEntry(ZipEntry(entry.name))
-                        zip.getInputStream(entry).use { it.copyTo(out) }
-                        out.closeEntry()
-                    }
-            }
-        }
-    }
-}
-
 dependencies {
     implementation(project(":clone-host"))
     implementation("androidx.core:core-ktx:1.12.0")
@@ -214,21 +183,6 @@ dependencies {
     implementation("com.android.tools.build:apksig:8.3.0")
     implementation("org.bouncycastle:bcpkix-jdk15to18:1.78.1")
     implementation("org.bouncycastle:bcprov-jdk15to18:1.78.1")
-    apktoolRaw("org.apktool:apktool-lib:2.9.3")
-    implementation(files(patchApktoolLib))
-    implementation("org.apktool:brut.j.common:2.9.3")
-    implementation("org.apktool:brut.j.dir:2.9.3")
-    implementation("org.apktool:brut.j.util:2.9.3")
-    implementation("com.android.tools.smali:smali:3.0.3")
-    implementation("com.android.tools.smali:smali-baksmali:3.0.3")
-    implementation("com.android.tools.smali:smali-dexlib2:3.0.3")
-    implementation("com.android.tools.smali:smali-util:3.0.3")
-    implementation("com.google.guava:guava:32.0.1-jre")
-    implementation("commons-io:commons-io:2.15.1")
-    implementation("org.apache.commons:commons-lang3:3.14.0")
-    implementation("org.apache.commons:commons-text:1.11.0")
-    implementation("xpp3:xpp3:1.1.4c")
-    implementation("io.github.skylot:jadx-core:1.4.7")
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.14.1")

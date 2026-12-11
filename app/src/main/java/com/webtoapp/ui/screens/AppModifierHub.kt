@@ -40,7 +40,6 @@ import androidx.compose.material.icons.outlined.Payments
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.SupportAgent
 import androidx.compose.material.icons.outlined.Translate
-import androidx.compose.material.icons.outlined.FolderZip
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -71,7 +70,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.webtoapp.core.i18n.AppLanguage
 import com.webtoapp.core.i18n.LanguageManager
 import com.webtoapp.core.i18n.Strings
-import com.webtoapp.core.i18n.StringsF
 import com.webtoapp.ui.design.WtaButton
 import com.webtoapp.ui.design.WtaButtonSize
 import com.webtoapp.ui.design.WtaButtonVariant
@@ -146,8 +144,7 @@ fun AppModifierHubScreen(
     onOpenApps: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenAbout: () -> Unit,
-    onBack: () -> Unit,
-    onOpenApkTool: () -> Unit = {}
+    onBack: () -> Unit
 ) {
     val context = LocalContext.current
     var menuOpen by remember { mutableStateOf(false) }
@@ -217,15 +214,6 @@ fun AppModifierHubScreen(
                 variant = WtaButtonVariant.Primary,
                 size = WtaButtonSize.Large,
                 leadingIcon = Icons.Outlined.Tune
-            )
-            Spacer(Modifier.height(WtaSpacing.CardGap))
-            WtaButton(
-                onClick = onOpenApkTool,
-                text = StringsF.apkToolTitle,
-                modifier = Modifier.fillMaxWidth(),
-                variant = WtaButtonVariant.Primary,
-                size = WtaButtonSize.Large,
-                leadingIcon = Icons.Outlined.FolderZip
             )
             Spacer(Modifier.height(WtaSpacing.SectionGap))
         }

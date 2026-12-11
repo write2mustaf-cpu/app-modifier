@@ -12,7 +12,6 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
 import com.webtoapp.core.i18n.AppLanguage
 import com.webtoapp.core.i18n.Strings
-import com.webtoapp.core.i18n.StringsF
 import com.webtoapp.ui.theme.WebToAppTheme
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -217,23 +216,4 @@ class AppModifierHubTest {
         assertEquals("963793dbb5e910b81683981b2c8fd9f6", AppModifierLinks.SHAM_CASH)
     }
 
-    @Test
-    fun apkToolButtonOpensTheUnpacker() {
-        var opened = false
-        compose.setContent {
-            WebToAppTheme { _ ->
-                AppModifierHubScreen(
-                    onOpenApps = {},
-                    onOpenSettings = {},
-                    onOpenAbout = {},
-                    onBack = {},
-                    onOpenApkTool = { opened = true }
-                )
-            }
-        }
-        compose.waitForIdle()
-        compose.onNodeWithText(StringsF.apkToolTitle).assertIsDisplayed()
-        compose.onNodeWithText(StringsF.apkToolTitle).performClick()
-        assertTrue(opened)
-    }
 }

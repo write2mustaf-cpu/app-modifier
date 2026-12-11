@@ -14,15 +14,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
 import androidx.core.view.WindowCompat
 import androidx.navigation.NavType
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.webtoapp.ui.screens.AppModifierAboutScreen
 import com.webtoapp.ui.screens.AppModifierHubScreen
-import com.webtoapp.ui.screens.apktool.ApkToolScreen
-import com.webtoapp.ui.screens.apktool.ApkToolViewModel
 import com.webtoapp.ui.screens.AppModifierScreen
 import com.webtoapp.ui.screens.AppModifierSettingsScreen
 import com.webtoapp.ui.screens.AppModifyFullScreen
@@ -66,8 +63,7 @@ class MainActivity : ComponentActivity() {
                                     onOpenApps = { navController.navigate(ROUTE_LIST) },
                                     onOpenSettings = { navController.navigate(ROUTE_SETTINGS) },
                                     onOpenAbout = { navController.navigate(ROUTE_ABOUT) },
-                                    onBack = { finish() },
-                                    onOpenApkTool = { navController.navigate(ROUTE_APK_TOOL) }
+                                    onBack = { finish() }
                                 )
                             }
                             composable(ROUTE_LIST) {
@@ -76,13 +72,6 @@ class MainActivity : ComponentActivity() {
                                     onSelectApp = { packageName ->
                                         navController.navigate("$ROUTE_MODIFY/$packageName")
                                     }
-                                )
-                            }
-                            composable(ROUTE_APK_TOOL) {
-                                val toolViewModel: ApkToolViewModel = viewModel()
-                                ApkToolScreen(
-                                    viewModel = toolViewModel,
-                                    onExit = { navController.popBackStack() }
                                 )
                             }
                             composable(ROUTE_SETTINGS) {
@@ -124,7 +113,6 @@ class MainActivity : ComponentActivity() {
     private companion object {
         const val ROUTE_HOME = "app_modifier/home"
         const val ROUTE_LIST = "app_modifier/list"
-        const val ROUTE_APK_TOOL = "app_modifier/apk_tool"
         const val ROUTE_SETTINGS = "app_modifier/settings"
         const val ROUTE_ABOUT = "app_modifier/about"
         const val ROUTE_MODIFY = "app_modifier/modify"
