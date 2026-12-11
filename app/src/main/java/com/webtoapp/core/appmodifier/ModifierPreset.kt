@@ -38,7 +38,10 @@ data class ModifierPreset(
     val announcement: Announcement,
     val floatingButtonEnabled: Boolean = false,
     val floatingButtonSizeDp: Int = 52,
-    val floatingButtonOpacity: Int = 90
+    val floatingButtonOpacity: Int = 90,
+    val targetActivities: List<String> = emptyList(),
+    val injectAllActivities: Boolean = false,
+    val buttonDesign: ButtonDesign = ButtonDesign()
 ) {
 
     fun applyTo(config: AppModifyConfig): AppModifyConfig {
@@ -66,7 +69,10 @@ data class ModifierPreset(
             ),
             floatingButtonEnabled = floatingButtonEnabled,
             floatingButtonSizeDp = floatingButtonSizeDp,
-            floatingButtonOpacity = floatingButtonOpacity
+            floatingButtonOpacity = floatingButtonOpacity,
+            targetActivities = targetActivities,
+            injectAllActivities = injectAllActivities,
+            buttonDesign = buttonDesign
         )
     }
 }
@@ -108,7 +114,10 @@ object ModifierPresetCodec {
         ),
         floatingButtonEnabled = config.floatingButtonEnabled,
         floatingButtonSizeDp = config.floatingButtonSizeDp,
-        floatingButtonOpacity = config.floatingButtonOpacity
+        floatingButtonOpacity = config.floatingButtonOpacity,
+        targetActivities = config.targetActivities,
+        injectAllActivities = config.injectAllActivities,
+        buttonDesign = config.buttonDesign
     )
 
     fun encode(config: AppModifyConfig, includeDeviceFiles: Boolean = false): String {
@@ -172,6 +181,26 @@ object ModifierPresetCodec {
         floating.addProperty("opacity", preset.floatingButtonOpacity)
         root.add("floating", floating)
 
+        val injection = JsonObject()
+        injection.addProperty("injectAllActivities", preset.injectAllActivities)
+        val activities = JsonArray()
+        preset.targetActivities.forEach { activities.add(it) }
+        injection.add("activities", activities)
+        root.add("injection", injection)
+
+        val button = JsonObject()
+        val design = preset.buttonDesign.normalized()
+        button.addProperty("shape", design.shape.name)
+        button.addProperty("text", design.text)
+        button.addProperty("colorStart", design.colorStart)
+        button.addProperty("colorEnd", design.colorEnd)
+        button.addProperty("borderColor", design.borderColor)
+        button.addProperty("borderWidthDp", design.borderWidthDp)
+        button.addProperty("elevationDp", design.elevationDp)
+        button.addProperty("pressAnimation", design.pressAnimation)
+        button.addProperty("idleFade", design.idleFade)
+        root.add("button", button)
+
         if (includeDeviceFiles) {
             val app = JsonObject()
             app.addProperty("package", config.originalApp.packageName)
@@ -229,6 +258,8 @@ object ModifierPresetCodec {
         val activationJson = root.getAsJsonObject("activation") ?: JsonObject()
         val announcementJson = root.getAsJsonObject("announcement") ?: JsonObject()
         val floatingJson = root.getAsJsonObject("floating") ?: JsonObject()
+        val injectionJson = root.getAsJsonObject("injection") ?: JsonObject()
+        val buttonJson = root.getAsJsonObject("button") ?: JsonObject()
 
         val codes = mutableListOf<ActivationCode>()
         activationJson.getAsJsonArray("codes")?.forEach { element ->
@@ -278,8 +309,34 @@ object ModifierPresetCodec {
             announcement = decodeAnnouncement(announcementJson.getAsJsonObject("content")),
             floatingButtonEnabled = floatingJson.get("enabled")?.asBoolean ?: false,
             floatingButtonSizeDp = floatingJson.get("sizeDp")?.asInt ?: 52,
-            floatingButtonOpacity = floatingJson.get("opacity")?.asInt ?: 90
+            floatingButtonOpacity = floatingJson.get("opacity")?.asInt ?: 90,
+            targetActivities = injectionJson.getAsJsonArray("activities")
+                ?.mapNotNull { element -> element.takeIf { it.isJsonPrimitive }?.asString }
+                ?.filter { it.isNotBlank() }
+                ?: emptyList(),
+            injectAllActivities = injectionJson.get("injectAllActivities")?.asBoolean ?: false,
+            buttonDesign = decodeButton(buttonJson)
         )
+    }
+
+    private fun decodeButton(json: JsonObject): ButtonDesign {
+        val defaults = ButtonDesign()
+        if (json.size() == 0) return defaults
+        val shape = runCatching {
+            ButtonShape.valueOf(json.get("shape")?.asString ?: defaults.shape.name)
+        }.getOrDefault(defaults.shape)
+        return ButtonDesign(
+            shape = shape,
+            text = json.get("text")?.asString ?: defaults.text,
+            iconPath = json.get("iconPath")?.asString,
+            colorStart = json.get("colorStart")?.asString ?: defaults.colorStart,
+            colorEnd = json.get("colorEnd")?.asString ?: defaults.colorEnd,
+            borderColor = json.get("borderColor")?.asString ?: defaults.borderColor,
+            borderWidthDp = json.get("borderWidthDp")?.asInt ?: defaults.borderWidthDp,
+            elevationDp = json.get("elevationDp")?.asInt ?: defaults.elevationDp,
+            pressAnimation = json.get("pressAnimation")?.asBoolean ?: defaults.pressAnimation,
+            idleFade = json.get("idleFade")?.asBoolean ?: defaults.idleFade
+        ).normalized()
     }
 
     private fun encodeDialog(config: ActivationDialogConfig): JsonObject {

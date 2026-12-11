@@ -76,7 +76,22 @@ class CloneConfigContractTest {
         ),
         floatingButtonEnabled = true,
         floatingButtonSizeDp = 68,
-        floatingButtonOpacity = 55
+        floatingButtonOpacity = 55,
+        targetActivities = listOf(
+            "com.example.target.MainActivity",
+            "com.example.target.SettingsActivity"
+        ),
+        buttonDesign = com.webtoapp.core.appmodifier.ButtonDesign(
+            shape = com.webtoapp.core.appmodifier.ButtonShape.CAPSULE,
+            text = "AI",
+            colorStart = "#112233",
+            colorEnd = "#445566",
+            borderColor = "#80FFFFFF",
+            borderWidthDp = 2,
+            elevationDp = 10,
+            pressAnimation = false,
+            idleFade = false
+        )
     )
 
     private fun parsed(): CloneConfig {
@@ -133,8 +148,19 @@ class CloneConfigContractTest {
         assertEquals(68, clone.floatingSizeDp)
         assertEquals(55, clone.floatingOpacity)
         assertTrue(
-            "the bubble is useless without the overlay permission",
+            "an in-app injected button must not request the overlay permission",
             CloneConfigBuilder.requiredPermissions(config())
+                .none { it == "android.permission.SYSTEM_ALERT_WINDOW" }
+        )
+    }
+
+    @Test
+    fun theOverlayPermissionIsOnlyRequestedWithoutInjectionTargets() {
+        val overlayOnly = config().copy(targetActivities = emptyList(), injectAllActivities = false)
+
+        assertTrue(
+            "the legacy floating bubble draws over the app and needs the overlay permission",
+            CloneConfigBuilder.requiredPermissions(overlayOnly)
                 .contains("android.permission.SYSTEM_ALERT_WINDOW")
         )
     }
@@ -154,5 +180,56 @@ class CloneConfigContractTest {
             "an enabled splash with nothing to show would stall every launch",
             !CloneConfig.parse(json)!!.splashEnabled
         )
+    }
+
+    @Test
+    fun theInjectionTargetsReachTheRuntimeAndGateTheHook() {
+        val clone = parsed()
+
+        assertTrue("every chosen activity must be listed", clone.hasInjectionTargets())
+        assertEquals(2, clone.targetActivities.size)
+        assertTrue(clone.injectsInto("com.example.target.MainActivity"))
+        assertTrue(clone.injectsInto("com.example.target.SettingsActivity"))
+        assertTrue(
+            "an activity the user did not pick must never be hooked",
+            !clone.injectsInto("com.example.target.OtherActivity")
+        )
+    }
+
+    @Test
+    fun injectAllActivitiesHooksEveryClass() {
+        val clone = CloneConfig.parse(
+            CloneConfigBuilder.buildJson(config().copy(injectAllActivities = true))
+        )!!
+
+        assertTrue(clone.injectsInto("com.anything.SomeActivity"))
+        assertTrue(clone.hasInjectionTargets())
+    }
+
+    @Test
+    fun noTargetsMeansNoRouterAndNoOverlayChange() {
+        val clone = CloneConfig.parse(
+            CloneConfigBuilder.buildJson(
+                config().copy(targetActivities = emptyList(), injectAllActivities = false)
+            )
+        )!!
+
+        assertTrue(!clone.hasInjectionTargets())
+        assertTrue(!clone.injectsInto("com.example.target.MainActivity"))
+    }
+
+    @Test
+    fun theButtonDesignReachesTheRuntime() {
+        val clone = parsed()
+
+        assertEquals("CAPSULE", clone.buttonShape)
+        assertEquals("AI", clone.buttonText)
+        assertEquals("#112233", clone.buttonColorStart)
+        assertEquals("#445566", clone.buttonColorEnd)
+        assertEquals("#80FFFFFF", clone.buttonBorderColor)
+        assertEquals(2, clone.buttonBorderWidthDp)
+        assertEquals(10, clone.buttonElevationDp)
+        assertTrue(!clone.buttonPressAnimation)
+        assertTrue(!clone.buttonIdleFade)
     }
 }

@@ -100,6 +100,67 @@ class ClonePipelineTest {
     }
 
     @Test
+    fun injectionTargetsAndButtonDesignReachTheExportedApk() = runBlocking {
+        val state = AppModifierEditState(
+            newAppName = "Injected",
+            newPackageName = "com.webtoapp.appmodifier.clone2",
+            announcementEnabled = true,
+            announcement = Announcement(title = "Hi", content = "Body"),
+            floatingButtonEnabled = true,
+            floatingButtonSizeDp = 60,
+            floatingButtonOpacity = 80,
+            targetActivities = listOf("com.webtoapp.ui.MainActivity"),
+            buttonDesign = ButtonDesign(
+                shape = ButtonShape.SQUARE,
+                text = "AI",
+                colorStart = "#101820",
+                colorEnd = "#203040",
+                borderColor = "#80FF0000",
+                borderWidthDp = 3,
+                elevationDp = 12
+            )
+        )
+
+        val result = AppCloner(context).buildCloneApk(state.toConfig(cloneSource())) { _, _ -> }
+        assertTrue("clone failed: $result", result is AppModifyResult.CloneSuccess)
+        val apk = File((result as AppModifyResult.CloneSuccess).apkPath)
+        assertTrue("clone APK missing", apk.isFile)
+
+        ZipFile(apk).use { zip ->
+            val manifest = zip.getInputStream(zip.getEntry("AndroidManifest.xml")).readBytes()
+            val manifestText = String(manifest, Charsets.UTF_16LE)
+            assertTrue(
+                "the activity router provider must be declared so the hook installs",
+                manifestText.contains("com.webtoapp.clone.CloneProcessProvider")
+            )
+            assertTrue(
+                "the router authority must carry the clone package",
+                manifestText.contains("com.webtoapp.appmodifier.clone2.clone.router")
+            )
+            assertTrue(
+                "an in-app injected button must not ask for the overlay permission",
+                !manifestText.contains("android.permission.SYSTEM_ALERT_WINDOW")
+            )
+
+            val config = CloneConfig.parse(
+                zip.getInputStream(zip.getEntry("assets/clone_config.json"))
+                    .bufferedReader().use { it.readText() }
+            )
+            assertNotNull(config)
+            assertEquals(listOf("com.webtoapp.ui.MainActivity"), config!!.targetActivities)
+            assertTrue(config.injectsInto("com.webtoapp.ui.MainActivity"))
+            assertTrue(!config.injectsInto("com.webtoapp.ui.OtherActivity"))
+            assertEquals("SQUARE", config.buttonShape)
+            assertEquals("AI", config.buttonText)
+            assertEquals("#101820", config.buttonColorStart)
+            assertEquals("#203040", config.buttonColorEnd)
+            assertEquals("#80FF0000", config.buttonBorderColor)
+            assertEquals(3, config.buttonBorderWidthDp)
+            assertEquals(12, config.buttonElevationDp)
+        }
+    }
+
+    @Test
     fun fullCloneCarriesEveryFeatureIntoTheInstalledPackage() = runBlocking {
         val icon = writeIcon(Color.rgb(200, 30, 40))
         val splash = writeSplash()

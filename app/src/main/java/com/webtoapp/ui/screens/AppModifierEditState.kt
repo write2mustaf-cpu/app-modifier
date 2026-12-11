@@ -34,7 +34,11 @@ data class AppModifierEditState(
 
     val floatingButtonEnabled: Boolean = false,
     val floatingButtonSizeDp: Int = 52,
-    val floatingButtonOpacity: Int = 90
+    val floatingButtonOpacity: Int = 90,
+
+    val targetActivities: List<String> = emptyList(),
+    val injectAllActivities: Boolean = false,
+    val buttonDesign: com.webtoapp.core.appmodifier.ButtonDesign = com.webtoapp.core.appmodifier.ButtonDesign()
 ) {
     fun toConfig(originalApp: InstalledAppInfo): AppModifyConfig {
         return AppModifyConfig(
@@ -55,7 +59,10 @@ data class AppModifierEditState(
             announcement = announcement,
             floatingButtonEnabled = floatingButtonEnabled,
             floatingButtonSizeDp = floatingButtonSizeDp,
-            floatingButtonOpacity = floatingButtonOpacity
+            floatingButtonOpacity = floatingButtonOpacity,
+            targetActivities = targetActivities,
+            injectAllActivities = injectAllActivities,
+            buttonDesign = buttonDesign
         )
     }
 
@@ -85,7 +92,10 @@ data class AppModifierEditState(
             ),
             floatingButtonEnabled = preset.floatingButtonEnabled,
             floatingButtonSizeDp = preset.floatingButtonSizeDp,
-            floatingButtonOpacity = preset.floatingButtonOpacity
+            floatingButtonOpacity = preset.floatingButtonOpacity,
+            targetActivities = preset.targetActivities,
+            injectAllActivities = preset.injectAllActivities,
+            buttonDesign = preset.buttonDesign
         )
     }
 }

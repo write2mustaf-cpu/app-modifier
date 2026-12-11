@@ -21,6 +21,11 @@ public final class CloneDiagnostics {
     private CloneDiagnostics() {
     }
 
+    public static void log(String message) {
+        lastStage = message == null ? "" : message;
+        android.util.Log.d("CloneDiagnostics", lastStage);
+    }
+
     public static void record(Context context, String stage, Throwable error) {
         lastStage = stage == null ? "" : stage;
         StringWriter buffer = new StringWriter();

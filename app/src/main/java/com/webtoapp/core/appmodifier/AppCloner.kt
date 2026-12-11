@@ -237,10 +237,12 @@ class AppCloner(private val context: Context) {
                 injectSplashMediaPath = splashMediaPath,
                 injectSplashType = splashType,
                 injectWindowIconPath = windowIconPath,
+                injectButtonIconPath = CloneConfigBuilder.buttonIconPath(config),
+                injectActivityRouter = hasModifications && CloneConfigBuilder.needsActivityRouter(config),
                 injectSplashLogoPath = splashLogoPath,
                 injectButtonPayloads = CloneConfigBuilder.buttonHtmlAssets(config),
                 injectSecrets = secretsPlan,
-                configFloatingOverlay = config.floatingButtonEnabled,
+                configFloatingOverlay = CloneConfigBuilder.needsOverlayWindow(config),
                 injectPermissions = CloneConfigBuilder.requiredPermissions(config),
                 useManifestRewriter = hasModifications
             ) { progress ->
@@ -363,11 +365,13 @@ class AppCloner(private val context: Context) {
         injectSplashMediaPath: String? = null,
         injectSplashType: String = "IMAGE",
         injectWindowIconPath: String? = null,
+        injectButtonIconPath: String? = null,
         injectSplashLogoPath: String? = null,
         injectButtonPayloads: List<Pair<String, String>> = emptyList(),
         injectPermissions: List<String> = emptyList(),
         injectSecrets: CloneSecretsPlan? = null,
         configFloatingOverlay: Boolean = false,
+        injectActivityRouter: Boolean = false,
         useManifestRewriter: Boolean = false,
         onProgress: (Int) -> Unit = {}
     ) {
@@ -415,7 +419,8 @@ class AppCloner(private val context: Context) {
                                         originalPackageName,
                                         newPackageName,
                                         injectPermissions,
-                                        injectFloatingOverlay = configFloatingOverlay
+                                        injectFloatingOverlay = configFloatingOverlay,
+                                        injectActivityRouter = injectActivityRouter
                                     )
                                     modifiedData = rewriteResult.axmlData
                                     originalLauncherActivity = rewriteResult.originalLauncherActivity
@@ -571,6 +576,17 @@ class AppCloner(private val context: Context) {
                             zipOut,
                             "assets/${CloneConfigBuilder.WINDOW_ICON_ASSET}",
                             iconFile.readBytes()
+                        )
+                    }
+                }
+
+                if (injectButtonIconPath != null) {
+                    val buttonIcon = File(injectButtonIconPath)
+                    if (buttonIcon.exists()) {
+                        writeEntryDeflated(
+                            zipOut,
+                            "assets/${CloneConfigBuilder.BUTTON_ICON_ASSET}",
+                            buttonIcon.readBytes()
                         )
                     }
                 }

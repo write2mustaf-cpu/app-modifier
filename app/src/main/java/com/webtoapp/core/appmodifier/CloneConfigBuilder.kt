@@ -15,6 +15,8 @@ import com.webtoapp.data.model.WindowButtonSpec
 object CloneConfigBuilder {
 
     const val WINDOW_ICON_ASSET = "clone_window_icon.png"
+    const val BUTTON_ICON_ASSET = "clone_button_icon.png"
+    const val INJECTION_MODE_LIFECYCLE = "lifecycle"
     const val SPLASH_LOGO_ASSET = "clone_splash_logo.png"
 
     fun buttonHtmlAssetName(buttonId: String): String {
@@ -44,7 +46,7 @@ object CloneConfigBuilder {
             }
         }
         if (needsNetwork) permissions.add("android.permission.INTERNET")
-        if (config.floatingButtonEnabled && config.announcementEnabled) {
+        if (needsOverlayWindow(config)) {
             permissions.add("android.permission.SYSTEM_ALERT_WINDOW")
         }
         return permissions
@@ -105,6 +107,30 @@ object CloneConfigBuilder {
         floating.addProperty("sizeDp", config.floatingButtonSizeDp.coerceIn(36, 96))
         floating.addProperty("opacity", config.floatingButtonOpacity.coerceIn(20, 100))
         root.add("floating", floating)
+
+        val injection = JsonObject()
+        injection.addProperty("mode", INJECTION_MODE_LIFECYCLE)
+        injection.addProperty("allActivities", config.injectAllActivities)
+        val targets = JsonArray()
+        injectionTargets(config).forEach { targets.add(it) }
+        injection.add("activities", targets)
+        root.add("injection", injection)
+
+        val button = JsonObject()
+        val design = config.buttonDesign.normalized()
+        button.addProperty("shape", design.shape.name)
+        button.addProperty("text", design.text)
+        button.addProperty("colorStart", design.colorStart)
+        button.addProperty("colorEnd", design.colorEnd)
+        button.addProperty("borderColor", design.borderColor)
+        button.addProperty("borderWidthDp", design.borderWidthDp)
+        button.addProperty("elevationDp", design.elevationDp)
+        button.addProperty("pressAnimation", design.pressAnimation)
+        button.addProperty("idleFade", design.idleFade)
+        if (buttonIconPath(config) != null) {
+            button.addProperty("iconAsset", BUTTON_ICON_ASSET)
+        }
+        root.add("button", button)
 
         if (secrets != null) {
             val secret = JsonObject()
@@ -374,12 +400,28 @@ object CloneConfigBuilder {
         return window.iconPath
     }
 
+    fun injectionTargets(config: AppModifyConfig): List<String> =
+        config.targetActivities.map { it.trim() }.filter { it.isNotEmpty() }.distinct()
+
+    fun needsActivityRouter(config: AppModifyConfig): Boolean =
+        injectionTargets(config).isNotEmpty() || config.injectAllActivities
+
+    fun needsOverlayWindow(config: AppModifyConfig): Boolean =
+        config.floatingButtonEnabled && config.announcementEnabled && !needsActivityRouter(config)
+
+    fun buttonIconPath(config: AppModifyConfig): String? {
+        val path = config.buttonDesign.iconPath
+        return if (path.isNullOrBlank() || !java.io.File(path).exists()) null else path
+    }
+
     fun hasAnyModification(config: AppModifyConfig): Boolean {
         val hasSplash = config.splashEnabled && !config.splashConfig.mediaPath.isNullOrBlank()
         val hasActivation = config.activationEnabled &&
             (config.activationCodes.isNotEmpty() || config.activationRemoteConfig.enabled)
         val hasAnnouncement = config.announcementEnabled && config.announcement.title.isNotBlank()
-        return hasSplash || hasActivation || hasAnnouncement
+        val hasInjection = needsActivityRouter(config) &&
+            config.floatingButtonEnabled && config.announcementEnabled
+        return hasSplash || hasActivation || hasAnnouncement || hasInjection
     }
 
     fun frequencyLabel(frequency: ShowFrequency): String = frequency.name

@@ -27,7 +27,10 @@ class ModifierPresetCoverageTest {
         "announcement",
         "floatingButtonEnabled",
         "floatingButtonSizeDp",
-        "floatingButtonOpacity"
+        "floatingButtonOpacity",
+        "targetActivities",
+        "injectAllActivities",
+        "buttonDesign"
     )
 
     private fun config() = AppModifyConfig(
@@ -92,6 +95,48 @@ class ModifierPresetCoverageTest {
         assertTrue(applied.floatingButtonEnabled)
         assertEquals(96, applied.floatingButtonSizeDp)
         assertEquals(20, applied.floatingButtonOpacity)
+    }
+
+    @Test
+    fun theInjectionScopeAndButtonDesignSurviveAPresetRoundTrip() {
+        val original = config()
+        val tuned = original.copy(
+            targetActivities = listOf("com.example.target.MainActivity", "com.example.target.SettingsActivity"),
+            injectAllActivities = false,
+            buttonDesign = ButtonDesign(
+                shape = ButtonShape.CAPSULE,
+                text = "Menu",
+                colorStart = "#FF112233",
+                colorEnd = "#FF445566",
+                borderColor = "#33FFFFFF",
+                borderWidthDp = 3,
+                elevationDp = 12,
+                pressAnimation = false,
+                idleFade = true
+            )
+        )
+
+        val applied = ModifierPresetCodec.decode(ModifierPresetCodec.encode(tuned))!!.applyTo(original)
+
+        assertEquals(tuned.targetActivities, applied.targetActivities)
+        assertEquals(false, applied.injectAllActivities)
+        assertEquals(ButtonShape.CAPSULE, applied.buttonDesign.shape)
+        assertEquals("Menu", applied.buttonDesign.text)
+        assertEquals("#FF112233", applied.buttonDesign.colorStart)
+        assertEquals("#FF445566", applied.buttonDesign.colorEnd)
+        assertEquals(3, applied.buttonDesign.borderWidthDp)
+        assertEquals(12, applied.buttonDesign.elevationDp)
+        assertEquals(false, applied.buttonDesign.pressAnimation)
+    }
+
+    @Test
+    fun anOlderPresetWithoutInjectionFallsBackToTheLauncherOnly() {
+        val legacy = """{"format":"webtoapp.appmodifier.preset","version":1}"""
+        val decoded = ModifierPresetCodec.decode(legacy)!!
+
+        assertTrue(decoded.targetActivities.isEmpty())
+        assertEquals(false, decoded.injectAllActivities)
+        assertEquals(ButtonShape.CIRCLE, decoded.buttonDesign.shape)
     }
 
     @Test

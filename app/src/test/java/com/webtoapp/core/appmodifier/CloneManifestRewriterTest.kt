@@ -90,7 +90,8 @@ class CloneManifestRewriterTest {
         val name: String,
         val attributes: Map<String, String>,
         val children: List<Element>,
-        val attributeIds: Set<Int> = emptySet()
+        val attributeIds: Set<Int> = emptySet(),
+        val attributeIdOrder: List<Int> = emptyList()
     )
 
     private class ManifestReader(private val data: ByteArray) {
@@ -187,7 +188,7 @@ class CloneManifestRewriterTest {
         private fun readChunks(): List<Element> {
             val roots = mutableListOf<Element>()
             val stack = mutableListOf<MutableList<Element>>()
-            val pending = mutableListOf<Triple<String, Map<String, String>, Set<Int>>>()
+            val pending = mutableListOf<PendingElement>()
             var cursor = 8
             while (cursor + 8 <= data.size) {
                 val type = readShort(cursor)
@@ -200,6 +201,7 @@ class CloneManifestRewriterTest {
                     val attributeCount = readShort(cursor + 28)
                     val attributes = mutableMapOf<String, String>()
                     val attributeIds = mutableSetOf<Int>()
+                    val attributeIdOrder = mutableListOf<Int>()
                     for (index in 0 until attributeCount) {
                         val offset = cursor + 16 + attributeStart + index * attributeSize
                         val nameIndex = readInt(offset + 4)
@@ -208,25 +210,41 @@ class CloneManifestRewriterTest {
                         } else {
                             ANDROID_ATTRIBUTES[resourceIds.getOrNull(nameIndex)]
                         }
-                        resourceIds.getOrNull(nameIndex)?.let(attributeIds::add)
+                        resourceIds.getOrNull(nameIndex)?.let {
+                            attributeIds.add(it)
+                            attributeIdOrder.add(it)
+                        }
                         val valueType = data[offset + 15].toInt() and 0xFF
                         val valueData = readInt(offset + 16)
                         if (attributeName != null && valueType == 0x03) {
                             attributes[attributeName] = strings[valueData]
                         }
                     }
-                    pending.add(Triple(name, attributes, attributeIds))
+                    pending.add(PendingElement(name, attributes, attributeIds, attributeIdOrder))
                     stack.add(mutableListOf())
                 } else if (type == 0x0103 && pending.isNotEmpty()) {
-                    val (name, attributes, attributeIds) = pending.removeAt(pending.size - 1)
+                    val pendingElement = pending.removeAt(pending.size - 1)
                     val children = stack.removeAt(stack.size - 1)
-                    val element = Element(name, attributes, children, attributeIds)
+                    val element = Element(
+                        pendingElement.name,
+                        pendingElement.attributes,
+                        children,
+                        pendingElement.attributeIds,
+                        pendingElement.attributeIdOrder
+                    )
                     if (stack.isEmpty()) roots.add(element) else stack.last().add(element)
                 }
                 cursor += size
             }
             return roots
         }
+
+        private class PendingElement(
+            val name: String,
+            val attributes: MutableMap<String, String>,
+            val attributeIds: MutableSet<Int>,
+            val attributeIdOrder: MutableList<Int>
+        )
 
         private fun readShort(offset: Int): Int =
             (data[offset].toInt() and 0xFF) or ((data[offset + 1].toInt() and 0xFF) shl 8)
@@ -250,6 +268,75 @@ class CloneManifestRewriterTest {
             0x01010018 to "authorities",
             0x01010202 to "targetActivity"
         )
+    }
+
+    @Test
+    fun theInjectionRouterProviderCarriesItsOwnAuthorities() {
+        val manifest = ManifestReader(
+            CloneManifestRewriter().rewrite(
+                sourceManifest,
+                "com.webtoapp.appmodifier",
+                "com.webtoapp.appmodifier.clone1",
+                injectActivityRouter = true
+            ).axmlData
+        )
+        val provider = manifest.elements("provider")
+            .first { it.attributes["name"] == "com.webtoapp.clone.CloneProcessProvider" }
+
+        assertEquals(
+            "com.webtoapp.appmodifier.clone1.clone.router",
+            provider.attributes["authorities"]
+        )
+    }
+
+    @Test
+    fun theRouterProviderAttributesAreSortedByResourceId() {
+        val manifest = ManifestReader(
+            CloneManifestRewriter().rewrite(
+                sourceManifest,
+                "com.webtoapp.appmodifier",
+                "com.webtoapp.appmodifier.clone1",
+                injectActivityRouter = true
+            ).axmlData
+        )
+        val provider = manifest.elements("provider")
+            .first { it.attributes["name"] == "com.webtoapp.clone.CloneProcessProvider" }
+
+        assertEquals(
+            "PackageParser rejects an out-of-order attribute table: ${provider.attributeIdOrder}",
+            provider.attributeIdOrder.sorted(),
+            provider.attributeIdOrder
+        )
+    }
+
+    @Test
+    fun theRouterProviderIsNotInjectedWhenTheFeatureIsOff() {
+        val manifest = ManifestReader(rewrite(sourceManifest, "com.webtoapp.appmodifier").axmlData)
+
+        assertTrue(
+            manifest.elements("provider")
+                .none { it.attributes["name"] == "com.webtoapp.clone.CloneProcessProvider" }
+        )
+    }
+
+    @Test
+    fun theRouterProviderIsInjectedOnlyOnce() {
+        val once = CloneManifestRewriter().rewrite(
+            sourceManifest,
+            "com.webtoapp.appmodifier",
+            "com.webtoapp.appmodifier.clone1",
+            injectActivityRouter = true
+        ).axmlData
+        val twice = CloneManifestRewriter().rewrite(
+            once,
+            "com.webtoapp.appmodifier",
+            "com.webtoapp.appmodifier.clone1",
+            injectActivityRouter = true
+        ).axmlData
+
+        val providers = ManifestReader(twice).elements("provider")
+            .count { it.attributes["name"] == "com.webtoapp.clone.CloneProcessProvider" }
+        assertEquals(1, providers)
     }
 
     @Test

@@ -79,6 +79,35 @@ public class CloneConfig {
     public boolean floatingEnabled = false;
     public int floatingSizeDp = 52;
     public int floatingOpacity = 90;
+
+    public String injectionMode = "";
+    public boolean injectAllActivities = false;
+    public java.util.List<String> targetActivities = new ArrayList<>();
+
+    public String buttonShape = "CIRCLE";
+    public String buttonText = "";
+    public String buttonIconAsset = "";
+    public String buttonColorStart = "#5B3FD1";
+    public String buttonColorEnd = "#8B5CF6";
+    public String buttonBorderColor = "#40FFFFFF";
+    public int buttonBorderWidthDp = 1;
+    public int buttonElevationDp = 6;
+    public boolean buttonPressAnimation = true;
+    public boolean buttonIdleFade = true;
+
+    public boolean injectsInto(String className) {
+        if (className == null || className.isEmpty()) return false;
+        if (injectAllActivities) return true;
+        if (targetActivities == null) return false;
+        for (String target : targetActivities) {
+            if (className.equals(target)) return true;
+        }
+        return false;
+    }
+
+    public boolean hasInjectionTargets() {
+        return injectAllActivities || (targetActivities != null && !targetActivities.isEmpty());
+    }
     public javax.crypto.SecretKey secretsKey = null;
     public String secretSalt = "";
     public int secretIterations = 0;
@@ -100,6 +129,35 @@ public class CloneConfig {
         CloneConfig config = new CloneConfig();
         config.targetPackage = obj.optString("targetPackage", "");
         config.originalLauncherActivity = obj.optString("originalLauncherActivity", "");
+        JSONObject injection = obj.optJSONObject("injection");
+        if (injection != null) {
+            config.injectionMode = injection.optString("mode", "");
+            config.injectAllActivities = injection.optBoolean("allActivities", false);
+            org.json.JSONArray targets = injection.optJSONArray("activities");
+            if (targets != null) {
+                for (int i = 0; i < targets.length(); i++) {
+                    String target = targets.optString(i, "");
+                    if (target != null && !target.trim().isEmpty()) {
+                        config.targetActivities.add(target.trim());
+                    }
+                }
+            }
+        }
+
+        JSONObject button = obj.optJSONObject("button");
+        if (button != null) {
+            config.buttonShape = button.optString("shape", "CIRCLE");
+            config.buttonText = button.optString("text", "");
+            config.buttonIconAsset = button.optString("iconAsset", "");
+            config.buttonColorStart = button.optString("colorStart", "#5B3FD1");
+            config.buttonColorEnd = button.optString("colorEnd", "#8B5CF6");
+            config.buttonBorderColor = button.optString("borderColor", "#40FFFFFF");
+            config.buttonBorderWidthDp = button.optInt("borderWidthDp", 1);
+            config.buttonElevationDp = button.optInt("elevationDp", 6);
+            config.buttonPressAnimation = button.optBoolean("pressAnimation", true);
+            config.buttonIdleFade = button.optBoolean("idleFade", true);
+        }
+
         JSONObject floating = obj.optJSONObject("floating");
         if (floating != null) {
             config.floatingEnabled = floating.optBoolean("enabled", false);

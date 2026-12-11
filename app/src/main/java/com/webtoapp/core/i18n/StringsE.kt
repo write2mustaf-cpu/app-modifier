@@ -1522,6 +1522,500 @@ object StringsE {
         AppLanguage.KOREAN -> "불투명도 %"
     }
 
+    val appModifierInjectSection: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "注入"
+        AppLanguage.ENGLISH -> "Injection"
+        AppLanguage.ARABIC -> "الحقن"
+        AppLanguage.PORTUGUESE -> "Injeção"
+        AppLanguage.SPANISH -> "Inyección"
+        AppLanguage.FRENCH -> "Injection"
+        AppLanguage.GERMAN -> "Injektion"
+        AppLanguage.RUSSIAN -> "Внедрение"
+        AppLanguage.JAPANESE -> "注入"
+        AppLanguage.KOREAN -> "주입"
+    }
+
+    val appModifierInjectScopeTitle: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "注入范围（Activity）"
+        AppLanguage.ENGLISH -> "Injection scope (activities)"
+        AppLanguage.ARABIC -> "نطاق الحقن (الأنشطة)"
+        AppLanguage.PORTUGUESE -> "Escopo da injeção (atividades)"
+        AppLanguage.SPANISH -> "Alcance de la inyección (actividades)"
+        AppLanguage.FRENCH -> "Portée de l'injection (activités)"
+        AppLanguage.GERMAN -> "Injektionsbereich (Activities)"
+        AppLanguage.RUSSIAN -> "Область внедрения (активности)"
+        AppLanguage.JAPANESE -> "注入範囲（Activity）"
+        AppLanguage.KOREAN -> "주입 범위(액티비티)"
+    }
+
+    val appModifierInjectScopeHint: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "选中的 Activity 在 onCreate 中执行注入，无需悬浮窗权限；未选择时退回悬浮窗模式。"
+        AppLanguage.ENGLISH -> "The hook runs inside onCreate of the selected activities, so no overlay permission is needed. Without a selection it falls back to the overlay bubble."
+        AppLanguage.ARABIC -> "يعمل الحقن داخل onCreate للأنشطة المحددة دون إذن العرض فوق التطبيقات؛ وبدون تحديد يعود للزر العائم التقليدي."
+        AppLanguage.PORTUGUESE -> "O gancho executa dentro do onCreate das atividades selecionadas, sem permissão de sobreposição. Sem seleção, volta ao botão flutuante."
+        AppLanguage.SPANISH -> "El gancho se ejecuta dentro del onCreate de las actividades seleccionadas, sin permiso de superposición. Sin selección, vuelve al botón flotante."
+        AppLanguage.FRENCH -> "Le crochet s'exécute dans le onCreate des activités sélectionnées, sans permission de superposition. Sans sélection, retour au bouton flottant."
+        AppLanguage.GERMAN -> "Der Hook läuft im onCreate der gewählten Activities, ohne Overlay-Berechtigung. Ohne Auswahl greift die schwebende Blase."
+        AppLanguage.RUSSIAN -> "Хук выполняется внутри onCreate выбранных активностей, без разрешения на наложение. Без выбора используется плавающая кнопка."
+        AppLanguage.JAPANESE -> "選択した Activity の onCreate 内でフックが動くため、オーバーレイ権限は不要です。未選択なら従来のフローティングボタンになります。"
+        AppLanguage.KOREAN -> "선택한 액티비티의 onCreate 안에서 훅이 실행되므로 오버레이 권한이 필요 없습니다. 선택이 없으면 기존 플로팅 버튼을 사용합니다."
+    }
+
+    val appModifierInjectPick: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "选择 Activity"
+        AppLanguage.ENGLISH -> "Choose activities"
+        AppLanguage.ARABIC -> "تحديد الأنشطة"
+        AppLanguage.PORTUGUESE -> "Escolher atividades"
+        AppLanguage.SPANISH -> "Elegir actividades"
+        AppLanguage.FRENCH -> "Choisir les activités"
+        AppLanguage.GERMAN -> "Activities wählen"
+        AppLanguage.RUSSIAN -> "Выбрать активности"
+        AppLanguage.JAPANESE -> "Activity を選択"
+        AppLanguage.KOREAN -> "액티비티 선택"
+    }
+
+    val appModifierInjectPickerTitle: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "选择 Activity"
+        AppLanguage.ENGLISH -> "Select activity"
+        AppLanguage.ARABIC -> "تحديد النشاط (Activity)"
+        AppLanguage.PORTUGUESE -> "Selecionar atividade"
+        AppLanguage.SPANISH -> "Seleccionar actividad"
+        AppLanguage.FRENCH -> "Sélectionner l'activité"
+        AppLanguage.GERMAN -> "Activity auswählen"
+        AppLanguage.RUSSIAN -> "Выбор активности"
+        AppLanguage.JAPANESE -> "Activity を選択"
+        AppLanguage.KOREAN -> "액티비티 선택"
+    }
+
+    val appModifierInjectSearch: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "搜索"
+        AppLanguage.ENGLISH -> "Search"
+        AppLanguage.ARABIC -> "بحث فوري"
+        AppLanguage.PORTUGUESE -> "Pesquisar"
+        AppLanguage.SPANISH -> "Buscar"
+        AppLanguage.FRENCH -> "Rechercher"
+        AppLanguage.GERMAN -> "Suchen"
+        AppLanguage.RUSSIAN -> "Поиск"
+        AppLanguage.JAPANESE -> "検索"
+        AppLanguage.KOREAN -> "검색"
+    }
+
+    val appModifierInjectSelectAll: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "全选"
+        AppLanguage.ENGLISH -> "Select all"
+        AppLanguage.ARABIC -> "تحديد الكل"
+        AppLanguage.PORTUGUESE -> "Selecionar tudo"
+        AppLanguage.SPANISH -> "Seleccionar todo"
+        AppLanguage.FRENCH -> "Tout sélectionner"
+        AppLanguage.GERMAN -> "Alle auswählen"
+        AppLanguage.RUSSIAN -> "Выбрать все"
+        AppLanguage.JAPANESE -> "すべて選択"
+        AppLanguage.KOREAN -> "모두 선택"
+    }
+
+    val appModifierInjectClear: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "取消选择"
+        AppLanguage.ENGLISH -> "Clear"
+        AppLanguage.ARABIC -> "إلغاء التحديد"
+        AppLanguage.PORTUGUESE -> "Limpar"
+        AppLanguage.SPANISH -> "Limpiar"
+        AppLanguage.FRENCH -> "Tout désélectionner"
+        AppLanguage.GERMAN -> "Auswahl löschen"
+        AppLanguage.RUSSIAN -> "Снять выбор"
+        AppLanguage.JAPANESE -> "選択解除"
+        AppLanguage.KOREAN -> "선택 해제"
+    }
+
+    val appModifierInjectNext: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "下一步"
+        AppLanguage.ENGLISH -> "Next"
+        AppLanguage.ARABIC -> "التالي"
+        AppLanguage.PORTUGUESE -> "Avançar"
+        AppLanguage.SPANISH -> "Siguiente"
+        AppLanguage.FRENCH -> "Suivant"
+        AppLanguage.GERMAN -> "Weiter"
+        AppLanguage.RUSSIAN -> "Далее"
+        AppLanguage.JAPANESE -> "次へ"
+        AppLanguage.KOREAN -> "다음"
+    }
+
+    val appModifierInjectCancel: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "取消"
+        AppLanguage.ENGLISH -> "Cancel"
+        AppLanguage.ARABIC -> "إلغاء"
+        AppLanguage.PORTUGUESE -> "Cancelar"
+        AppLanguage.SPANISH -> "Cancelar"
+        AppLanguage.FRENCH -> "Annuler"
+        AppLanguage.GERMAN -> "Abbrechen"
+        AppLanguage.RUSSIAN -> "Отмена"
+        AppLanguage.JAPANESE -> "キャンセル"
+        AppLanguage.KOREAN -> "취소"
+    }
+
+    val appModifierInjectBadgeLauncher: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "主界面"
+        AppLanguage.ENGLISH -> "Launcher"
+        AppLanguage.ARABIC -> "الرئيسية"
+        AppLanguage.PORTUGUESE -> "Principal"
+        AppLanguage.SPANISH -> "Principal"
+        AppLanguage.FRENCH -> "Lanceur"
+        AppLanguage.GERMAN -> "Starter"
+        AppLanguage.RUSSIAN -> "Запуск"
+        AppLanguage.JAPANESE -> "ランチャー"
+        AppLanguage.KOREAN -> "런처"
+    }
+
+    val appModifierInjectBadgeAlias: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "别名"
+        AppLanguage.ENGLISH -> "Alias"
+        AppLanguage.ARABIC -> "اختصار"
+        AppLanguage.PORTUGUESE -> "Alias"
+        AppLanguage.SPANISH -> "Alias"
+        AppLanguage.FRENCH -> "Alias"
+        AppLanguage.GERMAN -> "Alias"
+        AppLanguage.RUSSIAN -> "Псевдоним"
+        AppLanguage.JAPANESE -> "エイリアス"
+        AppLanguage.KOREAN -> "별칭"
+    }
+
+    val appModifierInjectBadgeLibrary: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "库"
+        AppLanguage.ENGLISH -> "Library"
+        AppLanguage.ARABIC -> "مكتبة"
+        AppLanguage.PORTUGUESE -> "Biblioteca"
+        AppLanguage.SPANISH -> "Biblioteca"
+        AppLanguage.FRENCH -> "Bibliothèque"
+        AppLanguage.GERMAN -> "Bibliothek"
+        AppLanguage.RUSSIAN -> "Библиотека"
+        AppLanguage.JAPANESE -> "ライブラリ"
+        AppLanguage.KOREAN -> "라이브러리"
+    }
+
+    val appModifierInjectHideLibrary: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "隐藏库 Activity"
+        AppLanguage.ENGLISH -> "Hide library activities"
+        AppLanguage.ARABIC -> "إخفاء أنشطة المكتبات"
+        AppLanguage.PORTUGUESE -> "Ocultar atividades de bibliotecas"
+        AppLanguage.SPANISH -> "Ocultar actividades de bibliotecas"
+        AppLanguage.FRENCH -> "Masquer les activités de bibliothèques"
+        AppLanguage.GERMAN -> "Bibliotheks-Activities ausblenden"
+        AppLanguage.RUSSIAN -> "Скрыть активности библиотек"
+        AppLanguage.JAPANESE -> "ライブラリの Activity を隠す"
+        AppLanguage.KOREAN -> "라이브러리 액티비티 숨기기"
+    }
+
+    val appModifierInjectNoSelection: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "至少选择一个 Activity 才能继续"
+        AppLanguage.ENGLISH -> "Select at least one activity to continue"
+        AppLanguage.ARABIC -> "حدّد نشاطًا واحدًا على الأقل للمتابعة"
+        AppLanguage.PORTUGUESE -> "Selecione ao menos uma atividade para continuar"
+        AppLanguage.SPANISH -> "Selecciona al menos una actividad para continuar"
+        AppLanguage.FRENCH -> "Sélectionnez au moins une activité pour continuer"
+        AppLanguage.GERMAN -> "Mindestens eine Activity auswählen"
+        AppLanguage.RUSSIAN -> "Выберите хотя бы одну активность"
+        AppLanguage.JAPANESE -> "少なくとも 1 つの Activity を選択してください"
+        AppLanguage.KOREAN -> "액티비티를 하나 이상 선택하세요"
+    }
+
+    val appModifierInjectAllActivities: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "所有 Activity（含将来新增）"
+        AppLanguage.ENGLISH -> "All activities (including future ones)"
+        AppLanguage.ARABIC -> "كل الأنشطة الحالية والمستقبلية"
+        AppLanguage.PORTUGUESE -> "Todas as atividades (inclusive futuras)"
+        AppLanguage.SPANISH -> "Todas las actividades (incluidas futuras)"
+        AppLanguage.FRENCH -> "Toutes les activités (y compris futures)"
+        AppLanguage.GERMAN -> "Alle Activities (auch künftige)"
+        AppLanguage.RUSSIAN -> "Все активности (включая будущие)"
+        AppLanguage.JAPANESE -> "すべての Activity（将来追加も含む）"
+        AppLanguage.KOREAN -> "모든 액티비티(향후 추가 포함)"
+    }
+
+    val appModifierInjectReviewTitle: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "注入审查"
+        AppLanguage.ENGLISH -> "Injection review"
+        AppLanguage.ARABIC -> "مراجعة الحقن"
+        AppLanguage.PORTUGUESE -> "Revisão da injeção"
+        AppLanguage.SPANISH -> "Revisión de la inyección"
+        AppLanguage.FRENCH -> "Revue de l'injection"
+        AppLanguage.GERMAN -> "Injektionsprüfung"
+        AppLanguage.RUSSIAN -> "Проверка внедрения"
+        AppLanguage.JAPANESE -> "注入レビュー"
+        AppLanguage.KOREAN -> "주입 검토"
+    }
+
+    val appModifierInjectStatusOnCreate: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "注入到自身 onCreate"
+        AppLanguage.ENGLISH -> "Injected into its onCreate"
+        AppLanguage.ARABIC -> "داخل onCreate الخاص به"
+        AppLanguage.PORTUGUESE -> "Injetado no próprio onCreate"
+        AppLanguage.SPANISH -> "Inyectado en su onCreate"
+        AppLanguage.FRENCH -> "Injecté dans son onCreate"
+        AppLanguage.GERMAN -> "In eigenes onCreate injiziert"
+        AppLanguage.RUSSIAN -> "Внедрено в собственный onCreate"
+        AppLanguage.JAPANESE -> "自身の onCreate に注入"
+        AppLanguage.KOREAN -> "자체 onCreate에 주입"
+    }
+
+    val appModifierInjectStatusInherited: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "通过继承的 onCreate 注入"
+        AppLanguage.ENGLISH -> "Injected via inherited onCreate"
+        AppLanguage.ARABIC -> "عبر onCreate الموروث"
+        AppLanguage.PORTUGUESE -> "Injetado via onCreate herdado"
+        AppLanguage.SPANISH -> "Inyectado vía onCreate heredado"
+        AppLanguage.FRENCH -> "Injecté via un onCreate hérité"
+        AppLanguage.GERMAN -> "Über geerbtes onCreate injiziert"
+        AppLanguage.RUSSIAN -> "Внедрено через унаследованный onCreate"
+        AppLanguage.JAPANESE -> "継承された onCreate 経由で注入"
+        AppLanguage.KOREAN -> "상속된 onCreate를 통해 주입"
+    }
+
+    val appModifierInjectStatusMissing: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "类不在 dex 中，将被跳过"
+        AppLanguage.ENGLISH -> "Class not found in any dex, will be skipped"
+        AppLanguage.ARABIC -> "الصنف غير موجود في dex — سيُتخطى"
+        AppLanguage.PORTUGUESE -> "Classe ausente no dex, será ignorada"
+        AppLanguage.SPANISH -> "Clase ausente en el dex, se omitirá"
+        AppLanguage.FRENCH -> "Classe absente du dex, sera ignorée"
+        AppLanguage.GERMAN -> "Klasse fehlt im Dex, wird übersprungen"
+        AppLanguage.RUSSIAN -> "Класс не найден в dex, будет пропущен"
+        AppLanguage.JAPANESE -> "dex にクラスが無いためスキップ"
+        AppLanguage.KOREAN -> "dex에 클래스가 없어 건너뜀"
+    }
+
+    val appModifierInjectStatusAbstract: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "抽象类，无法注入"
+        AppLanguage.ENGLISH -> "Abstract class, cannot inject"
+        AppLanguage.ARABIC -> "صنف مجرّد — لا يمكن حقنه"
+        AppLanguage.PORTUGUESE -> "Classe abstrata, não injetável"
+        AppLanguage.SPANISH -> "Clase abstracta, no inyectable"
+        AppLanguage.FRENCH -> "Classe abstraite, non injectable"
+        AppLanguage.GERMAN -> "Abstrakte Klasse, nicht injizierbar"
+        AppLanguage.RUSSIAN -> "Абстрактный класс, внедрение невозможно"
+        AppLanguage.JAPANESE -> "抽象クラスのため注入不可"
+        AppLanguage.KOREAN -> "추상 클래스라 주입 불가"
+    }
+
+    val appModifierInjectDesignTitle: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "按钮设计"
+        AppLanguage.ENGLISH -> "Button design"
+        AppLanguage.ARABIC -> "تصميم الزر"
+        AppLanguage.PORTUGUESE -> "Design do botão"
+        AppLanguage.SPANISH -> "Diseño del botón"
+        AppLanguage.FRENCH -> "Design du bouton"
+        AppLanguage.GERMAN -> "Button-Design"
+        AppLanguage.RUSSIAN -> "Дизайн кнопки"
+        AppLanguage.JAPANESE -> "ボタンデザイン"
+        AppLanguage.KOREAN -> "버튼 디자인"
+    }
+
+    val appModifierInjectShape: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "形状"
+        AppLanguage.ENGLISH -> "Shape"
+        AppLanguage.ARABIC -> "الشكل"
+        AppLanguage.PORTUGUESE -> "Forma"
+        AppLanguage.SPANISH -> "Forma"
+        AppLanguage.FRENCH -> "Forme"
+        AppLanguage.GERMAN -> "Form"
+        AppLanguage.RUSSIAN -> "Форма"
+        AppLanguage.JAPANESE -> "形"
+        AppLanguage.KOREAN -> "모양"
+    }
+
+    val appModifierInjectShapeCircle: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "圆形"
+        AppLanguage.ENGLISH -> "Circle"
+        AppLanguage.ARABIC -> "دائري"
+        AppLanguage.PORTUGUESE -> "Círculo"
+        AppLanguage.SPANISH -> "Círculo"
+        AppLanguage.FRENCH -> "Cercle"
+        AppLanguage.GERMAN -> "Kreis"
+        AppLanguage.RUSSIAN -> "Круг"
+        AppLanguage.JAPANESE -> "円形"
+        AppLanguage.KOREAN -> "원형"
+    }
+
+    val appModifierInjectShapeSquare: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "方形"
+        AppLanguage.ENGLISH -> "Square"
+        AppLanguage.ARABIC -> "مربع"
+        AppLanguage.PORTUGUESE -> "Quadrado"
+        AppLanguage.SPANISH -> "Cuadrado"
+        AppLanguage.FRENCH -> "Carré"
+        AppLanguage.GERMAN -> "Quadrat"
+        AppLanguage.RUSSIAN -> "Квадрат"
+        AppLanguage.JAPANESE -> "四角"
+        AppLanguage.KOREAN -> "사각형"
+    }
+
+    val appModifierInjectShapeCapsule: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "胶囊"
+        AppLanguage.ENGLISH -> "Capsule"
+        AppLanguage.ARABIC -> "كبسولة"
+        AppLanguage.PORTUGUESE -> "Cápsula"
+        AppLanguage.SPANISH -> "Cápsula"
+        AppLanguage.FRENCH -> "Capsule"
+        AppLanguage.GERMAN -> "Kapsel"
+        AppLanguage.RUSSIAN -> "Капсула"
+        AppLanguage.JAPANESE -> "カプセル"
+        AppLanguage.KOREAN -> "캡슐"
+    }
+
+    val appModifierInjectButtonText: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "按钮文字"
+        AppLanguage.ENGLISH -> "Button text"
+        AppLanguage.ARABIC -> "نص الزر"
+        AppLanguage.PORTUGUESE -> "Texto do botão"
+        AppLanguage.SPANISH -> "Texto del botón"
+        AppLanguage.FRENCH -> "Texte du bouton"
+        AppLanguage.GERMAN -> "Button-Text"
+        AppLanguage.RUSSIAN -> "Текст кнопки"
+        AppLanguage.JAPANESE -> "ボタン文字"
+        AppLanguage.KOREAN -> "버튼 텍스트"
+    }
+
+    val appModifierInjectColorStart: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "起始颜色"
+        AppLanguage.ENGLISH -> "Start colour"
+        AppLanguage.ARABIC -> "لون البداية"
+        AppLanguage.PORTUGUESE -> "Cor inicial"
+        AppLanguage.SPANISH -> "Color inicial"
+        AppLanguage.FRENCH -> "Couleur de départ"
+        AppLanguage.GERMAN -> "Startfarbe"
+        AppLanguage.RUSSIAN -> "Начальный цвет"
+        AppLanguage.JAPANESE -> "開始色"
+        AppLanguage.KOREAN -> "시작 색상"
+    }
+
+    val appModifierInjectColorEnd: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "结束颜色"
+        AppLanguage.ENGLISH -> "End colour"
+        AppLanguage.ARABIC -> "لون النهاية"
+        AppLanguage.PORTUGUESE -> "Cor final"
+        AppLanguage.SPANISH -> "Color final"
+        AppLanguage.FRENCH -> "Couleur de fin"
+        AppLanguage.GERMAN -> "Endfarbe"
+        AppLanguage.RUSSIAN -> "Конечный цвет"
+        AppLanguage.JAPANESE -> "終了色"
+        AppLanguage.KOREAN -> "끝 색상"
+    }
+
+    val appModifierInjectBorderColor: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "边框颜色"
+        AppLanguage.ENGLISH -> "Border colour"
+        AppLanguage.ARABIC -> "لون الحدود"
+        AppLanguage.PORTUGUESE -> "Cor da borda"
+        AppLanguage.SPANISH -> "Color del borde"
+        AppLanguage.FRENCH -> "Couleur de bordure"
+        AppLanguage.GERMAN -> "Rahmenfarbe"
+        AppLanguage.RUSSIAN -> "Цвет рамки"
+        AppLanguage.JAPANESE -> "枠線色"
+        AppLanguage.KOREAN -> "테두리 색상"
+    }
+
+    val appModifierInjectBorderWidth: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "边框粗细 (dp)"
+        AppLanguage.ENGLISH -> "Border width (dp)"
+        AppLanguage.ARABIC -> "سماكة الحدود (dp)"
+        AppLanguage.PORTUGUESE -> "Espessura da borda (dp)"
+        AppLanguage.SPANISH -> "Grosor del borde (dp)"
+        AppLanguage.FRENCH -> "Épaisseur de bordure (dp)"
+        AppLanguage.GERMAN -> "Rahmenstärke (dp)"
+        AppLanguage.RUSSIAN -> "Толщина рамки (dp)"
+        AppLanguage.JAPANESE -> "枠線の太さ (dp)"
+        AppLanguage.KOREAN -> "테두리 두께(dp)"
+    }
+
+    val appModifierInjectElevation: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "阴影 (dp)"
+        AppLanguage.ENGLISH -> "Shadow (dp)"
+        AppLanguage.ARABIC -> "الظل (dp)"
+        AppLanguage.PORTUGUESE -> "Sombra (dp)"
+        AppLanguage.SPANISH -> "Sombra (dp)"
+        AppLanguage.FRENCH -> "Ombre (dp)"
+        AppLanguage.GERMAN -> "Schatten (dp)"
+        AppLanguage.RUSSIAN -> "Тень (dp)"
+        AppLanguage.JAPANESE -> "影 (dp)"
+        AppLanguage.KOREAN -> "그림자(dp)"
+    }
+
+    val appModifierInjectPressAnimation: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "按下动画"
+        AppLanguage.ENGLISH -> "Press animation"
+        AppLanguage.ARABIC -> "حركة الضغط"
+        AppLanguage.PORTUGUESE -> "Animação ao pressionar"
+        AppLanguage.SPANISH -> "Animación al pulsar"
+        AppLanguage.FRENCH -> "Animation d'appui"
+        AppLanguage.GERMAN -> "Druckanimation"
+        AppLanguage.RUSSIAN -> "Анимация нажатия"
+        AppLanguage.JAPANESE -> "押下アニメーション"
+        AppLanguage.KOREAN -> "누름 애니메이션"
+    }
+
+    val appModifierInjectIdleFade: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "空闲时淡出"
+        AppLanguage.ENGLISH -> "Fade when idle"
+        AppLanguage.ARABIC -> "شفافية عند الخمول"
+        AppLanguage.PORTUGUESE -> "Desvanecer ocioso"
+        AppLanguage.SPANISH -> "Desvanecer inactivo"
+        AppLanguage.FRENCH -> "Atténuer au repos"
+        AppLanguage.GERMAN -> "Bei Inaktivität ausblenden"
+        AppLanguage.RUSSIAN -> "Затухание при простое"
+        AppLanguage.JAPANESE -> "アイドル時に淡色化"
+        AppLanguage.KOREAN -> "유휴 시 흐려짐"
+    }
+
+    val appModifierInjectPreview: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "实时预览"
+        AppLanguage.ENGLISH -> "Live preview"
+        AppLanguage.ARABIC -> "معاينة حية"
+        AppLanguage.PORTUGUESE -> "Prévia ao vivo"
+        AppLanguage.SPANISH -> "Vista previa en vivo"
+        AppLanguage.FRENCH -> "Aperçu en direct"
+        AppLanguage.GERMAN -> "Live-Vorschau"
+        AppLanguage.RUSSIAN -> "Живой предпросмотр"
+        AppLanguage.JAPANESE -> "ライブプレビュー"
+        AppLanguage.KOREAN -> "실시간 미리보기"
+    }
+
+    fun appModifierInjectCount(selected: Int, total: Int): String = when (Strings.lang) {
+        AppLanguage.CHINESE -> "已选 $selected / $total"
+        AppLanguage.ENGLISH -> "$selected / $total selected"
+        AppLanguage.ARABIC -> "المحدد $selected / $total"
+        AppLanguage.PORTUGUESE -> "$selected / $total selecionadas"
+        AppLanguage.SPANISH -> "$selected / $total seleccionadas"
+        AppLanguage.FRENCH -> "$selected / $total sélectionnées"
+        AppLanguage.GERMAN -> "$selected / $total ausgewählt"
+        AppLanguage.RUSSIAN -> "Выбрано $selected / $total"
+        AppLanguage.JAPANESE -> "$selected / $total 選択中"
+        AppLanguage.KOREAN -> "$selected / $total 선택됨"
+    }
+
+    fun appModifierInjectSelected(count: Int): String = when (Strings.lang) {
+        AppLanguage.CHINESE -> "$count 个 Activity"
+        AppLanguage.ENGLISH -> "$count activities"
+        AppLanguage.ARABIC -> "$count نشاط"
+        AppLanguage.PORTUGUESE -> "$count atividades"
+        AppLanguage.SPANISH -> "$count actividades"
+        AppLanguage.FRENCH -> "$count activités"
+        AppLanguage.GERMAN -> "$count Activities"
+        AppLanguage.RUSSIAN -> "$count активностей"
+        AppLanguage.JAPANESE -> "$count 件の Activity"
+        AppLanguage.KOREAN -> "${count}개 액티비티"
+    }
+
+    val appModifierInjectNeedsButton: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "选择 Activity 后还需开启悬浮按钮，注入才会生效。"
+        AppLanguage.ENGLISH -> "The injected button only appears while the floating button switch is on."
+        AppLanguage.ARABIC -> "الزر المحقون يظهر فقط عند تفعيل مفتاح الزر العائم."
+        AppLanguage.PORTUGUESE -> "O botão injetado só aparece com o botão flutuante ativado."
+        AppLanguage.SPANISH -> "El botón inyectado solo aparece con el botón flotante activado."
+        AppLanguage.FRENCH -> "Le bouton injecté n'apparaît que si le bouton flottant est activé."
+        AppLanguage.GERMAN -> "Der injizierte Button erscheint nur bei aktiviertem Floating-Button."
+        AppLanguage.RUSSIAN -> "Внедрённая кнопка появляется только при включённом плавающем кнопке."
+        AppLanguage.JAPANESE -> "注入したボタンはフローティングボタンを有効にしたときだけ表示されます。"
+        AppLanguage.KOREAN -> "주입된 버튼은 플로팅 버튼을 켰을 때만 표시됩니다."
+    }
+
     val appModifierSecretsNote: String get() = when (Strings.lang) {
         AppLanguage.CHINESE -> "窗口载荷与 AI 密钥将用激活码派生的密钥加密，无法从 APK 中直接读取。"
         AppLanguage.ENGLISH -> "Payloads and AI keys are encrypted with a key derived from the activation codes, so they cannot be read from inside the APK."

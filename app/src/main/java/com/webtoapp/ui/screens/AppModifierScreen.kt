@@ -94,6 +94,10 @@ import com.webtoapp.data.model.SplashConfig
 import com.webtoapp.data.model.SplashType
 import com.webtoapp.ui.components.ActivationCodeCard
 import com.webtoapp.ui.components.FloatingButtonCard
+import com.webtoapp.core.appmodifier.inject.ActivityCatalog
+import com.webtoapp.core.appmodifier.inject.InjectionInspector
+import com.webtoapp.core.appmodifier.inject.InjectionPlanEntry
+import com.webtoapp.core.appmodifier.inject.TargetActivity
 import com.webtoapp.ui.components.AppNameTextFieldSimple
 import com.webtoapp.ui.components.IconPickerWithLibrary
 import com.webtoapp.ui.design.WtaAlertDialog
@@ -781,6 +785,44 @@ private fun AppModifyContent(
         withContext(Dispatchers.IO) { draftStore.save(payload) }
     }
 
+    val activityCatalog = remember { ActivityCatalog(context) }
+    var activities by remember(app.packageName) { mutableStateOf<List<TargetActivity>>(emptyList()) }
+    var showActivityPicker by remember { mutableStateOf(false) }
+    var injectionPlan by remember(app.packageName) { mutableStateOf<List<InjectionPlanEntry>>(emptyList()) }
+
+    LaunchedEffect(app.packageName) {
+        val loaded = withContext(Dispatchers.IO) { activityCatalog.load(app.packageName) }
+        activities = loaded
+        if (editState.targetActivities.isEmpty()) {
+            loaded.firstOrNull { it.launcher }?.let { launcher ->
+                editState = editState.copy(targetActivities = listOf(launcher.className))
+            }
+        }
+    }
+
+    LaunchedEffect(editState.targetActivities, editState.injectAllActivities, app.apkPath) {
+        val targets = editState.targetActivities
+        if (targets.isEmpty()) {
+            injectionPlan = emptyList()
+            return@LaunchedEffect
+        }
+        injectionPlan = withContext(Dispatchers.IO) {
+            InjectionInspector.inspect(File(app.apkPath), targets)
+        }
+    }
+
+    if (showActivityPicker) {
+        ActivityPickerDialog(
+            activities = activities,
+            selected = editState.targetActivities,
+            onDismiss = { showActivityPicker = false },
+            onConfirm = { picked ->
+                editState = editState.copy(targetActivities = picked)
+                showActivityPicker = false
+            }
+        )
+    }
+
     var isProcessing by remember { mutableStateOf(false) }
     var progress by remember { mutableIntStateOf(0) }
     var progressText by remember { mutableStateOf("") }
@@ -1048,6 +1090,24 @@ private fun AppModifyContent(
                 onSizeChange = { update { copy(floatingButtonSizeDp = it) } },
                 onOpacityChange = { update { copy(floatingButtonOpacity = it) } }
             )
+
+            InjectionScopeCard(
+                activities = activities,
+                selected = editState.targetActivities,
+                allActivities = editState.injectAllActivities,
+                plan = injectionPlan,
+                buttonEnabled = editState.floatingButtonEnabled,
+                onPick = { showActivityPicker = true },
+                onAllChange = { update { copy(injectAllActivities = it) } }
+            )
+
+            ButtonDesignCard(
+                design = editState.buttonDesign,
+                enabled = editState.floatingButtonEnabled,
+                onDesignChange = { update { copy(buttonDesign = it) } }
+            )
+
+            InjectionReviewCard(injectionPlan)
 
             SplashScreenCard(
                 enabled = editState.splashEnabled,

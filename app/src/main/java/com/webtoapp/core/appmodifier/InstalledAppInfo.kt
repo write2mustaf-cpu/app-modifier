@@ -54,7 +54,11 @@ data class AppModifyConfig(
 
     val floatingButtonEnabled: Boolean = false,
     val floatingButtonSizeDp: Int = 52,
-    val floatingButtonOpacity: Int = 90
+    val floatingButtonOpacity: Int = 90,
+
+    val targetActivities: List<String> = emptyList(),
+    val injectAllActivities: Boolean = false,
+    val buttonDesign: ButtonDesign = ButtonDesign()
 )
 
 sealed class AppModifyResult {
