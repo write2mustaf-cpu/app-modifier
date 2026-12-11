@@ -42,6 +42,7 @@ class JavaDecompiler {
     }
 
     private fun obtain(input: File): JadxDecompiler {
+        DesktopJvmProperties.apply()
         val current = cached
         if (current != null && cachedFile == input) return current
         close()
@@ -49,6 +50,7 @@ class JavaDecompiler {
             setInputFile(input)
             isShowInconsistentCode = false
             isUseImports = true
+            isSkipResources = true
         }
         val decompiler = JadxDecompiler(args)
         decompiler.load()
