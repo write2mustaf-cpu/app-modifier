@@ -38,6 +38,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.ProgressIndicatorDefaults
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
@@ -72,6 +73,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
 import com.webtoapp.core.apkbuilder.ApkInstaller
 import com.webtoapp.core.appmodifier.AppCloner
+import com.webtoapp.core.appmodifier.ModifierPresetCodec
 import com.webtoapp.core.appmodifier.ModifyPreflight
 import com.webtoapp.core.appmodifier.PreflightCode
 import com.webtoapp.core.appmodifier.PreflightIssue
@@ -751,6 +753,53 @@ private fun AppModifyContent(
             }
         }
     }
+    var presetStatus by remember { mutableStateOf<String?>(null) }
+
+    val presetExportLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/json")
+    ) { uri ->
+        uri?.let {
+            scope.launch {
+                presetStatus = try {
+                    val text = ModifierPresetCodec.encode(editState.toConfig(app))
+                    withContext(Dispatchers.IO) {
+                        context.contentResolver.openOutputStream(it)?.use { stream ->
+                            stream.write(text.toByteArray(Charsets.UTF_8))
+                        } ?: error("stream")
+                    }
+                    StringsF.presetExported
+                } catch (error: Exception) {
+                    StringsF.presetExportFailed
+                }
+            }
+        }
+    }
+
+    val presetImportLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        uri?.let {
+            scope.launch {
+                presetStatus = try {
+                    val text = withContext(Dispatchers.IO) {
+                        context.contentResolver.openInputStream(it)?.use { stream ->
+                            stream.readBytes().toString(Charsets.UTF_8)
+                        }
+                    }
+                    val preset = text?.let { payload -> ModifierPresetCodec.decode(payload) }
+                    if (preset == null) {
+                        StringsF.presetInvalid
+                    } else {
+                        update { applyPreset(preset) }
+                        StringsF.presetImported
+                    }
+                } catch (error: Exception) {
+                    StringsF.presetInvalid
+                }
+            }
+        }
+    }
+
     val splashLogoPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent()
     ) { uri ->
@@ -980,12 +1029,57 @@ private fun AppModifyContent(
                 }
             )
 
+            ModifierPresetCard(
+                onExport = { presetExportLauncher.launch("app-modifier-preset.json") },
+                onImport = { presetImportLauncher.launch(arrayOf("application/json", "text/plain", "*/*")) },
+                status = presetStatus
+            )
+
             ModifyReviewCard(issues = preflightIssues)
 
             WtaStatusBanner(
                 message = Strings.cloneInstallWarning,
                 tone = WtaStatusTone.Warning
             )
+        }
+    }
+}
+
+@Composable
+private fun ModifierPresetCard(
+    onExport: () -> Unit,
+    onImport: () -> Unit,
+    status: String?
+) {
+    WtaCard(tone = WtaCardTone.Surface, contentPadding = PaddingValues(16.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                StringsF.presetTitle,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.primary
+            )
+            if (LocalShowDescriptions.current) {
+                Text(
+                    StringsF.presetHint,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = onExport, modifier = Modifier.weight(1f)) {
+                    Text(StringsF.presetExport)
+                }
+                OutlinedButton(onClick = onImport, modifier = Modifier.weight(1f)) {
+                    Text(StringsF.presetImport)
+                }
+            }
+            if (status != null) {
+                Text(
+                    status,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
         }
     }
 }

@@ -340,6 +340,110 @@ object StringsF {
         AppLanguage.KOREAN -> "활성화 후 이 일수만큼 동작하고 이후 새 코드를 요구합니다. 0 = 영구"
     }
 
+    val presetTitle: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "配置预设"
+        AppLanguage.ENGLISH -> "Configuration preset"
+        AppLanguage.ARABIC -> "قالب الإعدادات"
+        AppLanguage.PORTUGUESE -> "Predefinição de configuração"
+        AppLanguage.SPANISH -> "Preajuste de configuración"
+        AppLanguage.FRENCH -> "Préréglage de configuration"
+        AppLanguage.GERMAN -> "Konfigurationsvorlage"
+        AppLanguage.RUSSIAN -> "Шаблон настроек"
+        AppLanguage.JAPANESE -> "設定プリセット"
+        AppLanguage.KOREAN -> "설정 프리셋"
+    }
+
+    val presetHint: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "导出当前设置（激活、公告、启动画面）为文件，在另一个应用或设备上导入。图片和视频文件不包含在内。"
+        AppLanguage.ENGLISH -> "Export the current settings (activation, announcement, splash) to a file and import them in another app or device. Image and video files are not included."
+        AppLanguage.ARABIC -> "صدّر الإعدادات الحالية (التفعيل، الإعلان، شاشة البداية) إلى ملف واستوردها في تطبيق أو جهاز آخر. لا تُضمَّن ملفات الصور والفيديو."
+        AppLanguage.PORTUGUESE -> "Exporte as configurações atuais (ativação, anúncio, tela inicial) para um arquivo e importe em outro app ou dispositivo. Imagens e vídeos não são incluídos."
+        AppLanguage.SPANISH -> "Exporta los ajustes actuales (activación, anuncio, pantalla de inicio) a un archivo e impórtalos en otra app o dispositivo. Las imágenes y videos no se incluyen."
+        AppLanguage.FRENCH -> "Exportez les réglages actuels (activation, annonce, écran de démarrage) dans un fichier et importez-les dans une autre app ou un autre appareil. Les images et vidéos ne sont pas incluses."
+        AppLanguage.GERMAN -> "Exportiere die aktuellen Einstellungen (Aktivierung, Ankündigung, Startbildschirm) in eine Datei und importiere sie in einer anderen App oder auf einem anderen Gerät. Bilder und Videos sind nicht enthalten."
+        AppLanguage.RUSSIAN -> "Экспортируйте текущие настройки (активация, объявление, заставка) в файл и импортируйте их в другом приложении или на другом устройстве. Изображения и видео не включаются."
+        AppLanguage.JAPANESE -> "現在の設定（アクティベーション、お知らせ、スプラッシュ）をファイルに書き出し、別のアプリや端末で読み込みます。画像と動画は含まれません。"
+        AppLanguage.KOREAN -> "현재 설정(활성화, 공지, 스플래시)을 파일로 내보내 다른 앱이나 기기에서 불러옵니다. 이미지와 동영상은 포함되지 않습니다."
+    }
+
+    val presetExport: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "导出设置"
+        AppLanguage.ENGLISH -> "Export settings"
+        AppLanguage.ARABIC -> "تصدير الإعدادات"
+        AppLanguage.PORTUGUESE -> "Exportar configurações"
+        AppLanguage.SPANISH -> "Exportar ajustes"
+        AppLanguage.FRENCH -> "Exporter les réglages"
+        AppLanguage.GERMAN -> "Einstellungen exportieren"
+        AppLanguage.RUSSIAN -> "Экспорт настроек"
+        AppLanguage.JAPANESE -> "設定を書き出す"
+        AppLanguage.KOREAN -> "설정 내보내기"
+    }
+
+    val presetImport: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "导入设置"
+        AppLanguage.ENGLISH -> "Import settings"
+        AppLanguage.ARABIC -> "استيراد الإعدادات"
+        AppLanguage.PORTUGUESE -> "Importar configurações"
+        AppLanguage.SPANISH -> "Importar ajustes"
+        AppLanguage.FRENCH -> "Importer les réglages"
+        AppLanguage.GERMAN -> "Einstellungen importieren"
+        AppLanguage.RUSSIAN -> "Импорт настроек"
+        AppLanguage.JAPANESE -> "設定を読み込む"
+        AppLanguage.KOREAN -> "설정 가져오기"
+    }
+
+    val presetExported: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "文件已导出。"
+        AppLanguage.ENGLISH -> "The file was exported."
+        AppLanguage.ARABIC -> "تم تصدير الملف."
+        AppLanguage.PORTUGUESE -> "Arquivo exportado."
+        AppLanguage.SPANISH -> "Archivo exportado."
+        AppLanguage.FRENCH -> "Fichier exporté."
+        AppLanguage.GERMAN -> "Datei exportiert."
+        AppLanguage.RUSSIAN -> "Файл экспортирован."
+        AppLanguage.JAPANESE -> "ファイルを書き出しました。"
+        AppLanguage.KOREAN -> "파일을 내보냈습니다."
+    }
+
+    val presetExportFailed: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "无法导出文件。"
+        AppLanguage.ENGLISH -> "Could not export the file."
+        AppLanguage.ARABIC -> "تعذّر تصدير الملف."
+        AppLanguage.PORTUGUESE -> "Não foi possível exportar."
+        AppLanguage.SPANISH -> "No se pudo exportar."
+        AppLanguage.FRENCH -> "Impossible d'exporter le fichier."
+        AppLanguage.GERMAN -> "Datei konnte nicht exportiert werden."
+        AppLanguage.RUSSIAN -> "Не удалось экспортировать файл."
+        AppLanguage.JAPANESE -> "書き出しに失敗しました。"
+        AppLanguage.KOREAN -> "내보내지 못했습니다."
+    }
+
+    val presetImported: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "设置已导入。"
+        AppLanguage.ENGLISH -> "Settings imported."
+        AppLanguage.ARABIC -> "تم استيراد الإعدادات."
+        AppLanguage.PORTUGUESE -> "Configurações importadas."
+        AppLanguage.SPANISH -> "Ajustes importados."
+        AppLanguage.FRENCH -> "Réglages importés."
+        AppLanguage.GERMAN -> "Einstellungen importiert."
+        AppLanguage.RUSSIAN -> "Настройки импортированы."
+        AppLanguage.JAPANESE -> "設定を読み込みました。"
+        AppLanguage.KOREAN -> "설정을 가져왔습니다."
+    }
+
+    val presetInvalid: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "文件无效或不是设置文件。"
+        AppLanguage.ENGLISH -> "The file is not a valid settings file."
+        AppLanguage.ARABIC -> "الملف غير صالح أو ليس ملف إعدادات."
+        AppLanguage.PORTUGUESE -> "O arquivo não é um arquivo de configurações válido."
+        AppLanguage.SPANISH -> "El archivo no es un archivo de ajustes válido."
+        AppLanguage.FRENCH -> "Le fichier n'est pas un fichier de réglages valide."
+        AppLanguage.GERMAN -> "Die Datei ist keine gültige Einstellungsdatei."
+        AppLanguage.RUSSIAN -> "Файл не является корректным файлом настроек."
+        AppLanguage.JAPANESE -> "有効な設定ファイルではありません。"
+        AppLanguage.KOREAN -> "유효한 설정 파일이 아닙니다."
+    }
+
     val reviewTitle: String get() = when (Strings.lang) {
         AppLanguage.CHINESE -> "构建前检查"
         AppLanguage.ENGLISH -> "Review before build"

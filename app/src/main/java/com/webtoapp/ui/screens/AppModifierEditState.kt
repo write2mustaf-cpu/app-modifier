@@ -5,6 +5,7 @@ import androidx.compose.runtime.Stable
 import com.webtoapp.core.activation.ActivationCode
 import com.webtoapp.core.appmodifier.AppModifyConfig
 import com.webtoapp.core.appmodifier.InstalledAppInfo
+import com.webtoapp.core.appmodifier.ModifierPreset
 import com.webtoapp.data.model.ActivationDialogConfig
 import com.webtoapp.data.model.Announcement
 import com.webtoapp.data.model.SplashConfig
@@ -48,6 +49,33 @@ data class AppModifierEditState(
             activationRemoteConfig = activationRemoteConfig,
             announcementEnabled = announcementEnabled,
             announcement = announcement
+        )
+    }
+
+    fun applyPreset(preset: ModifierPreset): AppModifierEditState {
+        val keepMedia = splashConfig.type == preset.splash.type
+        return copy(
+            splashEnabled = preset.splashEnabled,
+            splashConfig = preset.splash.copy(
+                mediaPath = if (keepMedia) splashConfig.mediaPath else null,
+                logoPath = splashConfig.logoPath
+            ),
+            splashMediaUri = if (keepMedia) splashMediaUri else null,
+            activationEnabled = preset.activationEnabled,
+            activationRequireEveryTime = preset.activationRequireEveryTime,
+            activationTrialDays = preset.activationTrialDays,
+            activationValidDays = preset.activationValidDays,
+            activationCodes = preset.activationCodes,
+            activationDialogConfig = preset.activationDialog,
+            activationRemoteConfig = preset.activationRemote,
+            announcementEnabled = preset.announcementEnabled,
+            announcement = preset.announcement.copy(
+                customIconPath = announcement.customIconPath,
+                window = preset.announcement.window.copy(iconPath = announcement.window.iconPath),
+                secondWindow = preset.announcement.secondWindow?.copy(
+                    iconPath = announcement.secondWindow?.iconPath
+                )
+            )
         )
     }
 }
