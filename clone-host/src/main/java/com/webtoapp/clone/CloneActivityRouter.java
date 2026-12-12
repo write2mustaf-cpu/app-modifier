@@ -6,6 +6,7 @@ import android.content.Context;
 import android.os.Bundle;
 
 import com.webtoapp.clone.modder.FloatingButtonController;
+import com.webtoapp.clone.modder.ModderOverlayHost;
 import com.webtoapp.clone.modder.ModderSchedule;
 import com.webtoapp.clone.modder.ModderConfig;
 
@@ -132,6 +133,10 @@ public final class CloneActivityRouter {
     }
 
     private static void attach(Activity activity) {
+        if (modder != null && !ModderSchedule.isActive(modder)) {
+            ModderOverlayHost.hide();
+            return;
+        }
         if (!shouldHook(activity)) return;
         FloatingButtonController existing = controller;
         if (existing != null && existing.config() == modder

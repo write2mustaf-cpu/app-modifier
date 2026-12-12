@@ -85,6 +85,7 @@ public final class ModderDiagnostics {
         point(out, 9, "النشاط المستهدف", activityCheck(context));
         point(out, 10, "إعادة التوقيع", signingCheck(context));
         point(out, 11, "حماية التطبيق المستهدف", integrityCheck(context));
+        point(out, 12, "حالة الزر الآن", buttonStateCheck(context));
 
         out.append('\n').append("أحداث الحقن:\n");
         synchronized (EVENTS) {
@@ -97,6 +98,22 @@ public final class ModderDiagnostics {
     private static void point(StringBuilder out, int index, String title, String body) {
         out.append('[').append(index).append("] ").append(title).append('\n')
                 .append("    ").append(body.replace("\n", "\n    ")).append('\n');
+    }
+
+    private static String buttonStateCheck(Context context) {
+        ModderConfig config = CloneActivityRouter.modder();
+        if (config == null) return "لا يوجد إعداد للزر في هذه العملية";
+        Activity activity = CloneActivityRouter.currentActivity();
+        boolean inWindow = ModderSchedule.isActive(config);
+        return "مفعّل=" + config.enabled
+                + " | النطاق=" + (config.allActivities ? "كل الأنشطة" : String.valueOf(config.activities.size()))
+                + " | الجدول: " + ModderSchedule.describe(config, java.util.Calendar.getInstance())
+                + " | نافذة عائمة=" + (ModderOverlayHost.isShowing() ? "تعمل" : "لا")
+                + " | قفل=" + (config.lockPassword == null || config.lockPassword.trim().isEmpty()
+                        ? "بدون" : (ModderLock.isLocked(config) ? "مقفل" : "مفتوح لهذه الجلسة"))
+                + " | متحكم=" + (CloneActivityRouter.controller() != null ? "متصل" : "غير متصل")
+                + (inWindow ? "" : "\nالسبب المرجّح لغياب الزر: خارج نافذة الجدول الزمني")
+                + (activity == null ? "\nلا يوجد نشاط حالي مسجّل" : "");
     }
 
     private static String manifestCheck(Context context) {

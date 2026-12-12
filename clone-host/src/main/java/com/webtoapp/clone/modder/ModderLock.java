@@ -62,7 +62,7 @@ public final class ModderLock {
         }
     }
 
-    static void resetForTest() {
+    public static void resetForTest() {
         unlocked = false;
     }
 }

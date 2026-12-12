@@ -1,9 +1,12 @@
 package com.webtoapp.clone.modder;
 
 import android.app.Activity;
+import android.content.ComponentCallbacks;
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.content.res.Configuration;
 import android.graphics.PixelFormat;
+import android.util.DisplayMetrics;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
@@ -37,6 +40,7 @@ public final class ModderOverlayHost {
     private static WindowManager.LayoutParams params;
     private static ModderConfig config;
     private static Activity hostActivity;
+    private static ComponentCallbacks rotationWatch;
 
     private ModderOverlayHost() {
     }
@@ -45,7 +49,7 @@ public final class ModderOverlayHost {
         return wrapper != null;
     }
 
-    static boolean show(final Activity activity, final ModderConfig modderConfig) {
+    public static boolean show(final Activity activity, final ModderConfig modderConfig) {
         if (isShowing()) return true;
         if (activity == null || modderConfig == null) return false;
         if (!CloneOverlayService.canDraw(activity)) {
@@ -87,6 +91,8 @@ public final class ModderOverlayHost {
             params.windowAnimations = 0;
 
             windowManager.addView(wrapper, params);
+            installRotationWatch(activity);
+            reclamp();
             CloneDiagnostics.log("overlay: window added at (" + params.x + "," + params.y + ") size=" + sizePx);
             ModderDiagnostics.record("overlay window added at (" + params.x + "," + params.y + ")");
             ModderBadge.showOnce(activity, visual);
@@ -100,6 +106,70 @@ public final class ModderOverlayHost {
         }
     }
 
+    private static void installRotationWatch(Activity activity) {
+        if (rotationWatch != null) return;
+        rotationWatch = new ComponentCallbacks() {
+            @Override
+            public void onConfigurationChanged(Configuration newConfig) {
+                reclamp();
+            }
+
+            @Override
+            public void onLowMemory() {
+            }
+        };
+        try {
+            activity.getApplication().registerComponentCallbacks(rotationWatch);
+        } catch (Throwable error) {
+            CloneDiagnostics.log("overlay: rotation watch failed: " + error);
+            rotationWatch = null;
+        }
+    }
+
+    private static void removeRotationWatch() {
+        if (rotationWatch == null || hostActivity == null) {
+            rotationWatch = null;
+            return;
+        }
+        try {
+            hostActivity.getApplication().unregisterComponentCallbacks(rotationWatch);
+        } catch (Throwable ignored) {
+        }
+        rotationWatch = null;
+    }
+
+    static void moveTo(int x, int y) {
+        if (wrapper == null || params == null || windowManager == null) return;
+        try {
+            int[] bounds = screenBounds();
+            params.x = Math.max(0, Math.min(Math.max(0, bounds[0] - params.width), x));
+            params.y = Math.max(0, Math.min(Math.max(0, bounds[1] - params.height), y));
+            windowManager.updateViewLayout(wrapper, params);
+        } catch (Throwable error) {
+            CloneDiagnostics.log("overlay: move failed: " + error);
+        }
+    }
+
+    static void reclamp() {
+        if (wrapper == null || params == null) return;
+        int beforeX = params.x;
+        int beforeY = params.y;
+        moveTo(beforeX, beforeY);
+        if (params != null && (params.x != beforeX || params.y != beforeY)) {
+            CloneDiagnostics.log("overlay: reclamped to (" + params.x + "," + params.y + ")");
+        }
+    }
+
+    private static int[] screenBounds() {
+        ModderContext context = context();
+        Activity activity = context == null ? null : context.activity();
+        if (activity == null) {
+            return new int[]{params.width * 2, params.height * 2};
+        }
+        DisplayMetrics metrics = activity.getResources().getDisplayMetrics();
+        return new int[]{metrics.widthPixels, metrics.heightPixels};
+    }
+
     public static void hide() {
         if (wrapper == null) return;
         try {
@@ -110,6 +180,7 @@ public final class ModderOverlayHost {
         }
         wrapper = null;
         visual = null;
+        removeRotationWatch();
     }
 
     private static ModderContext context() {
@@ -211,15 +282,7 @@ public final class ModderOverlayHost {
                     HANDLER.removeCallbacks(longPress);
                     int x = startX + Math.round(event.getRawX() - downRawX);
                     int y = startY + Math.round(event.getRawY() - downRawY);
-                    int maxX = activity.getResources().getDisplayMetrics().widthPixels - sizePx;
-                    int maxY = activity.getResources().getDisplayMetrics().heightPixels - sizePx;
-                    params.x = Math.max(0, Math.min(maxX, x));
-                    params.y = Math.max(0, Math.min(maxY, y));
-                    try {
-                        windowManager.updateViewLayout(wrapper, params);
-                    } catch (Throwable error) {
-                        CloneDiagnostics.log("overlay: move failed: " + error);
-                    }
+                    moveTo(x, y);
                     return true;
                 }
                 case MotionEvent.ACTION_UP:
