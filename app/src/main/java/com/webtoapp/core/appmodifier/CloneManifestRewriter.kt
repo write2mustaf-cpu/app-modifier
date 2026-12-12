@@ -22,6 +22,8 @@ class CloneManifestRewriter {
         private const val ATTR_EXPORTED = 0x01010010
         private const val ATTR_TARGET_ACTIVITY = 0x01010202
         private const val ATTR_CONFIG_CHANGES = 0x0101001f
+        private const val ATTR_FOREGROUND_SERVICE_TYPE = 0x01010599
+        private const val FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION = 0x00000020
 
         private const val CONFIG_CHANGES_FLAGS = 0x40003784
 
@@ -29,6 +31,8 @@ class CloneManifestRewriter {
         private const val CLONE_OVERLAY_SERVICE = "com.webtoapp.clone.CloneOverlayService"
         private const val CLONE_PANEL_ACTIVITY = "com.webtoapp.clone.ClonePanelActivity"
         private const val CLONE_ROUTER_PROVIDER = "com.webtoapp.clone.CloneProcessProvider"
+        private const val MODDER_CAPTURE_ACTIVITY = "com.webtoapp.clone.modder.ModderCaptureActivity"
+        private const val MODDER_RECORD_SERVICE = "com.webtoapp.clone.modder.ModderRecordService"
     }
 
     data class RewriteResult(
@@ -42,7 +46,8 @@ class CloneManifestRewriter {
         newPackage: String,
         requiredPermissions: List<String> = emptyList(),
         injectFloatingOverlay: Boolean = false,
-        injectActivityRouter: Boolean = false
+        injectActivityRouter: Boolean = false,
+        injectScreenCapture: Boolean = false
     ): RewriteResult {
         return try {
             val parsed = parseAxml(axmlData) ?: return RewriteResult(axmlData, null)
@@ -55,6 +60,9 @@ class CloneManifestRewriter {
             if (injectActivityRouter) {
                 addComponent(parsed, "activity", CLONE_PANEL_ACTIVITY)
                 addProvider(parsed, CLONE_ROUTER_PROVIDER, "$newPackage.clone.router")
+            }
+            if (injectScreenCapture) {
+                addScreenCaptureComponents(parsed)
             }
 
             val expansions = findRelativeClassNames(parsed, originalPackage)
@@ -113,7 +121,15 @@ class CloneManifestRewriter {
         AppLogger.d(TAG, "Added manifest permission $permission")
     }
 
-    private fun addComponent(parsed: ParsedAxml, tag: String, className: String) {
+    private fun addComponent(
+        parsed: ParsedAxml,
+        tag: String,
+        className: String,
+        typedAttributeIndex: Int = -1,
+        typedAttributeType: Int = 0,
+        typedAttributeData: Int = 0,
+        exported: Boolean = true
+    ) {
         val resourceMap = parsed.resourceMap ?: return
         val nameAttrIndex = resourceMap.indexOf(ATTR_NAME)
         val exportedAttrIndex = resourceMap.indexOf(ATTR_EXPORTED)
@@ -136,12 +152,66 @@ class CloneManifestRewriter {
             appEndIndex,
             listOf(
                 buildComponentStartElement(
-                    androidNsIndex, tagIndex, nameAttrIndex, classIndex, exportedAttrIndex
+                    androidNsIndex,
+                    tagIndex,
+                    nameAttrIndex,
+                    classIndex,
+                    exportedAttrIndex,
+                    typedAttributeIndex,
+                    typedAttributeType,
+                    typedAttributeData,
+                    exported
                 ),
                 buildEndElement(androidNsIndex, tagIndex)
             )
         )
         AppLogger.d(TAG, "Injected <$tag> $className")
+    }
+
+    private fun addScreenCaptureComponents(parsed: ParsedAxml) {
+        val resourceMap = parsed.resourceMap ?: return
+        val nameAttrIndex = resourceMap.indexOf(ATTR_NAME)
+        val exportedAttrIndex = resourceMap.indexOf(ATTR_EXPORTED)
+        if (nameAttrIndex < 0 || exportedAttrIndex < 0) {
+            AppLogger.e(TAG, "Missing attribute indices while injecting screen capture")
+            return
+        }
+        val typeAttrIndex = ensureAttribute(parsed, "foregroundServiceType", ATTR_FOREGROUND_SERVICE_TYPE)
+        if (typeAttrIndex < 0) {
+            AppLogger.e(TAG, "Cannot resolve foregroundServiceType; screen recording stays disabled")
+            return
+        }
+        addComponent(parsed, "activity", MODDER_CAPTURE_ACTIVITY, exported = false)
+        addComponent(
+            parsed,
+            "service",
+            MODDER_RECORD_SERVICE,
+            typedAttributeIndex = typeAttrIndex,
+            typedAttributeType = 0x10,
+            typedAttributeData = FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION,
+            exported = false
+        )
+    }
+
+    private fun ensureAttribute(parsed: ParsedAxml, name: String, resourceId: Int): Int {
+        val existing = parsed.resourceMap?.indexOf(resourceId) ?: -1
+        if (existing >= 0) return existing
+        val index = getOrAddString(parsed.stringPool, name)
+        val map = parsed.resourceMap ?: return -1
+        if (index >= map.size) {
+            val padded = map.copyOf(index + 1)
+            padded[index] = resourceId
+            parsed.resourceMap = padded
+            return index
+        }
+        if (map[index] == 0) {
+            val updated = map.copyOf()
+            updated[index] = resourceId
+            parsed.resourceMap = updated
+            return index
+        }
+        AppLogger.e(TAG, "Attribute $name already maps to a different resource id")
+        return -1
     }
 
     private fun hasComponent(
@@ -261,11 +331,17 @@ class CloneManifestRewriter {
         elementNameIndex: Int,
         nameAttrIndex: Int,
         nameValueIndex: Int,
-        exportedAttrIndex: Int
+        exportedAttrIndex: Int,
+        typedAttributeIndex: Int = -1,
+        typedAttributeType: Int = 0,
+        typedAttributeData: Int = 0,
+        exported: Boolean = true
     ): Chunk {
+        val withTyped = typedAttributeIndex >= 0 && typedAttributeIndex > exportedAttrIndex
+        val attrCount = if (withTyped) 3 else 2
         val attrSize = 20
         val headerSize = 16
-        val chunkSize = 36 + attrSize * 2
+        val chunkSize = 36 + attrSize * attrCount
 
         val buffer = ByteBuffer.allocate(chunkSize).order(ByteOrder.LITTLE_ENDIAN)
 
@@ -278,7 +354,7 @@ class CloneManifestRewriter {
         buffer.putInt(elementNameIndex)
         buffer.putShort(20.toShort())
         buffer.putShort(attrSize.toShort())
-        buffer.putShort(2.toShort())
+        buffer.putShort(attrCount.toShort())
         buffer.putShort(0)
         buffer.putShort(0)
         buffer.putShort(0)
@@ -297,7 +373,17 @@ class CloneManifestRewriter {
         buffer.putShort(8)
         buffer.put(0)
         buffer.put(0x12)
-        buffer.putInt(-1)
+        buffer.putInt(if (exported) -1 else 0)
+
+        if (withTyped) {
+            buffer.putInt(androidNsIndex)
+            buffer.putInt(typedAttributeIndex)
+            buffer.putInt(-1)
+            buffer.putShort(8)
+            buffer.put(0)
+            buffer.put(typedAttributeType.toByte())
+            buffer.putInt(typedAttributeData)
+        }
 
         return Chunk(CHUNK_START_ELEMENT, 0, chunkSize, buffer.array())
     }

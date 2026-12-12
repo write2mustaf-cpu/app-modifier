@@ -23,7 +23,7 @@ enum class ActionType(val id: String, val needsValue: Boolean, val valueHint: St
     TOGGLE_FULLSCREEN("toggleFullscreen", false, ""),
     TIMER("timer", false, ""),
     SCREENSHOT("screenshot", false, ""),
-    SCREEN_RECORD("screenRecord", false, ""),
+    SCREEN_RECORD("screenRecord", true, "120s"),
     COPY_TEXT("copyText", true, ""),
     BRIGHTNESS("brightness", true, "+10"),
     VOLUME("volume", true, "+10"),
@@ -79,6 +79,10 @@ data class ModderSpec(
 ) {
 
     val canAddMenuItem: Boolean get() = menu.size < MAX_MENU_ITEMS
+
+    val needsScreenCapture: Boolean
+        get() = events.values.any { chain -> chain.any { it.type == ActionType.SCREEN_RECORD } } ||
+            menu.any { it.action.type == ActionType.SCREEN_RECORD }
 
     fun withMenuItem(item: MenuItemSpec): ModderSpec =
         if (canAddMenuItem) copy(menu = menu + item) else this

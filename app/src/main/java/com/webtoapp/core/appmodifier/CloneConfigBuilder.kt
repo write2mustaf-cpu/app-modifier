@@ -126,6 +126,10 @@ object CloneConfigBuilder {
         if (needsOverlayWindow(config)) {
             permissions.add("android.permission.SYSTEM_ALERT_WINDOW")
         }
+        if (needsScreenCapture(config)) {
+            permissions.add("android.permission.FOREGROUND_SERVICE")
+            permissions.add("android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION")
+        }
         return permissions
     }
 
@@ -482,6 +486,9 @@ object CloneConfigBuilder {
 
     fun needsActivityRouter(config: AppModifyConfig): Boolean =
         injectionTargets(config).isNotEmpty() || config.injectAllActivities
+
+    fun needsScreenCapture(config: AppModifyConfig): Boolean =
+        config.floatingButtonEnabled && config.modder.normalized().needsScreenCapture
 
     fun needsOverlayWindow(config: AppModifyConfig): Boolean =
         config.floatingButtonEnabled && config.announcementEnabled && !needsActivityRouter(config)

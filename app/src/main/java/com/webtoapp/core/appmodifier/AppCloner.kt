@@ -240,6 +240,7 @@ class AppCloner(private val context: Context) {
                 injectButtonIconPath = CloneConfigBuilder.buttonIconPath(config),
                 injectModderJson = CloneConfigBuilder.modderJson(config),
                 injectActivityRouter = hasModifications && CloneConfigBuilder.needsActivityRouter(config),
+                injectScreenCapture = hasModifications && CloneConfigBuilder.needsScreenCapture(config),
                 injectSplashLogoPath = splashLogoPath,
                 injectButtonPayloads = CloneConfigBuilder.buttonHtmlAssets(config),
                 injectSecrets = secretsPlan,
@@ -374,6 +375,7 @@ class AppCloner(private val context: Context) {
         injectSecrets: CloneSecretsPlan? = null,
         configFloatingOverlay: Boolean = false,
         injectActivityRouter: Boolean = false,
+        injectScreenCapture: Boolean = false,
         useManifestRewriter: Boolean = false,
         onProgress: (Int) -> Unit = {}
     ) {
@@ -422,7 +424,8 @@ class AppCloner(private val context: Context) {
                                         newPackageName,
                                         injectPermissions,
                                         injectFloatingOverlay = configFloatingOverlay,
-                                        injectActivityRouter = injectActivityRouter
+                                        injectActivityRouter = injectActivityRouter,
+                                        injectScreenCapture = injectScreenCapture
                                     )
                                     modifiedData = rewriteResult.axmlData
                                     originalLauncherActivity = rewriteResult.originalLauncherActivity

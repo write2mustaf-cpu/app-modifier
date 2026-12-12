@@ -139,4 +139,49 @@ class ModderExportWiringTest {
         assertTrue(runtime.menu.isEmpty())
         assertFalse(runtime.hasActions())
     }
+
+    @Test
+    fun screenCaptureIsRequestedOnlyWhenAnActionRecordsTheScreen() {
+        assertFalse(CloneConfigBuilder.needsScreenCapture(config()))
+        assertFalse(
+            "a disabled button injects nothing",
+            CloneConfigBuilder.needsScreenCapture(
+                config(
+                    ModderSpec(
+                        events = mapOf(
+                            GestureEvent.TAP to listOf(ActionSpec(ActionType.SCREEN_RECORD))
+                        )
+                    )
+                ).copy(floatingButtonEnabled = false)
+            )
+        )
+
+        val recording = config(
+            ModderSpec(
+                events = mapOf(
+                    GestureEvent.TAP to listOf(ActionSpec(ActionType.SCREEN_RECORD))
+                )
+            )
+        )
+        assertTrue(CloneConfigBuilder.needsScreenCapture(recording))
+        assertTrue(CloneConfigBuilder.requiredPermissions(recording).contains("android.permission.FOREGROUND_SERVICE"))
+        assertTrue(
+            CloneConfigBuilder.requiredPermissions(recording)
+                .contains("android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION")
+        )
+        assertFalse(
+            "clones that never record must not gain foreground-service permissions",
+            CloneConfigBuilder.requiredPermissions(config()).contains("android.permission.FOREGROUND_SERVICE")
+        )
+    }
+
+    @Test
+    fun theMenuCanAlsoAskForScreenCapture() {
+        val spec = ModderSpec(
+            menu = listOf(MenuItemSpec("Record", ActionSpec(ActionType.SCREEN_RECORD)))
+        )
+
+        assertTrue(spec.needsScreenCapture)
+        assertFalse(ModderSpec().needsScreenCapture)
+    }
 }

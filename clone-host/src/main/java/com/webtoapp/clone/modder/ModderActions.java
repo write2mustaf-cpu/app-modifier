@@ -220,8 +220,34 @@ public final class ModderActions {
 
         @Override
         public void execute(ModderContext context, String value) {
-            context.log("screen recording requested but MediaProjection consent is unavailable");
-            context.toast("تسجيل الشاشة يحتاج موافقة النظام (MediaProjection)");
+            if (ModderRecorder.isRecording()) {
+                ModderRecorder.stop();
+                return;
+            }
+            Activity activity = context.activity();
+            try {
+                Intent intent = new Intent(activity, ModderCaptureActivity.class);
+                intent.putExtra(ModderCaptureActivity.EXTRA_SECONDS, seconds(value));
+                activity.startActivity(intent);
+            } catch (Exception error) {
+                context.log("screen capture unavailable: " + error);
+                context.toast("تسجيل الشاشة غير مضمّن في هذه النسخة");
+            }
+        }
+
+        private static int seconds(String value) {
+            String text = value == null ? "" : value.trim();
+            StringBuilder digits = new StringBuilder();
+            for (int i = 0; i < text.length(); i++) {
+                char c = text.charAt(i);
+                if (Character.isDigit(c)) digits.append(c);
+            }
+            if (digits.length() == 0) return 120;
+            try {
+                return Math.max(5, Math.min(600, Integer.parseInt(digits.toString())));
+            } catch (NumberFormatException error) {
+                return 120;
+            }
         }
     }
 

@@ -91,7 +91,8 @@ class CloneManifestRewriterTest {
         val attributes: Map<String, String>,
         val children: List<Element>,
         val attributeIds: Set<Int> = emptySet(),
-        val attributeIdOrder: List<Int> = emptyList()
+        val attributeIdOrder: List<Int> = emptyList(),
+        val typedValues: Map<String, Pair<Int, Int>> = emptyMap()
     )
 
     private class ManifestReader(private val data: ByteArray) {
@@ -202,6 +203,7 @@ class CloneManifestRewriterTest {
                     val attributes = mutableMapOf<String, String>()
                     val attributeIds = mutableSetOf<Int>()
                     val attributeIdOrder = mutableListOf<Int>()
+                    val typedValues = mutableMapOf<String, Pair<Int, Int>>()
                     for (index in 0 until attributeCount) {
                         val offset = cursor + 16 + attributeStart + index * attributeSize
                         val nameIndex = readInt(offset + 4)
@@ -218,9 +220,11 @@ class CloneManifestRewriterTest {
                         val valueData = readInt(offset + 16)
                         if (attributeName != null && valueType == 0x03) {
                             attributes[attributeName] = strings[valueData]
+                        } else if (attributeName != null) {
+                            typedValues[attributeName] = valueType to valueData
                         }
                     }
-                    pending.add(PendingElement(name, attributes, attributeIds, attributeIdOrder))
+                    pending.add(PendingElement(name, attributes, attributeIds, attributeIdOrder, typedValues))
                     stack.add(mutableListOf())
                 } else if (type == 0x0103 && pending.isNotEmpty()) {
                     val pendingElement = pending.removeAt(pending.size - 1)
@@ -230,7 +234,8 @@ class CloneManifestRewriterTest {
                         pendingElement.attributes,
                         children,
                         pendingElement.attributeIds,
-                        pendingElement.attributeIdOrder
+                        pendingElement.attributeIdOrder,
+                        pendingElement.typedValues
                     )
                     if (stack.isEmpty()) roots.add(element) else stack.last().add(element)
                 }
@@ -243,7 +248,8 @@ class CloneManifestRewriterTest {
             val name: String,
             val attributes: MutableMap<String, String>,
             val attributeIds: MutableSet<Int>,
-            val attributeIdOrder: MutableList<Int>
+            val attributeIdOrder: MutableList<Int>,
+            val typedValues: MutableMap<String, Pair<Int, Int>>
         )
 
         private fun readShort(offset: Int): Int =
@@ -258,6 +264,8 @@ class CloneManifestRewriterTest {
 
     private companion object {
         const val ACTION_MAIN = "android.intent.action.MAIN"
+        const val CAPTURE_ACTIVITY = "com.webtoapp.clone.modder.ModderCaptureActivity"
+        const val CAPTURE_SERVICE = "com.webtoapp.clone.modder.ModderRecordService"
         const val CATEGORY_LAUNCHER = "android.intent.category.LAUNCHER"
         val ANDROID_ATTRIBUTES = mapOf(
             0x01010001 to "label",
@@ -266,8 +274,71 @@ class CloneManifestRewriterTest {
             0x01010000 to "theme",
             0x01010010 to "exported",
             0x01010018 to "authorities",
-            0x01010202 to "targetActivity"
+            0x01010202 to "targetActivity",
+            0x0101001f to "configChanges",
+            0x01010599 to "foregroundServiceType"
         )
+    }
+
+    @Test
+    fun screenCaptureIsNotDeclaredUnlessTheSpecAsksForIt() {
+        val manifest = ManifestReader(rewrite(sourceManifest, "com.webtoapp.appmodifier").axmlData)
+
+        assertTrue(
+            "screen capture components must stay out of clones that never record",
+            manifest.elements("service").none { it.attributes["name"] == CAPTURE_SERVICE }
+        )
+        assertTrue(
+            manifest.elements("activity").none { it.attributes["name"] == CAPTURE_ACTIVITY }
+        )
+    }
+
+    @Test
+    fun screenCaptureDeclaresTheConsentActivityAndTheRecordingService() {
+        val manifest = ManifestReader(
+            CloneManifestRewriter().rewrite(
+                sourceManifest,
+                "com.webtoapp.appmodifier",
+                "com.webtoapp.appmodifier.clone1",
+                injectScreenCapture = true
+            ).axmlData
+        )
+
+        val activity = manifest.elements("activity").single { it.attributes["name"] == CAPTURE_ACTIVITY }
+        val service = manifest.elements("service").single { it.attributes["name"] == CAPTURE_SERVICE }
+
+        assertEquals(
+            "another app must not be able to open the consent screen",
+            0x12 to 0,
+            activity.typedValues["exported"]
+        )
+        assertEquals(
+            "another app must not be able to start the recorder",
+            0x12 to 0,
+            service.typedValues["exported"]
+        )
+        assertEquals(0x10 to 0x20, service.typedValues["foregroundServiceType"])
+    }
+
+    @Test
+    fun injectedAttributesKeepResourceIdsAscending() {
+        val manifest = ManifestReader(
+            CloneManifestRewriter().rewrite(
+                sourceManifest,
+                "com.webtoapp.appmodifier",
+                "com.webtoapp.appmodifier.clone1",
+                injectScreenCapture = true
+            ).axmlData
+        )
+
+        val service = manifest.elements("service").single { it.attributes["name"] == CAPTURE_SERVICE }
+
+        assertEquals(
+            "PackageParser rejects a manifest whose attributes are out of resource-id order: ${service.attributeIdOrder}",
+            service.attributeIdOrder.sorted(),
+            service.attributeIdOrder
+        )
+        assertEquals(3, service.attributeIdOrder.size)
     }
 
     @Test
