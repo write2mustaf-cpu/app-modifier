@@ -28,6 +28,12 @@ object CloneConfigBuilder {
         root.addProperty("enabled", config.floatingButtonEnabled)
         root.addProperty("allActivities", injectsEverywhere(config))
         root.addProperty("lockPassword", spec.lockPassword)
+        val schedule = JsonObject()
+        schedule.addProperty("enabled", spec.schedule.enabled)
+        schedule.addProperty("startHour", spec.schedule.startHour)
+        schedule.addProperty("endHour", spec.schedule.endHour)
+        schedule.addProperty("daysMask", spec.schedule.days.mask)
+        root.add("schedule", schedule)
         root.addProperty("targetPackage", config.originalApp.packageName)
 
         val targets = JsonArray()
@@ -45,6 +51,7 @@ object CloneConfigBuilder {
         behavior.addProperty("rememberPosition", spec.behavior.rememberPosition)
         behavior.addProperty("gestureToggle", spec.behavior.gestureToggle)
         behavior.addProperty("reappearOnResume", spec.behavior.reappearOnResume)
+        behavior.addProperty("hideOnKeyboard", spec.behavior.hideOnKeyboard)
         root.add("behavior", behavior)
 
         val button = JsonObject()

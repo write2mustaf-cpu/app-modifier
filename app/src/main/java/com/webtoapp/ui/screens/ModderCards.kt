@@ -53,6 +53,7 @@ import androidx.compose.ui.window.Dialog
 import com.webtoapp.core.appmodifier.ActionSpec
 import com.webtoapp.core.appmodifier.ActionType
 import com.webtoapp.core.appmodifier.ButtonBehavior
+import com.webtoapp.core.appmodifier.ButtonDayGroup
 import com.webtoapp.core.appmodifier.ButtonDesign
 import com.webtoapp.core.appmodifier.ButtonMode
 import com.webtoapp.core.appmodifier.ButtonShape
@@ -60,6 +61,8 @@ import com.webtoapp.core.appmodifier.GestureEvent
 import com.webtoapp.core.appmodifier.MenuItemSpec
 import com.webtoapp.core.appmodifier.ModderSpec
 import com.webtoapp.core.i18n.Strings
+import com.webtoapp.ui.animation.CardCollapseTransition
+import com.webtoapp.ui.animation.CardExpandTransition
 import com.webtoapp.ui.components.NumericField
 import com.webtoapp.ui.components.PremiumTextField
 import com.webtoapp.ui.design.WtaCard
@@ -152,6 +155,81 @@ fun ButtonBehaviorCard(
                     checked = behavior.reappearOnResume,
                     onCheckedChange = { onChange(behavior.copy(reappearOnResume = it)) }
                 )
+                WtaToggleRow(
+                    title = Strings.appModderHideOnKeyboard,
+                    checked = behavior.hideOnKeyboard,
+                    subtitle = Strings.appModderHideOnKeyboardHint.ifDescriptionsShown(),
+                    onCheckedChange = { onChange(behavior.copy(hideOnKeyboard = it)) }
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun ButtonScheduleCard(
+    spec: ModderSpec,
+    enabled: Boolean,
+    onChange: (ModderSpec) -> Unit
+) {
+    val schedule = spec.schedule
+    WtaSettingCard {
+        Column(
+            modifier = Modifier.padding(
+                horizontal = WtaSpacing.RowHorizontal,
+                vertical = WtaSpacing.ContentGap
+            ),
+            verticalArrangement = Arrangement.spacedBy(WtaSpacing.ContentGap)
+        ) {
+            WtaToggleRow(
+                title = Strings.appModderScheduleTitle,
+                checked = schedule.enabled,
+                enabled = enabled,
+                subtitle = Strings.appModderScheduleHint.ifDescriptionsShown(),
+                onCheckedChange = { onChange(spec.copy(schedule = schedule.copy(enabled = it))) }
+            )
+            AnimatedVisibility(
+                visible = schedule.enabled,
+                enter = CardExpandTransition,
+                exit = CardCollapseTransition
+            ) {
+                Column(
+                    modifier = Modifier.padding(
+                        horizontal = WtaSpacing.RowHorizontal,
+                        vertical = WtaSpacing.ContentGap
+                    ),
+                    verticalArrangement = Arrangement.spacedBy(WtaSpacing.ContentGap)
+                ) {
+                    NumericField(
+                        label = Strings.appModderScheduleStart,
+                        value = schedule.startHour,
+                        enabled = enabled,
+                        onChange = { onChange(spec.copy(schedule = schedule.copy(startHour = it.coerceIn(0, 23)))) }
+                    )
+                    NumericField(
+                        label = Strings.appModderScheduleEnd,
+                        value = schedule.endHour,
+                        enabled = enabled,
+                        onChange = { onChange(spec.copy(schedule = schedule.copy(endHour = it.coerceIn(0, 23)))) }
+                    )
+                    Text(
+                        text = Strings.appModderScheduleDays,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    WtaSegmentedRow(
+                        options = listOf(
+                            Strings.appModderDaysAll,
+                            Strings.appModderDaysWeek,
+                            Strings.appModderDaysWeekend
+                        ),
+                        selectedIndex = ButtonDayGroup.entries.indexOf(schedule.days).coerceAtLeast(0),
+                        onSelect = { index ->
+                            val group = ButtonDayGroup.entries.getOrElse(index) { ButtonDayGroup.ALL }
+                            onChange(spec.copy(schedule = schedule.copy(days = group)))
+                        }
+                    )
+                }
             }
         }
     }

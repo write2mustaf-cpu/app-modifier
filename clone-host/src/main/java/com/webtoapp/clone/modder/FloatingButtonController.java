@@ -1,9 +1,12 @@
 package com.webtoapp.clone.modder;
 
 import android.app.Activity;
+import android.graphics.Rect;
 import android.os.Handler;
 import android.os.Looper;
+import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewTreeObserver;
 import android.widget.Toast;
 
 import com.webtoapp.clone.CloneDiagnostics;
@@ -30,6 +33,8 @@ public final class FloatingButtonController {
     private boolean hiddenByUser;
     private int attachAttempts;
     private boolean decorFallback;
+    private ViewTreeObserver.OnGlobalLayoutListener keyboardListener;
+    private boolean keyboardShown;
 
     public FloatingButtonController(Activity activity, ModderConfig config) {
         this.activity = activity;
@@ -105,11 +110,49 @@ public final class FloatingButtonController {
             ModderDiagnostics.markAttached(activity, root, view);
             ModderBadge.showOnce(activity, view);
             ModderOverlayHost.hide();
+            installKeyboardWatch(root);
         } catch (Throwable error) {
             CloneDiagnostics.log("inject: attach failed on " + activity.getClass().getName() + ": " + error);
             ModderDiagnostics.markFailure("attach: " + error);
             retryAttach();
         }
+    }
+
+    private void installKeyboardWatch(final View root) {
+        if (!config.hideOnKeyboard) return;
+        try {
+            final ViewTreeObserver observer = root.getViewTreeObserver();
+            keyboardListener = new ViewTreeObserver.OnGlobalLayoutListener() {
+                private final Rect frame = new Rect();
+
+                @Override
+                public void onGlobalLayout() {
+                    if (button == null) return;
+                    root.getWindowVisibleDisplayFrame(frame);
+                    int hidden = root.getRootView().getHeight() - frame.bottom;
+                    boolean typing = hidden > root.getRootView().getHeight() * 0.15f;
+                    if (typing == keyboardShown) return;
+                    keyboardShown = typing;
+                    CloneDiagnostics.log("inject: keyboard " + (typing ? "shown" : "hidden"));
+                    button.setAlpha(typing ? 0.12f : 1f);
+                    button.setClickable(!typing);
+                }
+            };
+            observer.addOnGlobalLayoutListener(keyboardListener);
+        } catch (Throwable error) {
+            CloneDiagnostics.log("inject: keyboard watch failed: " + error);
+        }
+    }
+
+    private void removeKeyboardWatch(View root) {
+        if (keyboardListener == null) return;
+        try {
+            ViewTreeObserver observer = root.getViewTreeObserver();
+            if (observer.isAlive()) observer.removeOnGlobalLayoutListener(keyboardListener);
+        } catch (Throwable ignored) {
+        }
+        keyboardListener = null;
+        keyboardShown = false;
     }
 
     private ViewGroup resolveRoot() {
@@ -255,6 +298,8 @@ public final class FloatingButtonController {
 
     public void detach() {
         handler.removeCallbacksAndMessages(null);
+        ViewGroup attachedRoot = button == null ? null : (ViewGroup) button.getParent();
+        if (attachedRoot != null) removeKeyboardWatch(attachedRoot);
         ModderMenuView.dismissAll();
         InfoPanelView.dismiss();
         TimerOverlay.dismiss();

@@ -348,6 +348,12 @@ object ModifierPresetCodec {
         val normalized = spec.normalized()
         val json = JsonObject()
         json.addProperty("lockPassword", normalized.lockPassword)
+        val schedule = JsonObject()
+        schedule.addProperty("enabled", normalized.schedule.enabled)
+        schedule.addProperty("startHour", normalized.schedule.startHour)
+        schedule.addProperty("endHour", normalized.schedule.endHour)
+        schedule.addProperty("daysMask", normalized.schedule.days.mask)
+        json.add("schedule", schedule)
         val behavior = JsonObject()
         behavior.addProperty("mode", normalized.behavior.mode.name)
         behavior.addProperty("fixedX", normalized.behavior.fixedX)
@@ -357,6 +363,7 @@ object ModifierPresetCodec {
         behavior.addProperty("rememberPosition", normalized.behavior.rememberPosition)
         behavior.addProperty("gestureToggle", normalized.behavior.gestureToggle)
         behavior.addProperty("reappearOnResume", normalized.behavior.reappearOnResume)
+        behavior.addProperty("hideOnKeyboard", normalized.behavior.hideOnKeyboard)
         json.add("behavior", behavior)
 
         val events = JsonObject()
@@ -402,7 +409,8 @@ object ModifierPresetCodec {
             snapToEdge = behaviorJson?.get("snapToEdge")?.asBoolean ?: defaults.snapToEdge,
             rememberPosition = behaviorJson?.get("rememberPosition")?.asBoolean ?: defaults.rememberPosition,
             gestureToggle = behaviorJson?.get("gestureToggle")?.asBoolean ?: defaults.gestureToggle,
-            reappearOnResume = behaviorJson?.get("reappearOnResume")?.asBoolean ?: defaults.reappearOnResume
+            reappearOnResume = behaviorJson?.get("reappearOnResume")?.asBoolean ?: defaults.reappearOnResume,
+            hideOnKeyboard = behaviorJson?.get("hideOnKeyboard")?.asBoolean ?: defaults.hideOnKeyboard
         )
 
         val decodedEvents = mutableMapOf<GestureEvent, List<ActionSpec>>()
@@ -420,11 +428,20 @@ object ModifierPresetCodec {
         } ?: emptyList()
 
         val lockPassword = json.get("lockPassword")?.asString ?: ""
+        val scheduleJson = json.getAsJsonObject("schedule")
+        val mask = scheduleJson?.get("daysMask")?.asInt ?: 0
+        val schedule = ButtonSchedule(
+            enabled = scheduleJson?.get("enabled")?.asBoolean ?: false,
+            startHour = scheduleJson?.get("startHour")?.asInt ?: 8,
+            endHour = scheduleJson?.get("endHour")?.asInt ?: 22,
+            days = ButtonDayGroup.entries.firstOrNull { it.mask == mask } ?: ButtonDayGroup.ALL
+        )
         return ModderSpec(
             behavior = behavior,
             events = decodedEvents,
             menu = menu,
-            lockPassword = lockPassword
+            lockPassword = lockPassword,
+            schedule = schedule
         ).normalized()
     }
 

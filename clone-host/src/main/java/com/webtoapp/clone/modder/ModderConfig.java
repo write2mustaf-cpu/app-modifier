@@ -46,6 +46,10 @@ public final class ModderConfig {
     }
 
     public String lockPassword = "";
+    public boolean scheduleEnabled = false;
+    public int scheduleStartHour = 8;
+    public int scheduleEndHour = 22;
+    public int scheduleDaysMask = 0;
     public String mode = "DRAGGABLE";
     public float fixedX = 0.92f;
     public float fixedY = 0.55f;
@@ -56,6 +60,7 @@ public final class ModderConfig {
     public boolean rememberPosition = true;
     public boolean gestureToggle = true;
     public boolean reappearOnResume = true;
+    public boolean hideOnKeyboard = false;
     public boolean allActivities = false;
     public boolean enabled = false;
     public String targetPackage = "";
@@ -154,9 +159,17 @@ public final class ModderConfig {
             config.rememberPosition = behavior.optBoolean("rememberPosition", true);
             config.gestureToggle = behavior.optBoolean("gestureToggle", true);
             config.reappearOnResume = behavior.optBoolean("reappearOnResume", true);
+            config.hideOnKeyboard = behavior.optBoolean("hideOnKeyboard", false);
         }
 
         config.lockPassword = root.optString("lockPassword", "");
+        JSONObject schedule = root.optJSONObject("schedule");
+        if (schedule != null) {
+            config.scheduleEnabled = schedule.optBoolean("enabled", false);
+            config.scheduleStartHour = (int) clamp(schedule.optInt("startHour", 8), 0, 23);
+            config.scheduleEndHour = (int) clamp(schedule.optInt("endHour", 22), 0, 23);
+            config.scheduleDaysMask = schedule.optInt("daysMask", 0);
+        }
         JSONObject button = root.optJSONObject("button");
         if (button != null) {
             config.shape = button.optString("shape", "CIRCLE");

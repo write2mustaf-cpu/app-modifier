@@ -509,6 +509,136 @@ object StringsG {
         AppLanguage.KOREAN -> "주입 진단"
     }
 
+    val appModderHideOnKeyboard: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "输入时淡出按钮"
+        AppLanguage.ENGLISH -> "Fade the button while typing"
+        AppLanguage.ARABIC -> "إخفاء الزر أثناء الكتابة"
+        AppLanguage.PORTUGUESE -> "Esbater o botão ao escrever"
+        AppLanguage.SPANISH -> "Atenuar el botón al escribir"
+        AppLanguage.FRENCH -> "Estomper le bouton pendant la saisie"
+        AppLanguage.GERMAN -> "Button beim Tippen ausblenden"
+        AppLanguage.RUSSIAN -> "Скрывать кнопку при вводе"
+        AppLanguage.JAPANESE -> "入力中はボタンを薄く表示"
+        AppLanguage.KOREAN -> "입력 중 버튼 흐리게"
+    }
+
+    val appModderHideOnKeyboardHint: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "键盘弹出时按钮变为几乎透明且不可点击，收起后恢复。"
+        AppLanguage.ENGLISH -> "When the keyboard opens the button fades to nearly invisible and stops responding, then returns."
+        AppLanguage.ARABIC -> "عند ظهور لوحة المفاتيح يبهت الزر ويصبح غير قابل للنقر، ثم يعود بعد إغلاقها."
+        AppLanguage.PORTUGUESE -> "Com o teclado aberto o botão fica quase invisível e sem resposta, e volta ao fechar."
+        AppLanguage.SPANISH -> "Con el teclado abierto el botón queda casi invisible y sin respuesta, y vuelve al cerrarlo."
+        AppLanguage.FRENCH -> "Clavier ouvert, le bouton devient presque invisible et inactif, puis revient à la fermeture."
+        AppLanguage.GERMAN -> "Bei offener Tastatur wird der Button fast unsichtbar und reagiert nicht, danach kehrt er zurück."
+        AppLanguage.RUSSIAN -> "При открытой клавиатуре кнопка становится почти невидимой и не реагирует, затем возвращается."
+        AppLanguage.JAPANESE -> "キーボード表示中はボタンがほぼ透明になり反応しなくなり、閉じると戻ります。"
+        AppLanguage.KOREAN -> "키보드가 열리면 버튼이 거의 투명해지고 반응하지 않으며, 닫으면 돌아옵니다."
+    }
+
+    val appModderScheduleTitle: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "按时间显示按钮"
+        AppLanguage.ENGLISH -> "Show the button on a schedule"
+        AppLanguage.ARABIC -> "إظهار الزر وفق جدول زمني"
+        AppLanguage.PORTUGUESE -> "Mostrar o botão segundo um horário"
+        AppLanguage.SPANISH -> "Mostrar el botón según un horario"
+        AppLanguage.FRENCH -> "Afficher le bouton selon un horaire"
+        AppLanguage.GERMAN -> "Button nach Zeitplan anzeigen"
+        AppLanguage.RUSSIAN -> "Показывать кнопку по расписанию"
+        AppLanguage.JAPANESE -> "スケジュールでボタンを表示"
+        AppLanguage.KOREAN -> "일정에 따라 버튼 표시"
+    }
+
+    val appModderScheduleHint: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "在设定的小时内按钮才会出现；时段外不注入。"
+        AppLanguage.ENGLISH -> "The button only appears inside the chosen hours; outside them it is not injected."
+        AppLanguage.ARABIC -> "لا يظهر الزر إلا داخل الساعات المحددة، وخارجها لا يُحقن إطلاقًا."
+        AppLanguage.PORTUGUESE -> "O botão só aparece dentro das horas escolhidas; fora delas não é injetado."
+        AppLanguage.SPANISH -> "El botón solo aparece dentro de las horas elegidas; fuera de ellas no se inyecta."
+        AppLanguage.FRENCH -> "Le bouton n'apparaît que dans les heures choisies ; en dehors il n'est pas injecté."
+        AppLanguage.GERMAN -> "Der Button erscheint nur innerhalb der gewählten Stunden; außerhalb wird er nicht eingefügt."
+        AppLanguage.RUSSIAN -> "Кнопка появляется только в выбранные часы; вне их она не внедряется."
+        AppLanguage.JAPANESE -> "設定した時間内だけボタンが表示され、時間外は挿入されません。"
+        AppLanguage.KOREAN -> "선택한 시간 안에서만 버튼이 나타나고, 그 외에는 삽입되지 않습니다."
+    }
+
+    val appModderScheduleStart: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "开始小时 (0-23)"
+        AppLanguage.ENGLISH -> "Start hour (0-23)"
+        AppLanguage.ARABIC -> "ساعة البداية (0-23)"
+        AppLanguage.PORTUGUESE -> "Hora de início (0-23)"
+        AppLanguage.SPANISH -> "Hora de inicio (0-23)"
+        AppLanguage.FRENCH -> "Heure de début (0-23)"
+        AppLanguage.GERMAN -> "Startstunde (0-23)"
+        AppLanguage.RUSSIAN -> "Час начала (0-23)"
+        AppLanguage.JAPANESE -> "開始時刻 (0-23)"
+        AppLanguage.KOREAN -> "시작 시 (0-23)"
+    }
+
+    val appModderScheduleEnd: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "结束小时 (0-23)"
+        AppLanguage.ENGLISH -> "End hour (0-23)"
+        AppLanguage.ARABIC -> "ساعة النهاية (0-23)"
+        AppLanguage.PORTUGUESE -> "Hora de fim (0-23)"
+        AppLanguage.SPANISH -> "Hora de fin (0-23)"
+        AppLanguage.FRENCH -> "Heure de fin (0-23)"
+        AppLanguage.GERMAN -> "Endstunde (0-23)"
+        AppLanguage.RUSSIAN -> "Час окончания (0-23)"
+        AppLanguage.JAPANESE -> "終了時刻 (0-23)"
+        AppLanguage.KOREAN -> "종료 시 (0-23)"
+    }
+
+    val appModderScheduleDays: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "显示的日期"
+        AppLanguage.ENGLISH -> "Days"
+        AppLanguage.ARABIC -> "الأيام"
+        AppLanguage.PORTUGUESE -> "Dias"
+        AppLanguage.SPANISH -> "Días"
+        AppLanguage.FRENCH -> "Jours"
+        AppLanguage.GERMAN -> "Tage"
+        AppLanguage.RUSSIAN -> "Дни"
+        AppLanguage.JAPANESE -> "曜日"
+        AppLanguage.KOREAN -> "요일"
+    }
+
+    val appModderDaysAll: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "每天"
+        AppLanguage.ENGLISH -> "Every day"
+        AppLanguage.ARABIC -> "كل يوم"
+        AppLanguage.PORTUGUESE -> "Todos os dias"
+        AppLanguage.SPANISH -> "Todos los días"
+        AppLanguage.FRENCH -> "Tous les jours"
+        AppLanguage.GERMAN -> "Jeden Tag"
+        AppLanguage.RUSSIAN -> "Каждый день"
+        AppLanguage.JAPANESE -> "毎日"
+        AppLanguage.KOREAN -> "매일"
+    }
+
+    val appModderDaysWeek: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "工作日"
+        AppLanguage.ENGLISH -> "Weekdays"
+        AppLanguage.ARABIC -> "أيام العمل"
+        AppLanguage.PORTUGUESE -> "Dias úteis"
+        AppLanguage.SPANISH -> "Días laborables"
+        AppLanguage.FRENCH -> "Jours ouvrés"
+        AppLanguage.GERMAN -> "Wochentage"
+        AppLanguage.RUSSIAN -> "Будни"
+        AppLanguage.JAPANESE -> "平日"
+        AppLanguage.KOREAN -> "평일"
+    }
+
+    val appModderDaysWeekend: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "周末"
+        AppLanguage.ENGLISH -> "Weekend"
+        AppLanguage.ARABIC -> "عطلة الأسبوع"
+        AppLanguage.PORTUGUESE -> "Fim de semana"
+        AppLanguage.SPANISH -> "Fin de semana"
+        AppLanguage.FRENCH -> "Week-end"
+        AppLanguage.GERMAN -> "Wochenende"
+        AppLanguage.RUSSIAN -> "Выходные"
+        AppLanguage.JAPANESE -> "週末"
+        AppLanguage.KOREAN -> "주말"
+    }
+
     val appModderLockTitle: String get() = when (Strings.lang) {
         AppLanguage.CHINESE -> "按钮密码锁"
         AppLanguage.ENGLISH -> "Button password lock"

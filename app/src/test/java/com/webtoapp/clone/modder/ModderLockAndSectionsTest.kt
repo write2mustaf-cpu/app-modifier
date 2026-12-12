@@ -5,6 +5,7 @@ import android.widget.TextView
 import com.webtoapp.core.appmodifier.ActionSpec
 import com.webtoapp.core.appmodifier.ActionType
 import com.webtoapp.core.appmodifier.AppModifyConfig
+import com.webtoapp.core.appmodifier.ButtonBehavior
 import com.webtoapp.core.appmodifier.ButtonDesign
 import com.webtoapp.core.appmodifier.CloneConfigBuilder
 import com.webtoapp.core.appmodifier.GestureEvent
@@ -93,6 +94,23 @@ class ModderLockAndSectionsTest {
         ModderLock.guard(ModderContext(activity, config, null)) { ran = true }
 
         assertFalse("the action must not run before the password is entered", ran)
+    }
+
+    @Test
+    fun theKeyboardFadeFlagSurvivesTheExportPath() {
+        val config = model("").copy(
+            modder = ModderSpec(behavior = ButtonBehavior(hideOnKeyboard = true))
+        )
+        val parsed = ModderConfig.parse(CloneConfigBuilder.modderJson(config))!!
+
+        assertTrue(parsed.hideOnKeyboard)
+    }
+
+    @Test
+    fun theKeyboardFadeIsOffByDefault() {
+        val parsed = ModderConfig.parse(CloneConfigBuilder.modderJson(model("")))!!
+
+        assertFalse(parsed.hideOnKeyboard)
     }
 
     @Test

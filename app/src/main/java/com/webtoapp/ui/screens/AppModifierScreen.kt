@@ -1128,6 +1128,12 @@ private fun AppModifyContent(
                 onChange = { update { copy(modder = it) } }
             )
 
+            ButtonScheduleCard(
+                spec = editState.modder,
+                enabled = editState.floatingButtonEnabled,
+                onChange = { update { copy(modder = it) } }
+            )
+
             SplashScreenCard(
                 enabled = editState.splashEnabled,
                 splashConfig = editState.splashConfig,

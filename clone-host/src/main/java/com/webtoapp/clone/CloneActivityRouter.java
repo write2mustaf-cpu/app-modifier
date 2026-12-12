@@ -6,6 +6,7 @@ import android.content.Context;
 import android.os.Bundle;
 
 import com.webtoapp.clone.modder.FloatingButtonController;
+import com.webtoapp.clone.modder.ModderSchedule;
 import com.webtoapp.clone.modder.ModderConfig;
 
 import java.lang.ref.WeakReference;
@@ -103,6 +104,11 @@ public final class CloneActivityRouter {
         if (modder == null || activity == null) return false;
         if (isOwnComponent(activity)) return false;
         if (!modder.enabled) return false;
+        if (!ModderSchedule.isActive(modder)) {
+            CloneDiagnostics.log("inject: outside the button schedule, skipping "
+                    + activity.getClass().getName());
+            return false;
+        }
         boolean hooked = modder.injectsInto(activity.getClass().getName());
         if (!hooked) {
             CloneDiagnostics.log("inject: " + activity.getClass().getName() + " is outside the injection scope");

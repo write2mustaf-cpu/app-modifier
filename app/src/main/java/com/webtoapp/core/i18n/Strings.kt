@@ -1084,6 +1084,26 @@ object Strings {
 
     val appModderActDiagnose: String get() = StringsG.appModderActDiagnose
 
+    val appModderHideOnKeyboard: String get() = StringsG.appModderHideOnKeyboard
+
+    val appModderHideOnKeyboardHint: String get() = StringsG.appModderHideOnKeyboardHint
+
+    val appModderScheduleTitle: String get() = StringsG.appModderScheduleTitle
+
+    val appModderScheduleHint: String get() = StringsG.appModderScheduleHint
+
+    val appModderScheduleStart: String get() = StringsG.appModderScheduleStart
+
+    val appModderScheduleEnd: String get() = StringsG.appModderScheduleEnd
+
+    val appModderScheduleDays: String get() = StringsG.appModderScheduleDays
+
+    val appModderDaysAll: String get() = StringsG.appModderDaysAll
+
+    val appModderDaysWeek: String get() = StringsG.appModderDaysWeek
+
+    val appModderDaysWeekend: String get() = StringsG.appModderDaysWeekend
+
     val appModderLockTitle: String get() = StringsG.appModderLockTitle
 
     val appModderLockHint: String get() = StringsG.appModderLockHint

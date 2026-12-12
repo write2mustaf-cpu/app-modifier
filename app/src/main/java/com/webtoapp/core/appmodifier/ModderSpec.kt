@@ -66,7 +66,8 @@ data class ButtonBehavior(
     val snapToEdge: Boolean = true,
     val rememberPosition: Boolean = true,
     val gestureToggle: Boolean = true,
-    val reappearOnResume: Boolean = true
+    val reappearOnResume: Boolean = true,
+    val hideOnKeyboard: Boolean = false
 ) {
     fun normalized(): ButtonBehavior = copy(
         fixedX = fixedX.coerceIn(0f, 1f),
@@ -75,11 +76,40 @@ data class ButtonBehavior(
     )
 }
 
+enum class ButtonDayGroup(val mask: Int) {
+    ALL(0),
+    WEEKDAYS(0b01111100),
+    WEEKEND(0b10000010)
+}
+
+data class ButtonSchedule(
+    val enabled: Boolean = false,
+    val startHour: Int = 8,
+    val endHour: Int = 22,
+    val days: ButtonDayGroup = ButtonDayGroup.ALL
+) {
+    fun normalized(): ButtonSchedule = copy(
+        startHour = startHour.coerceIn(0, 23),
+        endHour = endHour.coerceIn(0, 23)
+    )
+
+    fun allows(dayOfWeek: Int, hourOfDay: Int): Boolean {
+        if (!enabled) return true
+        if (days.mask != 0 && (days.mask shr dayOfWeek and 1) == 0) return false
+        return if (startHour <= endHour) {
+            hourOfDay in startHour until endHour
+        } else {
+            hourOfDay >= startHour || hourOfDay < endHour
+        }
+    }
+}
+
 data class ModderSpec(
     val behavior: ButtonBehavior = ButtonBehavior(),
     val events: Map<GestureEvent, List<ActionSpec>> = emptyMap(),
     val menu: List<MenuItemSpec> = emptyList(),
-    val lockPassword: String = ""
+    val lockPassword: String = "",
+    val schedule: ButtonSchedule = ButtonSchedule()
 ) {
 
     val canAddMenuItem: Boolean get() = menu.size < MAX_MENU_ITEMS
@@ -109,7 +139,8 @@ data class ModderSpec(
             actions.filter { it.isConfigured }.map { it.copy(delayMs = it.delayMs.coerceIn(0, 5000)) }
         }.filterValues { it.isNotEmpty() },
         menu = menu.filter { it.label.isNotBlank() && it.action.isConfigured }.take(MAX_MENU_ITEMS),
-        lockPassword = lockPassword.trim().take(MAX_LOCK_PASSWORD)
+        lockPassword = lockPassword.trim().take(MAX_LOCK_PASSWORD),
+        schedule = schedule.normalized()
     )
 
     companion object {
