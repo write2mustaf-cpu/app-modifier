@@ -509,6 +509,32 @@ object StringsG {
         AppLanguage.KOREAN -> "주입 진단"
     }
 
+    val appModderActAutoClick: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "自动点击"
+        AppLanguage.ENGLISH -> "Auto clicker"
+        AppLanguage.ARABIC -> "نقر تلقائي"
+        AppLanguage.PORTUGUESE -> "Clique automático"
+        AppLanguage.SPANISH -> "Clic automático"
+        AppLanguage.FRENCH -> "Clic automatique"
+        AppLanguage.GERMAN -> "Auto-Klicker"
+        AppLanguage.RUSSIAN -> "Автокликер"
+        AppLanguage.JAPANESE -> "自動クリック"
+        AppLanguage.KOREAN -> "자동 클릭"
+    }
+
+    val appModderActLockRotation: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "锁定旋转"
+        AppLanguage.ENGLISH -> "Lock rotation"
+        AppLanguage.ARABIC -> "قفل التدوير"
+        AppLanguage.PORTUGUESE -> "Bloquear rotação"
+        AppLanguage.SPANISH -> "Bloquear rotación"
+        AppLanguage.FRENCH -> "Verrouiller la rotation"
+        AppLanguage.GERMAN -> "Rotation sperren"
+        AppLanguage.RUSSIAN -> "Блокировка поворота"
+        AppLanguage.JAPANESE -> "回転をロック"
+        AppLanguage.KOREAN -> "회전 잠금"
+    }
+
     val appModderActCopyText: String get() = when (Strings.lang) {
         AppLanguage.CHINESE -> "复制文本"
         AppLanguage.ENGLISH -> "Copy text"

@@ -32,6 +32,8 @@ public final class ModderLabels {
             case "clearCache": return "مسح الكاش";
             case "hideButton": return "إخفاء الزر";
             case "diagnose": return "تشخيص الحقن";
+            case "autoClick": return "نقر تلقائي";
+            case "lockRotation": return "قفل التدوير";
             default: return actionId;
         }
     }

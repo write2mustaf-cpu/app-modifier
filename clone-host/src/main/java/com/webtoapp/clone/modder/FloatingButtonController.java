@@ -104,6 +104,7 @@ public final class FloatingButtonController {
                     + " via " + (decorFallback ? "decor" : "content"));
             ModderDiagnostics.markAttached(activity, root, view);
             ModderBadge.showOnce(activity, view);
+            ModderOverlayHost.hide();
         } catch (Throwable error) {
             CloneDiagnostics.log("inject: attach failed on " + activity.getClass().getName() + ": " + error);
             ModderDiagnostics.markFailure("attach: " + error);
@@ -174,12 +175,17 @@ public final class FloatingButtonController {
     }
 
     public List<ModderConfig.MenuItem> menuItems() {
+        return menuItemsFor(config);
+    }
+
+    public static List<ModderConfig.MenuItem> menuItemsFor(ModderConfig source) {
         List<ModderConfig.MenuItem> items = new ArrayList<>();
-        if (!config.menu.isEmpty()) {
-            items.addAll(config.menu);
+        if (source == null) return items;
+        if (!source.menu.isEmpty()) {
+            items.addAll(source.menu);
         } else {
             for (String gesture : ModderGestures.ALL) {
-                for (ModderConfig.ActionSpec spec : config.actionsFor(gesture)) {
+                for (ModderConfig.ActionSpec spec : source.actionsFor(gesture)) {
                     if ("menu".equals(spec.type) || "none".equals(spec.type)) continue;
                     items.add(new ModderConfig.MenuItem(ModderLabels.of(spec.type), spec));
                 }
@@ -220,13 +226,17 @@ public final class FloatingButtonController {
             boolean allowed = com.webtoapp.clone.CloneOverlayService.canDraw(activity);
             CloneDiagnostics.log("inject: overlay escalation, canDrawOverlays=" + allowed);
             ModderDiagnostics.record("escalated to overlay, allowed=" + allowed);
-            if (allowed) {
-                com.webtoapp.clone.CloneOverlayService.startIfAllowed(activity);
-                Toast.makeText(activity, "تعذّر إرفاق الزر بالنافذة، فُتحت الفقاعة العائمة",
+            if (ModderOverlayHost.show(activity, config)) {
+                Toast.makeText(activity, "الزر يعمل كنافذة عائمة فوق التطبيق", Toast.LENGTH_LONG).show();
+                return;
+            }
+            if (!allowed) {
+                com.webtoapp.clone.CloneOverlayService.requestPermission(activity);
+                Toast.makeText(activity,
+                        "تعذّر إرفاق الزر بالنافذة. امنح إذن العرض فوق التطبيقات ليظهر كنافذة عائمة",
                         Toast.LENGTH_LONG).show();
             } else {
-                Toast.makeText(activity, "تعذّر إظهار الزر: لا توجد نقطة إرفاق ولا إذن العرض فوق التطبيقات",
-                        Toast.LENGTH_LONG).show();
+                Toast.makeText(activity, "تعذّر إظهار الزر في هذه الشاشة", Toast.LENGTH_LONG).show();
             }
         } catch (Throwable error) {
             CloneDiagnostics.log("inject: overlay escalation failed: " + error);

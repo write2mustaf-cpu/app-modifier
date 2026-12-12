@@ -19,6 +19,8 @@ import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
 
+import com.webtoapp.clone.CloneActivityRouter;
+
 import java.io.File;
 import java.io.FileOutputStream;
 import java.util.ArrayList;
@@ -55,6 +57,8 @@ public final class ModderActions {
         actions.add(new ClearCache());
         actions.add(new HideButton());
         actions.add(new Diagnose());
+        actions.add(new AutoClick());
+        actions.add(new LockRotation());
         return actions;
     }
 
@@ -533,6 +537,92 @@ public final class ModderActions {
                 }
             }
             return freed;
+        }
+    }
+
+    static final class AutoClick implements ModderAction {
+        private static final Handler HANDLER = new Handler(Looper.getMainLooper());
+        private static Runnable pending;
+        private static boolean running;
+
+        @Override
+        public String id() {
+            return "autoClick";
+        }
+
+        @Override
+        public void execute(final ModderContext context, String value) {
+            if (running) {
+                stop();
+                context.toast("توقف النقر التلقائي");
+                return;
+            }
+            float[] numbers = ModderMath.parsePairs(value, 4);
+            if (numbers == null) {
+                context.toast("صيغة النقر التلقائي: س,ص,الفاصل,العدد");
+                return;
+            }
+            final float ratioX = numbers[0];
+            final float ratioY = numbers[1];
+            final long interval = (long) Math.max(50f, Math.min(60_000f, numbers[2]));
+            final int count = (int) Math.max(1f, Math.min(10_000f, numbers[3]));
+
+            final Activity origin = context.activity();
+            pending = new Runnable() {
+                private int fired;
+
+                @Override
+                public void run() {
+                    Activity activity = origin != null && !origin.isFinishing()
+                            ? origin
+                            : CloneActivityRouter.currentActivity();
+                    if (activity == null || activity.isFinishing()) {
+                        stop();
+                        return;
+                    }
+                    View decor = activity.getWindow().getDecorView();
+                    int width = decor.getWidth() > 0
+                            ? decor.getWidth()
+                            : activity.getResources().getDisplayMetrics().widthPixels;
+                    int height = decor.getHeight() > 0
+                            ? decor.getHeight()
+                            : activity.getResources().getDisplayMetrics().heightPixels;
+                    ModderMath.dispatchTap(decor, width * ratioX, height * ratioY);
+                    fired++;
+                    if (fired >= count) {
+                        stop();
+                        return;
+                    }
+                    HANDLER.postDelayed(this, interval);
+                }
+            };
+            running = true;
+            context.toast("بدأ النقر التلقائي: " + count + " نقرة كل " + interval + "ms");
+            HANDLER.post(pending);
+        }
+
+        private static void stop() {
+            running = false;
+            if (pending != null) HANDLER.removeCallbacks(pending);
+            pending = null;
+        }
+    }
+
+    static final class LockRotation implements ModderAction {
+        @Override
+        public String id() {
+            return "lockRotation";
+        }
+
+        @Override
+        public void execute(ModderContext context, String value) {
+            Activity activity = context.activity();
+            boolean locked = activity.getRequestedOrientation()
+                    == android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LOCKED;
+            activity.setRequestedOrientation(locked
+                    ? android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+                    : android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LOCKED);
+            context.toast(locked ? "أُلغي قفل التدوير" : "قُفل التدوير");
         }
     }
 

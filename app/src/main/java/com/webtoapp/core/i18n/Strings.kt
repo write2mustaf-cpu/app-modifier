@@ -1083,6 +1083,10 @@ object Strings {
     val appModderActScreenRecord: String get() = StringsG.appModderActScreenRecord
 
     val appModderActDiagnose: String get() = StringsG.appModderActDiagnose
+
+    val appModderActAutoClick: String get() = StringsG.appModderActAutoClick
+
+    val appModderActLockRotation: String get() = StringsG.appModderActLockRotation
     val appModderActCopyText: String get() = StringsG.appModderActCopyText
     val appModderActBrightness: String get() = StringsG.appModderActBrightness
     val appModderActVolume: String get() = StringsG.appModderActVolume

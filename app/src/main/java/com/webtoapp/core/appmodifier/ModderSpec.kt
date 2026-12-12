@@ -40,7 +40,9 @@ enum class ActionType(val id: String, val needsValue: Boolean, val valueHint: St
     RESTART_APP("restartApp", false, ""),
     CLEAR_CACHE("clearCache", false, ""),
     HIDE_BUTTON("hideButton", false, ""),
-    DIAGNOSE("diagnose", false, "")
+    DIAGNOSE("diagnose", false, ""),
+    AUTO_CLICK("autoClick", true, "0.5,0.5,500,10"),
+    LOCK_ROTATION("lockRotation", false, "")
 }
 
 data class ActionSpec(
