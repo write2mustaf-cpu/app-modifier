@@ -1,7 +1,10 @@
 package com.webtoapp.clone.modder;
 
 import android.app.Activity;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.ViewGroup;
+import android.widget.Toast;
 
 import com.webtoapp.clone.CloneDiagnostics;
 import com.webtoapp.clone.CloneInjectedButton;
@@ -18,8 +21,15 @@ public final class FloatingButtonController {
     private final ModderConfig config;
     private final ModderContext context;
 
+    private static final int MAX_ATTACH_ATTEMPTS = 4;
+    private static final long ATTACH_RETRY_MS = 120L;
+
+    private final Handler handler = new Handler(Looper.getMainLooper());
+
     private CloneInjectedButton button;
     private boolean hiddenByUser;
+    private int attachAttempts;
+    private boolean decorFallback;
 
     public FloatingButtonController(Activity activity, ModderConfig config) {
         this.activity = activity;
@@ -29,6 +39,10 @@ public final class FloatingButtonController {
 
     public ModderConfig config() {
         return config;
+    }
+
+    public Activity activity() {
+        return activity;
     }
 
     public ModderContext context() {
@@ -49,12 +63,21 @@ public final class FloatingButtonController {
 
     public void attach() {
         if (button != null) {
-            button.bringToFront();
+            if (button.getParent() != null) {
+                button.bringToFront();
+                return;
+            }
+            button = null;
+        }
+        if (hiddenByUser) {
+            CloneDiagnostics.log("inject: button hidden by user on " + activity.getClass().getName());
             return;
         }
-        if (hiddenByUser) return;
-        ViewGroup root = activity.findViewById(android.R.id.content);
-        if (root == null) return;
+        ViewGroup root = resolveRoot();
+        if (root == null) {
+            retryAttach();
+            return;
+        }
         try {
             final CloneInjectedButton view = new CloneInjectedButton(activity, config);
             view.setListener(new CloneInjectedButton.Listener() {
@@ -73,10 +96,58 @@ public final class FloatingButtonController {
                     activity.getClass().getName()
             );
             root.addView(view);
+            view.bringToFront();
+            view.setTranslationZ(config.elevationDp + 12f);
             button = view;
-        } catch (Exception error) {
-            CloneDiagnostics.log("Modder attach failed: " + error);
+            attachAttempts = 0;
+            CloneDiagnostics.log("inject: button attached to " + activity.getClass().getName()
+                    + " via " + (decorFallback ? "decor" : "content"));
+            ModderDiagnostics.markAttached(activity, root, view);
+            ModderBadge.showOnce(activity, view);
+        } catch (Throwable error) {
+            CloneDiagnostics.log("inject: attach failed on " + activity.getClass().getName() + ": " + error);
+            ModderDiagnostics.markFailure("attach: " + error);
+            retryAttach();
         }
+    }
+
+    private ViewGroup resolveRoot() {
+        decorFallback = false;
+        ViewGroup content = activity.findViewById(android.R.id.content);
+        if (content != null) return content;
+        try {
+            android.view.Window window = activity.getWindow();
+            if (window == null) return null;
+            android.view.View decor = window.getDecorView();
+            if (decor instanceof ViewGroup) {
+                decorFallback = true;
+                CloneDiagnostics.log("inject: content view missing, falling back to the decor view");
+                return (ViewGroup) decor;
+            }
+        } catch (Throwable error) {
+            CloneDiagnostics.log("inject: decor fallback failed: " + error);
+        }
+        return null;
+    }
+
+    private void retryAttach() {
+        if (attachAttempts >= MAX_ATTACH_ATTEMPTS) {
+            CloneDiagnostics.log("inject: giving up after " + attachAttempts + " attempts on "
+                    + activity.getClass().getName());
+            ModderDiagnostics.markFailure("no attach point after " + attachAttempts + " attempts");
+            escalateToOverlay();
+            return;
+        }
+        attachAttempts++;
+        CloneDiagnostics.log("inject: retry " + attachAttempts + " scheduled for "
+                + activity.getClass().getName());
+        handler.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                if (activity.isFinishing() || activity.isDestroyed()) return;
+                attach();
+            }
+        }, ATTACH_RETRY_MS * attachAttempts);
     }
 
     void handleGesture(String gesture) {
@@ -103,15 +174,22 @@ public final class FloatingButtonController {
     }
 
     public List<ModderConfig.MenuItem> menuItems() {
-        if (!config.menu.isEmpty()) return config.menu;
-        List<ModderConfig.MenuItem> derived = new ArrayList<>();
-        for (String gesture : ModderGestures.ALL) {
-            for (ModderConfig.ActionSpec spec : config.actionsFor(gesture)) {
-                if ("menu".equals(spec.type) || "none".equals(spec.type)) continue;
-                derived.add(new ModderConfig.MenuItem(ModderLabels.of(spec.type), spec));
+        List<ModderConfig.MenuItem> items = new ArrayList<>();
+        if (!config.menu.isEmpty()) {
+            items.addAll(config.menu);
+        } else {
+            for (String gesture : ModderGestures.ALL) {
+                for (ModderConfig.ActionSpec spec : config.actionsFor(gesture)) {
+                    if ("menu".equals(spec.type) || "none".equals(spec.type)) continue;
+                    items.add(new ModderConfig.MenuItem(ModderLabels.of(spec.type), spec));
+                }
             }
         }
-        return derived;
+        items.add(new ModderConfig.MenuItem(
+                ModderLabels.of("diagnose"),
+                new ModderConfig.ActionSpec("diagnose", "", 0)
+        ));
+        return items;
     }
 
     public void hideButton() {
@@ -137,7 +215,26 @@ public final class FloatingButtonController {
         attach();
     }
 
+    private void escalateToOverlay() {
+        try {
+            boolean allowed = com.webtoapp.clone.CloneOverlayService.canDraw(activity);
+            CloneDiagnostics.log("inject: overlay escalation, canDrawOverlays=" + allowed);
+            ModderDiagnostics.record("escalated to overlay, allowed=" + allowed);
+            if (allowed) {
+                com.webtoapp.clone.CloneOverlayService.startIfAllowed(activity);
+                Toast.makeText(activity, "تعذّر إرفاق الزر بالنافذة، فُتحت الفقاعة العائمة",
+                        Toast.LENGTH_LONG).show();
+            } else {
+                Toast.makeText(activity, "تعذّر إظهار الزر: لا توجد نقطة إرفاق ولا إذن العرض فوق التطبيقات",
+                        Toast.LENGTH_LONG).show();
+            }
+        } catch (Throwable error) {
+            CloneDiagnostics.log("inject: overlay escalation failed: " + error);
+        }
+    }
+
     public void detach() {
+        handler.removeCallbacksAndMessages(null);
         ModderMenuView.dismissAll();
         InfoPanelView.dismiss();
         TimerOverlay.dismiss();

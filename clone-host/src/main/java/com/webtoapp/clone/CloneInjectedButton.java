@@ -104,6 +104,19 @@ public class CloneInjectedButton extends FrameLayout {
         }
     };
 
+    public void pulse() {
+        if (dormant) return;
+        animate().cancel();
+        animate().scaleX(1.22f).scaleY(1.22f).setDuration(170)
+                .withEndAction(new Runnable() {
+                    @Override
+                    public void run() {
+                        animate().scaleX(1f).scaleY(1f).setDuration(170).start();
+                    }
+                })
+                .start();
+    }
+
     public CloneInjectedButton(Context context, ModderConfig config) {
         super(context);
         this.config = config == null ? new ModderConfig() : config;

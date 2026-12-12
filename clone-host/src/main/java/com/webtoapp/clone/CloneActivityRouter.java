@@ -27,21 +27,37 @@ public final class CloneActivityRouter {
     public static void install(Context context) {
         if (installed) return;
         Context appContext = context.getApplicationContext();
-        if (!(appContext instanceof Application)) return;
+        if (!(appContext instanceof Application)) {
+            CloneDiagnostics.log("inject: skipped, context is not an Application");
+            return;
+        }
 
         CloneConfig loaded = readConfig(appContext);
         ModderConfig loadedModder = ModderConfig.load(appContext);
-        if (loaded == null && loadedModder == null) return;
-        if (loaded != null && !loaded.hasInjectionTargets()) return;
+        if (loaded == null && loadedModder == null) {
+            CloneDiagnostics.log("inject: no clone_config.json and no modder_config.json");
+            return;
+        }
+        if (loadedModder == null) {
+            loadedModder = ModderConfig.fromCloneConfig(loaded);
+            CloneDiagnostics.log("inject: modder_config.json missing, derived from clone_config");
+        }
+        if (loadedModder == null || !loadedModder.enabled) {
+            CloneDiagnostics.log("inject: button disabled in config");
+            return;
+        }
+        if (!loadedModder.allActivities && loadedModder.activities.isEmpty()) {
+            CloneDiagnostics.log("inject: no target activities and allActivities is off");
+            return;
+        }
 
         ((Application) appContext).registerActivityLifecycleCallbacks(new Callbacks());
         config = loaded;
-        modder = loadedModder != null ? loadedModder : ModderConfig.fromCloneConfig(loaded);
-        if (modder == null || !modder.enabled) return;
-        if (!modder.allActivities && modder.activities.isEmpty()) return;
+        modder = loadedModder;
         installed = true;
-        CloneDiagnostics.log("Modder router installed for "
-                + (modder.allActivities ? "all activities" : modder.activities.size() + " activities"));
+        CloneDiagnostics.log("inject: router installed, scope="
+                + (modder.allActivities ? "all activities" : modder.activities.size() + " activities")
+                + ", targets=" + modder.activities);
     }
 
     public static boolean isInstalled() {
@@ -71,28 +87,34 @@ public final class CloneActivityRouter {
         return config;
     }
 
-    static ModderConfig modder() {
+    public static ModderConfig modder() {
         return modder;
     }
 
-    static Activity currentActivity() {
+    public static Activity currentActivity() {
         return currentActivity.get();
     }
 
-    static FloatingButtonController controller() {
+    public static FloatingButtonController controller() {
         return controller;
     }
 
     static boolean shouldHook(Activity activity) {
         if (modder == null || activity == null) return false;
         if (isOwnComponent(activity)) return false;
-        if (config != null && !config.floatingEnabled) return false;
         if (!modder.enabled) return false;
-        return modder.injectsInto(activity.getClass().getName());
+        boolean hooked = modder.injectsInto(activity.getClass().getName());
+        if (!hooked) {
+            CloneDiagnostics.log("inject: " + activity.getClass().getName() + " is outside the injection scope");
+        }
+        return hooked;
     }
 
     private static boolean isOwnComponent(Activity activity) {
-        return activity.getClass().getName().startsWith("com.webtoapp.clone.");
+        String name = activity.getClass().getName();
+        return name.equals("com.webtoapp.clone.CloneLauncherActivity")
+                || name.equals("com.webtoapp.clone.ClonePanelActivity")
+                || name.equals("com.webtoapp.clone.modder.ModderCaptureActivity");
     }
 
     private static CloneConfig readConfig(Context context) {
@@ -106,9 +128,8 @@ public final class CloneActivityRouter {
     private static void attach(Activity activity) {
         if (!shouldHook(activity)) return;
         FloatingButtonController existing = controller;
-        if (existing != null && existing.isAttached()
-                && existing.config() == modder
-                && currentActivity.get() == activity) {
+        if (existing != null && existing.config() == modder
+                && existing.activity() == activity) {
             existing.attach();
             return;
         }
@@ -117,8 +138,8 @@ public final class CloneActivityRouter {
             FloatingButtonController created = new FloatingButtonController(activity, modder);
             controller = created;
             created.attach();
-        } catch (Exception error) {
-            CloneDiagnostics.log("Modder attach failed for " + activity.getClass().getName() + ": " + error);
+        } catch (Throwable error) {
+            CloneDiagnostics.log("inject: attach threw for " + activity.getClass().getName() + ": " + error);
         }
     }
 

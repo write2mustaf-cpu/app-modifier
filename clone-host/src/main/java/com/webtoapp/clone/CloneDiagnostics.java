@@ -7,13 +7,18 @@ import java.io.FileWriter;
 import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.text.SimpleDateFormat;
+import java.util.ArrayDeque;
 import java.util.Date;
+import java.util.Deque;
 import java.util.Locale;
 
 public final class CloneDiagnostics {
 
     private static final String FILE_NAME = "clone_runtime.log";
     private static final long MAX_BYTES = 512L * 1024L;
+
+    private static final int RECENT_LIMIT = 200;
+    private static final Deque<String> RECENT = new ArrayDeque<>();
 
     static volatile String lastStage = "";
     static volatile String lastTrace = "";
@@ -22,8 +27,23 @@ public final class CloneDiagnostics {
     }
 
     public static void log(String message) {
-        lastStage = message == null ? "" : message;
-        android.util.Log.d("CloneDiagnostics", lastStage);
+        String line = timestamp() + "  " + (message == null ? "" : message);
+        lastStage = line;
+        synchronized (RECENT) {
+            RECENT.addLast(line);
+            while (RECENT.size() > RECENT_LIMIT) RECENT.removeFirst();
+        }
+        android.util.Log.d("CloneDiagnostics", line);
+    }
+
+    public static String recent() {
+        StringBuilder builder = new StringBuilder();
+        synchronized (RECENT) {
+            for (String line : RECENT) {
+                builder.append(line).append('\n');
+            }
+        }
+        return builder.toString();
     }
 
     public static void record(Context context, String stage, Throwable error) {

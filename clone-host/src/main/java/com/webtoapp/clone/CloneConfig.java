@@ -76,7 +76,7 @@ public class CloneConfig {
     }
 
     public String floatingPrompt = "Allow \"display over other apps\" to keep the floating button";
-    public boolean floatingEnabled = false;
+    public boolean overlayEnabled = false;
     public int floatingSizeDp = 52;
     public int floatingOpacity = 90;
 
@@ -160,7 +160,7 @@ public class CloneConfig {
 
         JSONObject floating = obj.optJSONObject("floating");
         if (floating != null) {
-            config.floatingEnabled = floating.optBoolean("enabled", false);
+            config.overlayEnabled = floating.optBoolean("overlayEnabled", floating.optBoolean("enabled", false));
             config.floatingSizeDp = floating.optInt("sizeDp", 52);
             config.floatingOpacity = floating.optInt("opacity", 90);
             String prompt = floating.optString("prompt", "");

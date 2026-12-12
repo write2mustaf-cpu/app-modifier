@@ -672,6 +672,7 @@ fun actionLabel(type: ActionType): String = when (type) {
     ActionType.RESTART_APP -> Strings.appModderActRestartApp
     ActionType.CLEAR_CACHE -> Strings.appModderActClearCache
     ActionType.HIDE_BUTTON -> Strings.appModderActHideButton
+    ActionType.DIAGNOSE -> Strings.appModderActDiagnose
 }
 
 private fun parsePreviewColor(value: String): Color = try {

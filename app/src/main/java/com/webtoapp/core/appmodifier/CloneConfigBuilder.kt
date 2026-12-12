@@ -26,7 +26,7 @@ object CloneConfigBuilder {
         val root = JsonObject()
         root.addProperty("version", 1)
         root.addProperty("enabled", config.floatingButtonEnabled)
-        root.addProperty("allActivities", config.injectAllActivities)
+        root.addProperty("allActivities", injectsEverywhere(config))
         root.addProperty("targetPackage", config.originalApp.packageName)
 
         val targets = JsonArray()
@@ -185,13 +185,14 @@ object CloneConfigBuilder {
         root.add("schedule", scheduleJson(config.announcement.schedule))
         val floating = JsonObject()
         floating.addProperty("enabled", config.floatingButtonEnabled && config.announcementEnabled)
+        floating.addProperty("overlayEnabled", config.floatingButtonEnabled && config.announcementEnabled)
         floating.addProperty("sizeDp", config.floatingButtonSizeDp.coerceIn(36, 96))
         floating.addProperty("opacity", config.floatingButtonOpacity.coerceIn(20, 100))
         root.add("floating", floating)
 
         val injection = JsonObject()
         injection.addProperty("mode", INJECTION_MODE_LIFECYCLE)
-        injection.addProperty("allActivities", config.injectAllActivities)
+        injection.addProperty("allActivities", injectsEverywhere(config))
         val targets = JsonArray()
         injectionTargets(config).forEach { targets.add(it) }
         injection.add("activities", targets)
@@ -484,14 +485,20 @@ object CloneConfigBuilder {
     fun injectionTargets(config: AppModifyConfig): List<String> =
         config.targetActivities.map { it.trim() }.filter { it.isNotEmpty() }.distinct()
 
-    fun needsActivityRouter(config: AppModifyConfig): Boolean =
+    fun injectsEverywhere(config: AppModifyConfig): Boolean =
+        config.injectAllActivities || (config.floatingButtonEnabled && injectionTargets(config).isEmpty())
+
+    fun usesRouterScope(config: AppModifyConfig): Boolean =
         injectionTargets(config).isNotEmpty() || config.injectAllActivities
+
+    fun needsActivityRouter(config: AppModifyConfig): Boolean =
+        usesRouterScope(config) || config.floatingButtonEnabled
 
     fun needsScreenCapture(config: AppModifyConfig): Boolean =
         config.floatingButtonEnabled && config.modder.normalized().needsScreenCapture
 
     fun needsOverlayWindow(config: AppModifyConfig): Boolean =
-        config.floatingButtonEnabled && config.announcementEnabled && !needsActivityRouter(config)
+        config.floatingButtonEnabled && config.announcementEnabled && !usesRouterScope(config)
 
     fun buttonIconPath(config: AppModifyConfig): String? {
         val path = config.buttonDesign.iconPath

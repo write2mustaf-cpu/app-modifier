@@ -496,6 +496,19 @@ object StringsG {
         AppLanguage.KOREAN -> "화면 녹화"
     }
 
+    val appModderActDiagnose: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "注入诊断"
+        AppLanguage.ENGLISH -> "Injection diagnostics"
+        AppLanguage.ARABIC -> "تشخيص الحقن"
+        AppLanguage.PORTUGUESE -> "Diagnóstico de injeção"
+        AppLanguage.SPANISH -> "Diagnóstico de inyección"
+        AppLanguage.FRENCH -> "Diagnostic d'injection"
+        AppLanguage.GERMAN -> "Injektionsdiagnose"
+        AppLanguage.RUSSIAN -> "Диагностика внедрения"
+        AppLanguage.JAPANESE -> "注入診断"
+        AppLanguage.KOREAN -> "주입 진단"
+    }
+
     val appModderActCopyText: String get() = when (Strings.lang) {
         AppLanguage.CHINESE -> "复制文本"
         AppLanguage.ENGLISH -> "Copy text"

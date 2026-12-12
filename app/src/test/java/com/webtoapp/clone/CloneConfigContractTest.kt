@@ -144,7 +144,7 @@ class CloneConfigContractTest {
     fun everyFloatingBubbleSettingTheUserChoseReachesTheRuntime() {
         val clone = parsed()
 
-        assertTrue(clone.floatingEnabled)
+        assertTrue(clone.overlayEnabled)
         assertEquals(68, clone.floatingSizeDp)
         assertEquals(55, clone.floatingOpacity)
         assertTrue(
@@ -207,10 +207,29 @@ class CloneConfigContractTest {
     }
 
     @Test
-    fun noTargetsMeansNoRouterAndNoOverlayChange() {
+    fun anEmptyTargetListFallsBackToEveryActivityWhenTheButtonIsOn() {
         val clone = CloneConfig.parse(
             CloneConfigBuilder.buildJson(
                 config().copy(targetActivities = emptyList(), injectAllActivities = false)
+            )
+        )!!
+
+        assertTrue(
+            "a button with no chosen targets must still reach the app it is injected into",
+            clone.hasInjectionTargets()
+        )
+        assertTrue(clone.injectsInto("com.example.target.MainActivity"))
+    }
+
+    @Test
+    fun aCloneWithoutTheButtonOrTargetsInjectsNothing() {
+        val clone = CloneConfig.parse(
+            CloneConfigBuilder.buildJson(
+                config().copy(
+                    targetActivities = emptyList(),
+                    injectAllActivities = false,
+                    floatingButtonEnabled = false
+                )
             )
         )!!
 

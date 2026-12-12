@@ -54,6 +54,7 @@ public final class ModderActions {
         actions.add(new RestartApp());
         actions.add(new ClearCache());
         actions.add(new HideButton());
+        actions.add(new Diagnose());
         return actions;
     }
 
@@ -532,6 +533,18 @@ public final class ModderActions {
                 }
             }
             return freed;
+        }
+    }
+
+    static final class Diagnose implements ModderAction {
+        @Override
+        public String id() {
+            return "diagnose";
+        }
+
+        @Override
+        public void execute(ModderContext context, String value) {
+            ModderDiagnostics.show(context);
         }
     }
 

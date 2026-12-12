@@ -874,7 +874,7 @@ public class CloneLauncherActivity extends Activity {
     }
 
     private void startFloatingBubble() {
-        if (config == null || !config.floatingEnabled) return;
+        if (config == null || !config.overlayEnabled) return;
         if (CloneOverlayService.canDraw(this)) {
             CloneOverlayService.startIfAllowed(this);
             return;

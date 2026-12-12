@@ -127,7 +127,7 @@ class ModderConfigTest {
     @Test
     fun theLegacyConfigMapsToATapMenuButton() {
         val legacy = CloneConfig().apply {
-            floatingEnabled = true
+            overlayEnabled = true
             announcementEnabled = true
             injectAllActivities = true
             floatingSizeDp = 60

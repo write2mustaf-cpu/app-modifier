@@ -39,7 +39,8 @@ enum class ActionType(val id: String, val needsValue: Boolean, val valueHint: St
     CLOSE_APP("closeApp", false, ""),
     RESTART_APP("restartApp", false, ""),
     CLEAR_CACHE("clearCache", false, ""),
-    HIDE_BUTTON("hideButton", false, "")
+    HIDE_BUTTON("hideButton", false, ""),
+    DIAGNOSE("diagnose", false, "")
 }
 
 data class ActionSpec(

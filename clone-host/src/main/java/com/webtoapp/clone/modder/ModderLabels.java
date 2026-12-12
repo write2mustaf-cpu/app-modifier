@@ -31,6 +31,7 @@ public final class ModderLabels {
             case "restartApp": return "إعادة تشغيل";
             case "clearCache": return "مسح الكاش";
             case "hideButton": return "إخفاء الزر";
+            case "diagnose": return "تشخيص الحقن";
             default: return actionId;
         }
     }

@@ -4,6 +4,7 @@ import android.app.Activity
 import android.app.Application
 import android.view.ViewGroup
 import androidx.test.core.app.ApplicationProvider
+import com.webtoapp.clone.modder.ModderConfig
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -33,7 +34,7 @@ class CloneActivityRouterTest {
     private fun config(targets: List<String>) = CloneConfig().apply {
         injectAllActivities = false
         targetActivities = targets
-        floatingEnabled = true
+        overlayEnabled = true
         announcementEnabled = true
         buttonText = "AI"
     }
@@ -61,8 +62,15 @@ class CloneActivityRouterTest {
 
     @Test
     fun injectionIsOffWhenTheButtonSwitchIsOff() {
-        val off = config(listOf(Activity::class.java.name)).apply { floatingEnabled = false }
-        CloneActivityRouter.installWith(application, off)
+        val off = config(listOf(Activity::class.java.name)).apply { overlayEnabled = false }
+        CloneActivityRouter.installWith(
+            application,
+            off,
+            ModderConfig().apply {
+                enabled = false
+                allActivities = true
+            }
+        )
 
         val activity = Robolectric.buildActivity(Activity::class.java).create().get()
         val content = activity.findViewById<ViewGroup>(android.R.id.content)

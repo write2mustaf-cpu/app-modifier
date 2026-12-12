@@ -1081,6 +1081,8 @@ object Strings {
     val appModderActTimer: String get() = StringsG.appModderActTimer
     val appModderActScreenshot: String get() = StringsG.appModderActScreenshot
     val appModderActScreenRecord: String get() = StringsG.appModderActScreenRecord
+
+    val appModderActDiagnose: String get() = StringsG.appModderActDiagnose
     val appModderActCopyText: String get() = StringsG.appModderActCopyText
     val appModderActBrightness: String get() = StringsG.appModderActBrightness
     val appModderActVolume: String get() = StringsG.appModderActVolume

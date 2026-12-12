@@ -218,7 +218,7 @@ public final class ModderConfig {
     public static ModderConfig fromCloneConfig(CloneConfig legacy) {
         ModderConfig config = new ModderConfig();
         if (legacy == null) return config;
-        config.enabled = legacy.floatingEnabled;
+        config.enabled = legacy.overlayEnabled;
         config.allActivities = legacy.injectAllActivities;
         if (legacy.targetActivities != null) config.activities.addAll(legacy.targetActivities);
         config.sizeDp = legacy.floatingSizeDp;
