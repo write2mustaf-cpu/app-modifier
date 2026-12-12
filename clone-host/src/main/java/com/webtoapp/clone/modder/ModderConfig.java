@@ -45,6 +45,7 @@ public final class ModderConfig {
         }
     }
 
+    public String lockPassword = "";
     public String mode = "DRAGGABLE";
     public float fixedX = 0.92f;
     public float fixedY = 0.55f;
@@ -155,6 +156,7 @@ public final class ModderConfig {
             config.reappearOnResume = behavior.optBoolean("reappearOnResume", true);
         }
 
+        config.lockPassword = root.optString("lockPassword", "");
         JSONObject button = root.optJSONObject("button");
         if (button != null) {
             config.shape = button.optString("shape", "CIRCLE");

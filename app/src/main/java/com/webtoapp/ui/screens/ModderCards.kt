@@ -71,6 +71,7 @@ import com.webtoapp.ui.design.WtaSpacing
 import com.webtoapp.ui.design.WtaToggleRow
 import com.webtoapp.ui.theme.ifDescriptionsShown
 import kotlin.math.roundToInt
+import com.webtoapp.ui.theme.LocalShowDescriptions
 
 @Composable
 fun ButtonBehaviorCard(
@@ -152,6 +153,45 @@ fun ButtonBehaviorCard(
                     onCheckedChange = { onChange(behavior.copy(reappearOnResume = it)) }
                 )
             }
+        }
+    }
+}
+
+@Composable
+fun ButtonLockCard(
+    spec: ModderSpec,
+    enabled: Boolean,
+    onChange: (ModderSpec) -> Unit
+) {
+    WtaSettingCard {
+        Column(
+            modifier = Modifier.padding(
+                horizontal = WtaSpacing.RowHorizontal,
+                vertical = WtaSpacing.ContentGap
+            ),
+            verticalArrangement = Arrangement.spacedBy(WtaSpacing.ContentGap)
+        ) {
+            Text(
+                text = Strings.appModderLockTitle,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.primary
+            )
+            if (LocalShowDescriptions.current) {
+                Text(
+                    text = Strings.appModderLockHint,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            PremiumTextField(
+                value = spec.lockPassword,
+                onValueChange = {
+                    onChange(spec.copy(lockPassword = it.take(ModderSpec.MAX_LOCK_PASSWORD)))
+                },
+                label = { Text(Strings.appModderLockPassword) },
+                enabled = enabled,
+                singleLine = true
+            )
         }
     }
 }

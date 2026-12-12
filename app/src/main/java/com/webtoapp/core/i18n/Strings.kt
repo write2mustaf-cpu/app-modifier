@@ -1084,6 +1084,12 @@ object Strings {
 
     val appModderActDiagnose: String get() = StringsG.appModderActDiagnose
 
+    val appModderLockTitle: String get() = StringsG.appModderLockTitle
+
+    val appModderLockHint: String get() = StringsG.appModderLockHint
+
+    val appModderLockPassword: String get() = StringsG.appModderLockPassword
+
     val appModderActAutoClick: String get() = StringsG.appModderActAutoClick
 
     val appModderActLockRotation: String get() = StringsG.appModderActLockRotation

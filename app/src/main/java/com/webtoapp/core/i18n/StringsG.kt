@@ -509,6 +509,45 @@ object StringsG {
         AppLanguage.KOREAN -> "주입 진단"
     }
 
+    val appModderLockTitle: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "按钮密码锁"
+        AppLanguage.ENGLISH -> "Button password lock"
+        AppLanguage.ARABIC -> "قفل الزر بكلمة مرور"
+        AppLanguage.PORTUGUESE -> "Bloqueio por palavra-passe"
+        AppLanguage.SPANISH -> "Bloqueo con contraseña"
+        AppLanguage.FRENCH -> "Verrou par mot de passe"
+        AppLanguage.GERMAN -> "Passwort-Sperre"
+        AppLanguage.RUSSIAN -> "Блокировка паролем"
+        AppLanguage.JAPANESE -> "パスワードロック"
+        AppLanguage.KOREAN -> "비밀번호 잠금"
+    }
+
+    val appModderLockHint: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "打开菜单或运行操作前需要输入密码。留空表示不锁定。"
+        AppLanguage.ENGLISH -> "A password is required before the menu opens or an action runs. Leave empty to disable."
+        AppLanguage.ARABIC -> "تُطلب كلمة المرور قبل فتح القائمة أو تنفيذ أي إجراء. اتركها فارغة لإلغاء القفل."
+        AppLanguage.PORTUGUESE -> "É pedida uma palavra-passe antes de abrir o menu ou executar uma ação. Deixe vazio para desativar."
+        AppLanguage.SPANISH -> "Se pide una contraseña antes de abrir el menú o ejecutar una acción. Déjalo vacío para desactivar."
+        AppLanguage.FRENCH -> "Un mot de passe est demandé avant d'ouvrir le menu ou d'exécuter une action. Laissez vide pour désactiver."
+        AppLanguage.GERMAN -> "Vor dem Öffnen des Menüs oder einer Aktion wird ein Passwort verlangt. Leer lassen zum Deaktivieren."
+        AppLanguage.RUSSIAN -> "Пароль запрашивается перед открытием меню или выполнением действия. Оставьте пустым, чтобы отключить."
+        AppLanguage.JAPANESE -> "メニューを開く前やアクションの実行前にパスワードが必要です。空欄で無効になります。"
+        AppLanguage.KOREAN -> "메뉴를 열거나 동작을 실행하기 전에 비밀번호가 필요합니다. 비워 두면 해제됩니다."
+    }
+
+    val appModderLockPassword: String get() = when (Strings.lang) {
+        AppLanguage.CHINESE -> "密码"
+        AppLanguage.ENGLISH -> "Password"
+        AppLanguage.ARABIC -> "كلمة المرور"
+        AppLanguage.PORTUGUESE -> "Palavra-passe"
+        AppLanguage.SPANISH -> "Contraseña"
+        AppLanguage.FRENCH -> "Mot de passe"
+        AppLanguage.GERMAN -> "Passwort"
+        AppLanguage.RUSSIAN -> "Пароль"
+        AppLanguage.JAPANESE -> "パスワード"
+        AppLanguage.KOREAN -> "비밀번호"
+    }
+
     val appModderActAutoClick: String get() = when (Strings.lang) {
         AppLanguage.CHINESE -> "自动点击"
         AppLanguage.ENGLISH -> "Auto clicker"

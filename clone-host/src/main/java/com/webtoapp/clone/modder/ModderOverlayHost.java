@@ -125,13 +125,23 @@ public final class ModderOverlayHost {
             CloneDiagnostics.log("overlay: gesture " + gesture + " dropped, no activity");
             return;
         }
-        java.util.List<ModderConfig.ActionSpec> actions = config.actionsFor(gesture);
+        final java.util.List<ModderConfig.ActionSpec> actions = config.actionsFor(gesture);
         if (!actions.isEmpty()) {
-            ActionRegistry.execute(context, actions);
+            ModderLock.guard(context, new Runnable() {
+                @Override
+                public void run() {
+                    ActionRegistry.execute(context, actions);
+                }
+            });
             return;
         }
         if (ModderGestures.TAP.equals(gesture)) {
-            ModderMenuView.show(context, FloatingButtonController.menuItemsFor(config), null);
+            ModderLock.guard(context, new Runnable() {
+                @Override
+                public void run() {
+                    ModderMenuView.show(context, FloatingButtonController.menuItemsFor(config), null);
+                }
+            });
         }
     }
 

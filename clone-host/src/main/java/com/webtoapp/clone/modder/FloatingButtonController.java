@@ -152,9 +152,14 @@ public final class FloatingButtonController {
     }
 
     void handleGesture(String gesture) {
-        List<ModderConfig.ActionSpec> actions = config.actionsFor(gesture);
+        final List<ModderConfig.ActionSpec> actions = config.actionsFor(gesture);
         if (!actions.isEmpty()) {
-            ActionRegistry.execute(context, actions);
+            ModderLock.guard(context, new Runnable() {
+                @Override
+                public void run() {
+                    ActionRegistry.execute(context, actions);
+                }
+            });
             return;
         }
         if (!config.gestureToggle) return;
@@ -167,9 +172,14 @@ public final class FloatingButtonController {
 
     public void showMenu() {
         if (button != null) button.flashPressed();
-        ModderMenuView.show(context, menuItems(), new ModderMenuView.DismissListener() {
+        ModderLock.guard(context, new Runnable() {
             @Override
-            public void onDismissed() {
+            public void run() {
+                ModderMenuView.show(context, menuItems(), new ModderMenuView.DismissListener() {
+                    @Override
+                    public void onDismissed() {
+                    }
+                });
             }
         });
     }

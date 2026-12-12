@@ -347,6 +347,7 @@ object ModifierPresetCodec {
     private fun modderJson(spec: ModderSpec): JsonObject {
         val normalized = spec.normalized()
         val json = JsonObject()
+        json.addProperty("lockPassword", normalized.lockPassword)
         val behavior = JsonObject()
         behavior.addProperty("mode", normalized.behavior.mode.name)
         behavior.addProperty("fixedX", normalized.behavior.fixedX)
@@ -418,7 +419,13 @@ object ModifierPresetCodec {
             if (label.isBlank() || !action.isConfigured) null else MenuItemSpec(label, action)
         } ?: emptyList()
 
-        return ModderSpec(behavior = behavior, events = decodedEvents, menu = menu).normalized()
+        val lockPassword = json.get("lockPassword")?.asString ?: ""
+        return ModderSpec(
+            behavior = behavior,
+            events = decodedEvents,
+            menu = menu,
+            lockPassword = lockPassword
+        ).normalized()
     }
 
     private fun decodeAction(json: JsonObject): ActionSpec? {

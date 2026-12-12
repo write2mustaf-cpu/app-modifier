@@ -27,6 +27,7 @@ object CloneConfigBuilder {
         root.addProperty("version", 1)
         root.addProperty("enabled", config.floatingButtonEnabled)
         root.addProperty("allActivities", injectsEverywhere(config))
+        root.addProperty("lockPassword", spec.lockPassword)
         root.addProperty("targetPackage", config.originalApp.packageName)
 
         val targets = JsonArray()

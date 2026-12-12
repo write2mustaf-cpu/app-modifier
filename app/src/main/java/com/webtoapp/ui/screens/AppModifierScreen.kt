@@ -1122,6 +1122,12 @@ private fun AppModifyContent(
                 onOpacityChange = { update { copy(floatingButtonOpacity = it) } }
             )
 
+            ButtonLockCard(
+                spec = editState.modder,
+                enabled = editState.floatingButtonEnabled,
+                onChange = { update { copy(modder = it) } }
+            )
+
             SplashScreenCard(
                 enabled = editState.splashEnabled,
                 splashConfig = editState.splashConfig,

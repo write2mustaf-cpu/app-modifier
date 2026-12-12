@@ -96,7 +96,18 @@ public final class ModderMenuView {
             panel.addView(empty);
         }
 
+        String lastSection = "";
         for (final ModderConfig.MenuItem item : items) {
+            String section = ModderSections.of(item.action == null ? "" : item.action.type);
+            if (!section.equals(lastSection)) {
+                lastSection = section;
+                TextView header = new TextView(activity);
+                header.setText(section);
+                header.setTextColor(Color.parseColor("#8B5CF6"));
+                header.setTextSize(11f);
+                header.setPadding(padding, Math.round(10f * density), padding, Math.round(4f * density));
+                panel.addView(header);
+            }
             TextView row = new TextView(activity);
             row.setText(item.label);
             row.setTextColor(Color.WHITE);

@@ -78,7 +78,8 @@ data class ButtonBehavior(
 data class ModderSpec(
     val behavior: ButtonBehavior = ButtonBehavior(),
     val events: Map<GestureEvent, List<ActionSpec>> = emptyMap(),
-    val menu: List<MenuItemSpec> = emptyList()
+    val menu: List<MenuItemSpec> = emptyList(),
+    val lockPassword: String = ""
 ) {
 
     val canAddMenuItem: Boolean get() = menu.size < MAX_MENU_ITEMS
@@ -107,10 +108,12 @@ data class ModderSpec(
         events = events.mapValues { (_, actions) ->
             actions.filter { it.isConfigured }.map { it.copy(delayMs = it.delayMs.coerceIn(0, 5000)) }
         }.filterValues { it.isNotEmpty() },
-        menu = menu.filter { it.label.isNotBlank() && it.action.isConfigured }.take(MAX_MENU_ITEMS)
+        menu = menu.filter { it.label.isNotBlank() && it.action.isConfigured }.take(MAX_MENU_ITEMS),
+        lockPassword = lockPassword.trim().take(MAX_LOCK_PASSWORD)
     )
 
     companion object {
         const val MAX_MENU_ITEMS = 8
+        const val MAX_LOCK_PASSWORD = 32
     }
 }
