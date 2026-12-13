@@ -15,6 +15,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.outlined.*
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -28,6 +29,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import coil.compose.AsyncImage
 import com.webtoapp.core.i18n.Strings
+import com.webtoapp.ui.design.WtaIconButton
+import com.webtoapp.ui.design.WtaButton
+import com.webtoapp.ui.design.WtaButtonSize
+import com.webtoapp.ui.design.WtaButtonVariant
 import com.webtoapp.ui.design.WtaAlertDialog
 import com.webtoapp.ui.design.WtaIdleFloat
 import com.webtoapp.ui.design.WtaKawaiiBox
@@ -110,9 +115,7 @@ fun IconLibraryDialog(
                         Spacer(modifier = Modifier.width(12.dp))
                         Text(Strings.iconLibrary, style = MaterialTheme.typography.headlineSmall)
                     }
-                    IconButton(onClick = onDismiss) {
-                        Icon(Icons.Default.Close, Strings.closeDialog)
-                    }
+                    WtaIconButton(onClick = onDismiss, icon = Icons.Default.Close, contentDescription = Strings.closeDialog)
                 }
 
                 Spacer(modifier = Modifier.height(8.dp))
@@ -199,9 +202,7 @@ fun IconLibraryDialog(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.End
                 ) {
-                    TextButton(onClick = onDismiss) {
-                        Text(Strings.btnCancel)
-                    }
+                    WtaButton(onClick = onDismiss, text = Strings.btnCancel, variant = WtaButtonVariant.Text, size = WtaButtonSize.Small)
                 }
             }
         }
@@ -234,19 +235,10 @@ private fun IconGridItem(
             contentScale = ContentScale.Crop
         )
 
-        IconButton(
-            onClick = { showDeleteConfirm = true },
+        WtaIconButton(onClick = { showDeleteConfirm = true },
             modifier = Modifier
                 .align(Alignment.TopEnd)
-                .size(24.dp)
-        ) {
-            Icon(
-                Icons.Default.Close,
-                Strings.deleteAction,
-                modifier = Modifier.size(14.dp),
-                tint = MaterialTheme.colorScheme.error
-            )
-        }
+                .size(24.dp), icon = Icons.Default.Close, contentDescription = Strings.deleteAction, colors = IconButtonDefaults.iconButtonColors(contentColor = MaterialTheme.colorScheme.error))
     }
 
     if (showDeleteConfirm) {
@@ -255,19 +247,15 @@ private fun IconGridItem(
             title = Strings.deleteIcon,
             text = Strings.deleteIconConfirm,
             confirmButton = {
-                TextButton(
-                    onClick = {
+                WtaButton(onClick = {
                         onDelete()
                         showDeleteConfirm = false
-                    }
-                ) {
+                    }, variant = WtaButtonVariant.Primary, size = WtaButtonSize.Small) {
                     Text(Strings.deleteAction, color = MaterialTheme.colorScheme.error)
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showDeleteConfirm = false }) {
-                    Text(Strings.btnCancel)
-                }
+                WtaButton(onClick = { showDeleteConfirm = false }, text = Strings.btnCancel, variant = WtaButtonVariant.Text, size = WtaButtonSize.Small)
             }
         )
     }

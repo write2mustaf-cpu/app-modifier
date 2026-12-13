@@ -28,6 +28,9 @@ import com.webtoapp.ui.components.announcement.AnnouncementTemplateSelector
 import com.webtoapp.ui.components.announcement.AnnouncementTemplate
 import com.webtoapp.ui.components.announcement.toStoredTemplate
 import com.webtoapp.ui.components.announcement.toUiTemplate
+import com.webtoapp.ui.design.WtaButton
+import com.webtoapp.ui.design.WtaButtonSize
+import com.webtoapp.ui.design.WtaButtonVariant
 import com.webtoapp.ui.design.*
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -452,12 +455,10 @@ private fun AnnouncementTriggerSection(
                     onExpandedChange = { intervalExpanded = it },
                     modifier = Modifier.width(110.dp)
                 ) {
-                    FilledTonalButton(
-                        onClick = { intervalExpanded = true },
+                    WtaButton(onClick = { intervalExpanded = true },
                         modifier = Modifier.menuAnchor(MenuAnchorType.PrimaryNotEditable),
                         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
-                        shape = androidx.compose.foundation.shape.RoundedCornerShape(WtaRadius.Button)
-                    ) {
+                        shape = androidx.compose.foundation.shape.RoundedCornerShape(WtaRadius.Button), variant = WtaButtonVariant.Tonal, size = WtaButtonSize.Medium) {
                         Text(
                             if (announcement.triggerIntervalMinutes == 0)
                                 Strings.announcementIntervalDisabled

@@ -32,6 +32,7 @@ import androidx.core.content.FileProvider
 import com.webtoapp.core.appmodifier.BuildRecord
 import com.webtoapp.core.apkbuilder.ApkInstaller
 import com.webtoapp.core.i18n.Strings
+import com.webtoapp.ui.design.WtaIconButton
 import com.webtoapp.ui.design.WtaCard
 import com.webtoapp.ui.design.WtaChoiceRow
 import com.webtoapp.ui.design.WtaSpacing
@@ -91,27 +92,9 @@ fun BuildHistoryCard(
                                 maxLines = 1
                             )
                         }
-                        IconButton(onClick = { onInstall(record) }) {
-                            Icon(
-                                Icons.Outlined.InstallMobile,
-                                contentDescription = Strings.install,
-                                modifier = Modifier.size(20.dp)
-                            )
-                        }
-                        IconButton(onClick = { shareApk(context, record) }) {
-                            Icon(
-                                Icons.Outlined.Share,
-                                contentDescription = Strings.appModifierHistoryShare,
-                                modifier = Modifier.size(20.dp)
-                            )
-                        }
-                        IconButton(onClick = { onRemove(record) }) {
-                            Icon(
-                                Icons.Outlined.Delete,
-                                contentDescription = Strings.appModifierHistoryDelete,
-                                modifier = Modifier.size(20.dp)
-                            )
-                        }
+                        WtaIconButton(onClick = { onInstall(record) }, icon = Icons.Outlined.InstallMobile, contentDescription = Strings.install)
+                        WtaIconButton(onClick = { shareApk(context, record) }, icon = Icons.Outlined.Share, contentDescription = Strings.appModifierHistoryShare)
+                        WtaIconButton(onClick = { onRemove(record) }, icon = Icons.Outlined.Delete, contentDescription = Strings.appModifierHistoryDelete)
                     }
                 }
                 Spacer(Modifier.height(WtaSpacing.ContentGap))

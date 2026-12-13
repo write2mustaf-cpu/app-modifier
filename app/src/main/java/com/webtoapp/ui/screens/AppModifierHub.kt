@@ -70,6 +70,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.webtoapp.core.i18n.AppLanguage
 import com.webtoapp.core.i18n.LanguageManager
 import com.webtoapp.core.i18n.Strings
+import com.webtoapp.ui.design.WtaIconButton
 import com.webtoapp.ui.design.WtaButton
 import com.webtoapp.ui.design.WtaButtonSize
 import com.webtoapp.ui.design.WtaButtonVariant
@@ -155,9 +156,7 @@ fun AppModifierHubScreen(
         onBack = onBack,
         actions = {
             Box {
-                IconButton(onClick = { menuOpen = true }) {
-                    Icon(Icons.Outlined.MoreVert, contentDescription = Strings.appModifierMoreOptions)
-                }
+                WtaIconButton(onClick = { menuOpen = true }, icon = Icons.Outlined.MoreVert, contentDescription = Strings.appModifierMoreOptions)
                 DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                     DropdownMenuItem(
                         text = { Text(Strings.appModifierAppSettings) },

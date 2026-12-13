@@ -12,6 +12,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.VolumeUp
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.outlined.*
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -31,6 +32,10 @@ import com.webtoapp.core.i18n.StringsF
 import com.webtoapp.ui.theme.ifDescriptionsShown
 import com.webtoapp.data.model.*
 import com.webtoapp.ui.components.*
+import com.webtoapp.ui.design.WtaButton
+import com.webtoapp.ui.design.WtaButtonSize
+import com.webtoapp.ui.design.WtaButtonVariant
+import com.webtoapp.ui.design.WtaIconButton
 import com.webtoapp.ui.design.*
 
 fun checkMediaExists(context: android.content.Context, uri: android.net.Uri?, savedPath: String?): Boolean {
@@ -122,10 +127,10 @@ fun SplashScreenCard(
                                     Strings.videoCrop,
                                     style = MaterialTheme.typography.labelMedium
                                 )
-                                TextButton(onClick = onClearMedia) {
+                                WtaButton(onClick = onClearMedia, variant = WtaButtonVariant.Text, size = WtaButtonSize.Small) {
                                     Icon(Icons.Default.Close, null, Modifier.size(16.dp))
                                     Spacer(Modifier.width(4.dp))
-                                    Text(Strings.remove, style = MaterialTheme.typography.labelSmall)
+                                    Text(Strings.remove)
                                 }
                             }
 
@@ -162,18 +167,10 @@ fun SplashScreenCard(
                                     contentScale = ContentScale.Crop
                                 )
 
-                                IconButton(
-                                    onClick = onClearMedia,
+                                WtaIconButton(onClick = onClearMedia,
                                     modifier = Modifier
                                         .align(Alignment.TopEnd)
-                                        .padding(4.dp)
-                                ) {
-                                    Icon(
-                                        Icons.Default.Close,
-                                        Strings.remove,
-                                        tint = MaterialTheme.colorScheme.error
-                                    )
-                                }
+                                        .padding(4.dp), icon = Icons.Default.Close, contentDescription = Strings.remove, colors = IconButtonDefaults.iconButtonColors(contentColor = MaterialTheme.colorScheme.error))
                             }
                         }
                     }
@@ -385,12 +382,12 @@ private fun SplashStyleSection(
                 }
             }
             Column(modifier = Modifier.weight(1f)) {
-                TextButton(onClick = onSelectLogo) {
+                WtaButton(onClick = onSelectLogo, variant = WtaButtonVariant.Text, size = WtaButtonSize.Small) {
                     Text(if (logoPath.isNullOrBlank()) StringsF.splashLogoPick else StringsF.splashLogoReplace)
                 }
                 if (!logoPath.isNullOrBlank()) {
-                    TextButton(onClick = onClearLogo) {
-                        Text(StringsF.splashLogoRemove, style = MaterialTheme.typography.labelSmall)
+                    WtaButton(onClick = onClearLogo, variant = WtaButtonVariant.Text, size = WtaButtonSize.Small) {
+                        Text(StringsF.splashLogoRemove)
                     }
                 }
             }
@@ -467,11 +464,11 @@ private fun SplashStyleSection(
         }
 
         if (config.backgroundColor != null || config.gradientEndColor != null) {
-            TextButton(onClick = {
+            WtaButton(onClick = {
                 onBackgroundColorChange(null)
                 onGradientEndColorChange(null)
-            }) {
-                Text(StringsF.splashColorReset, style = MaterialTheme.typography.labelSmall)
+            }, variant = WtaButtonVariant.Text, size = WtaButtonSize.Small) {
+                Text(StringsF.splashColorReset)
             }
         }
 

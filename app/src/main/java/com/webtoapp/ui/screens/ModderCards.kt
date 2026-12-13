@@ -65,6 +65,10 @@ import com.webtoapp.ui.animation.CardCollapseTransition
 import com.webtoapp.ui.animation.CardExpandTransition
 import com.webtoapp.ui.components.NumericField
 import com.webtoapp.ui.components.PremiumTextField
+import com.webtoapp.ui.design.WtaButton
+import com.webtoapp.ui.design.WtaDialogActions
+import com.webtoapp.ui.design.WtaButtonSize
+import com.webtoapp.ui.design.WtaButtonVariant
 import com.webtoapp.ui.design.WtaCard
 import com.webtoapp.ui.design.WtaChoiceRow
 import com.webtoapp.ui.design.WtaSegmentedRow
@@ -327,19 +331,12 @@ fun ButtonActionsCard(
                             style = MaterialTheme.typography.bodyMedium,
                             modifier = Modifier.weight(1f)
                         )
-                        TextButton(onClick = {
+                        WtaButton(onClick = {
                             onChange(spec.copy(menu = spec.menu.filterIndexed { i, _ -> i != index }))
-                        }) {
-                            Text(Strings.appModderActionRemove)
-                        }
+                        }, text = Strings.appModderActionRemove, variant = WtaButtonVariant.Text, size = WtaButtonSize.Small)
                     }
                 }
-                TextButton(
-                    enabled = spec.canAddMenuItem,
-                    onClick = { addingMenu = true }
-                ) {
-                    Text(Strings.appModderMenuAdd)
-                }
+                WtaButton(onClick = { addingMenu = true }, text = Strings.appModderMenuAdd, variant = WtaButtonVariant.Text, size = WtaButtonSize.Small, enabled = spec.canAddMenuItem)
             }
         }
     }
@@ -445,14 +442,14 @@ private fun ActionChainDialog(
                         }
                     }
 
-                    TextButton(onClick = { picking = true }) {
-                        Text(Strings.appModderPickAction)
-                    }
+                    WtaButton(onClick = { picking = true }, text = Strings.appModderPickAction, variant = WtaButtonVariant.Text, size = WtaButtonSize.Small)
 
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        TextButton(onClick = onDismiss) { Text(Strings.btnCancel) }
-                        TextButton(onClick = { onConfirm(actions) }) { Text(Strings.btnConfirm) }
-                    }
+                    WtaDialogActions(
+                        onDismiss = onDismiss,
+                        dismissText = Strings.btnCancel,
+                        onConfirm = { onConfirm(actions) },
+                        confirmText = Strings.btnConfirm
+                    )
                 }
             }
         }
@@ -492,9 +489,7 @@ private fun ActionPickerBody(
                 }
             }
         } else {
-            TextButton(onClick = { listOpen = true }) {
-                Text(Strings.appModderPickAction)
-            }
+            WtaButton(onClick = { listOpen = true }, text = Strings.appModderPickAction, variant = WtaButtonVariant.Text, size = WtaButtonSize.Small)
         }
 
         if (type.needsValue) {
@@ -524,10 +519,8 @@ private fun ActionPickerBody(
         )
 
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            TextButton(onClick = onCancel) { Text(Strings.btnCancel) }
-            TextButton(
-                enabled = type != ActionType.NONE,
-                onClick = {
+            WtaButton(onClick = onCancel, text = Strings.btnCancel, variant = WtaButtonVariant.Text, size = WtaButtonSize.Small)
+            WtaButton(onClick = {
                     onConfirm(
                         ActionSpec(
                             type = type,
@@ -536,10 +529,7 @@ private fun ActionPickerBody(
                         ),
                         label.trim()
                     )
-                }
-            ) {
-                Text(Strings.appModderActionAdd)
-            }
+                }, text = Strings.appModderActionAdd, variant = WtaButtonVariant.Text, size = WtaButtonSize.Small, enabled = type != ActionType.NONE)
         }
     }
 }
@@ -595,9 +585,7 @@ fun ModderPreviewCard(
                 spec = spec,
                 onGesture = onGesture
             )
-            TextButton(onClick = { testing = true }) {
-                Text(Strings.appModderPreviewTry)
-            }
+            WtaButton(onClick = { testing = true }, text = Strings.appModderPreviewTry, variant = WtaButtonVariant.Text, size = WtaButtonSize.Small)
         }
     }
 
@@ -616,9 +604,7 @@ fun ModderPreviewCard(
                         onGesture = onGesture,
                         height = 420.dp
                     )
-                    TextButton(onClick = { testing = false }) {
-                        Text(Strings.btnCancel)
-                    }
+                    WtaButton(onClick = { testing = false }, text = Strings.btnCancel, variant = WtaButtonVariant.Text, size = WtaButtonSize.Small)
                 }
             }
         }
@@ -736,9 +722,7 @@ fun InteractiveButtonPreview(
                         color = Color.White
                     )
                 }
-                TextButton(onClick = { openMenu = false }) {
-                    Text(Strings.btnCancel)
-                }
+                WtaButton(onClick = { openMenu = false }, text = Strings.btnCancel, variant = WtaButtonVariant.Text, size = WtaButtonSize.Small)
             }
         }
 

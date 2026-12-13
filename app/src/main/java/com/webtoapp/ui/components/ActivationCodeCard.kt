@@ -2,8 +2,11 @@ package com.webtoapp.ui.components
 
 import com.webtoapp.ui.theme.LocalShowDescriptions
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import com.webtoapp.ui.design.WtaIconButton
+import com.webtoapp.ui.design.WtaButtonSize
 import com.webtoapp.ui.design.rememberWtaSettingExpansion
 import com.webtoapp.ui.design.wtaSettingChildrenVisible
 import com.webtoapp.ui.design.wtaSettingAnchor
@@ -244,27 +247,27 @@ fun ActivationCodeCard(
                                         horizontalArrangement = Arrangement.End,
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
-                                        TextButton(
-                                            onClick = {
+                                        WtaButton(onClick = {
                                                 val allCodes = activationCodes.joinToString("\n") { it.code }
                                                 clipboardManager.setText(AnnotatedString(allCodes))
                                                 snackbarMessage = Strings.copiedToClipboard
                                             },
-                                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
-                                        ) {
+                                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp), variant = WtaButtonVariant.Text, size = WtaButtonSize.Small) {
                                             Icon(Icons.Outlined.CopyAll, null, modifier = Modifier.size(16.dp))
                                             Spacer(modifier = Modifier.width(4.dp))
-                                            Text(Strings.copyAllCodes, modifier = Modifier.wtaSettingAnchor(Strings.copyAllCodes), style = MaterialTheme.typography.labelSmall)
+                                            Text(Strings.copyAllCodes, modifier = Modifier.wtaSettingAnchor(Strings.copyAllCodes))
                                         }
-                                        TextButton(
+                                        WtaButton(
                                             onClick = { showDeleteAllDialog = true },
                                             contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+                                            variant = WtaButtonVariant.Text,
+                                            size = WtaButtonSize.Small,
                                             colors = ButtonDefaults.textButtonColors(
                                                 contentColor = MaterialTheme.colorScheme.error
                                             )
                                         ) {
                                             Icon(Icons.Outlined.DeleteSweep, null, modifier = Modifier.size(16.dp))
-                                            Text(Strings.deleteAllCodes, modifier = Modifier.wtaSettingAnchor(Strings.deleteAllCodes), style = MaterialTheme.typography.labelSmall)
+                                            Text(Strings.deleteAllCodes, modifier = Modifier.wtaSettingAnchor(Strings.deleteAllCodes))
                                         }
                                     }
                                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -516,9 +519,7 @@ fun ActivationCodeCard(
                 )
             },
             dismissButton = {
-                TextButton(onClick = { showDeleteAllDialog = false }) {
-                    Text(Strings.btnCancel)
-                }
+                WtaButton(onClick = { showDeleteAllDialog = false }, text = Strings.btnCancel, variant = WtaButtonVariant.Text, size = WtaButtonSize.Small)
             }
         )
     }
@@ -808,8 +809,7 @@ private fun RemoteActivationSection(
             icon = Icons.Outlined.VerifiedUser,
             title = Strings.remoteActivationFetchCertConfirmTitle,
             confirmButton = {
-                TextButton(
-                    onClick = {
+                WtaButton(onClick = {
                         onRemoteConfigChange(
                             remoteConfig.copy(
                                 trustMode = com.webtoapp.data.model.RemoteActivationTrustMode.PINNED,
@@ -818,15 +818,10 @@ private fun RemoteActivationSection(
                             )
                         )
                         fetchedCertificate = null
-                    }
-                ) {
-                    Text(Strings.btnConfirm)
-                }
+                    }, text = Strings.btnConfirm, variant = WtaButtonVariant.Primary, size = WtaButtonSize.Small)
             },
             dismissButton = {
-                TextButton(onClick = { fetchedCertificate = null }) {
-                    Text(Strings.btnCancel)
-                }
+                WtaButton(onClick = { fetchedCertificate = null }, text = Strings.btnCancel, variant = WtaButtonVariant.Text, size = WtaButtonSize.Small)
             },
             content = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -901,19 +896,17 @@ private fun RemoteActivationGuideDialog(
         title = Strings.remoteActivationGuideTitle,
         confirmButton = {
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                TextButton(onClick = { saveLauncher.launch("webtoapp-activation-api.md") }) {
+                WtaButton(onClick = { saveLauncher.launch("webtoapp-activation-api.md") }, variant = WtaButtonVariant.Primary, size = WtaButtonSize.Small) {
                     Icon(Icons.Outlined.SaveAlt, null, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(Strings.remoteGuideSaveDoc)
                 }
-                TextButton(onClick = { onCopy(buildRemoteGuideMarkdown()) }) {
+                WtaButton(onClick = { onCopy(buildRemoteGuideMarkdown()) }, variant = WtaButtonVariant.Primary, size = WtaButtonSize.Small) {
                     Icon(Icons.Outlined.CopyAll, null, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(Strings.remoteGuideCopyFull)
                 }
-                TextButton(onClick = onDismiss) {
-                    Text(Strings.close)
-                }
+                WtaButton(onClick = onDismiss, text = Strings.close, variant = WtaButtonVariant.Primary, size = WtaButtonSize.Small)
             }
         },
         content = {
@@ -1083,10 +1076,8 @@ private fun RemoteActivationCodeBlock(
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.SemiBold
                 )
-                TextButton(
-                    onClick = onCopy,
-                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
-                ) {
+                WtaButton(onClick = onCopy,
+                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp), variant = WtaButtonVariant.Text, size = WtaButtonSize.Small) {
                     Icon(
                         Icons.Outlined.ContentCopy,
                         contentDescription = null,
@@ -1296,17 +1287,8 @@ private fun EnhancedActivationCodeItem(
                     }
                 }
 
-                IconButton(
-                    onClick = onDelete,
-                    modifier = Modifier.size(32.dp)
-                ) {
-                    Icon(
-                        Icons.Outlined.Delete,
-                        Strings.btnDelete,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
-                        modifier = Modifier.size(18.dp)
-                    )
-                }
+                WtaIconButton(onClick = onDelete,
+                    modifier = Modifier.size(32.dp), icon = Icons.Outlined.Delete, contentDescription = Strings.btnDelete, colors = IconButtonDefaults.iconButtonColors(contentColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)))
             }
 
             val infoChips = buildList<Pair<ImageVector, String>> {
@@ -1691,9 +1673,7 @@ private fun AddActivationCodeDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(Strings.btnCancel)
-            }
+            WtaButton(onClick = onDismiss, text = Strings.btnCancel, variant = WtaButtonVariant.Text, size = WtaButtonSize.Small)
         }
     )
 }
@@ -1881,9 +1861,7 @@ private fun BatchGenerateDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(Strings.btnCancel)
-            }
+            WtaButton(onClick = onDismiss, text = Strings.btnCancel, variant = WtaButtonVariant.Text, size = WtaButtonSize.Small)
         }
     )
 }
@@ -1994,9 +1972,7 @@ private fun BatchImportDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(Strings.btnCancel)
-            }
+            WtaButton(onClick = onDismiss, text = Strings.btnCancel, variant = WtaButtonVariant.Text, size = WtaButtonSize.Small)
         }
     )
 }

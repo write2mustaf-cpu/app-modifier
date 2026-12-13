@@ -53,6 +53,10 @@ import com.webtoapp.core.appmodifier.inject.TargetActivity
 import com.webtoapp.core.i18n.Strings
 import com.webtoapp.ui.components.NumericField
 import com.webtoapp.ui.components.PremiumTextField
+import com.webtoapp.ui.design.WtaButton
+import com.webtoapp.ui.design.WtaDialogActions
+import com.webtoapp.ui.design.WtaButtonSize
+import com.webtoapp.ui.design.WtaButtonVariant
 import com.webtoapp.ui.design.WtaCard
 import com.webtoapp.ui.design.WtaChoiceRow
 import com.webtoapp.ui.design.WtaSegmentedRow
@@ -211,13 +215,9 @@ fun ButtonDesignCard(
                         style = MaterialTheme.typography.bodyMedium,
                         modifier = Modifier.weight(1f)
                     )
-                    TextButton(onClick = onPickIcon) {
-                        Text(Strings.appModifierInjectPick)
-                    }
+                    WtaButton(onClick = onPickIcon, text = Strings.appModifierInjectPick, variant = WtaButtonVariant.Text, size = WtaButtonSize.Small)
                     if (design.iconPath != null) {
-                        TextButton(onClick = onClearIcon) {
-                            Text(Strings.appModifierInjectIconClear)
-                        }
+                        WtaButton(onClick = onClearIcon, text = Strings.appModifierInjectIconClear, variant = WtaButtonVariant.Text, size = WtaButtonSize.Small)
                     }
                 }
 
@@ -373,14 +373,10 @@ fun ActivityPickerDialog(
                         .padding(horizontal = 8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    TextButton(onClick = { working = ActivityFilter.selectable(visible).toSet() }) {
-                        Text(Strings.appModifierInjectSelectAll)
-                    }
-                    TextButton(onClick = { working = emptySet() }) {
-                        Text(Strings.appModifierInjectClear)
-                    }
+                    WtaButton(onClick = { working = ActivityFilter.selectable(visible).toSet() }, text = Strings.appModifierInjectSelectAll, variant = WtaButtonVariant.Text, size = WtaButtonSize.Small)
+                    WtaButton(onClick = { working = emptySet() }, text = Strings.appModifierInjectClear, variant = WtaButtonVariant.Text, size = WtaButtonSize.Small)
                     Spacer(Modifier.weight(1f))
-                    TextButton(onClick = { hideLibrary = !hideLibrary }) {
+                    WtaButton(onClick = { hideLibrary = !hideLibrary }, variant = WtaButtonVariant.Text, size = WtaButtonSize.Small) {
                         Text(
                             text = Strings.appModifierInjectHideLibrary,
                             color = if (hideLibrary) {
@@ -435,15 +431,13 @@ fun ActivityPickerDialog(
                         .padding(horizontal = 8.dp, vertical = 4.dp),
                     horizontalArrangement = Arrangement.End
                 ) {
-                    TextButton(onClick = onDismiss) {
-                        Text(Strings.appModifierInjectCancel)
-                    }
-                    TextButton(
-                        onClick = { onConfirm(working.toList()) },
-                        enabled = working.isNotEmpty()
-                    ) {
-                        Text(Strings.appModifierInjectNext)
-                    }
+                    WtaDialogActions(
+                        onDismiss = onDismiss,
+                        dismissText = Strings.appModifierInjectCancel,
+                        onConfirm = { onConfirm(working.toList()) },
+                        confirmText = Strings.appModifierInjectNext,
+                        confirmEnabled = working.isNotEmpty()
+                    )
                 }
             }
         }

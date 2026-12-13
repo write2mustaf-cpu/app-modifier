@@ -1,5 +1,8 @@
 package com.webtoapp.ui.components
 
+import com.webtoapp.ui.design.WtaButton
+import com.webtoapp.ui.design.WtaButtonSize
+import com.webtoapp.ui.design.WtaButtonVariant
 import com.webtoapp.ui.design.wtaSettingAnchor
 import android.net.Uri
 import android.widget.Toast
@@ -89,8 +92,7 @@ fun IconPickerWithLibrary(
                 )
                 if (canFetchFavicon) {
                     Spacer(modifier = Modifier.height(8.dp))
-                    FilledTonalButton(
-                        onClick = {
+                    WtaButton(onClick = {
                             if (!isFetchingFavicon && !websiteUrl.isNullOrBlank()) {
                                 isFetchingFavicon = true
                                 scope.launch {
@@ -107,8 +109,7 @@ fun IconPickerWithLibrary(
                         },
                         enabled = !isFetchingFavicon,
                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
-                        modifier = Modifier.height(32.dp)
-                    ) {
+                        modifier = Modifier.height(32.dp), variant = WtaButtonVariant.Tonal, size = WtaButtonSize.Medium) {
                         if (isFetchingFavicon) {
                             WtaLoadingIndicator(size = 14.dp)
                         } else {

@@ -35,6 +35,9 @@ import com.webtoapp.data.model.SplashConfig
 import com.webtoapp.data.model.SplashOrientation
 import com.webtoapp.data.model.SplashType
 import com.webtoapp.ui.components.announcement.toUiTemplate
+import com.webtoapp.ui.design.WtaButton
+import com.webtoapp.ui.design.WtaButtonSize
+import com.webtoapp.ui.design.WtaButtonVariant
 import com.webtoapp.ui.design.WtaLoadingIndicator
 import com.webtoapp.ui.theme.WebToAppTheme
 import com.webtoapp.util.normalizeExternalIntentUrl
@@ -261,9 +264,7 @@ fun SplashLauncherScreen(
                     style = MaterialTheme.typography.titleLarge
                 )
                 Spacer(modifier = Modifier.height(16.dp))
-                PremiumButton(onClick = { showActivationDialog = true }) {
-                    Text(com.webtoapp.core.i18n.Strings.enterActivationCode)
-                }
+                WtaButton(onClick = { showActivationDialog = true }, text = com.webtoapp.core.i18n.Strings.enterActivationCode, variant = WtaButtonVariant.Primary, size = WtaButtonSize.Medium)
             }
         }
 

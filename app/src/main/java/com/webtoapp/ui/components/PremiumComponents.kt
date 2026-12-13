@@ -27,6 +27,9 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
+import com.webtoapp.ui.design.WtaButton
+import com.webtoapp.ui.design.WtaButtonSize
+import com.webtoapp.ui.design.WtaButtonVariant
 import com.webtoapp.ui.design.WtaChip
 import com.webtoapp.ui.design.WtaRadius
 import com.webtoapp.ui.design.WtaSize
@@ -86,67 +89,44 @@ fun PremiumTextField(
     )
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun PremiumButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     shape: Shape? = null,
-    colors: ButtonColors = ButtonDefaults.buttonColors(),
-    elevation: ButtonElevation? = null,
-    border: BorderStroke? = null,
-    contentPadding: PaddingValues = PaddingValues(horizontal = 20.dp, vertical = 10.dp),
-    interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
+    contentPadding: PaddingValues? = null,
     content: @Composable RowScope.() -> Unit
 ) {
-    val hapticClick = rememberHapticClick(onClick)
-    Button(
-        onClick = hapticClick,
-        shapes = if (shape != null) ButtonShapes(shape, shape) else ButtonDefaults.shapes(),
-        modifier = modifier
-            .heightIn(min = WtaSize.ButtonHeightMedium)
-            .wtaPressScale(interactionSource),
+    WtaButton(
+        onClick = onClick,
+        modifier = modifier,
+        variant = WtaButtonVariant.Primary,
+        size = WtaButtonSize.Medium,
         enabled = enabled,
-        colors = colors,
-        elevation = elevation,
-        border = border,
         contentPadding = contentPadding,
-        interactionSource = interactionSource,
+        shape = shape,
         content = content
     )
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun PremiumOutlinedButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     shape: Shape? = null,
-    colors: ButtonColors = ButtonDefaults.outlinedButtonColors(),
-    elevation: ButtonElevation? = null,
-    border: BorderStroke? = null,
-    contentPadding: PaddingValues = PaddingValues(horizontal = 20.dp, vertical = 10.dp),
-    interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
+    contentPadding: PaddingValues? = null,
     content: @Composable RowScope.() -> Unit
 ) {
-    val hapticClick = rememberHapticClick(onClick)
-    OutlinedButton(
-        onClick = hapticClick,
-        shapes = if (shape != null) ButtonShapes(shape, shape) else ButtonDefaults.shapes(),
-        modifier = modifier
-            .heightIn(min = WtaSize.ButtonHeightMedium)
-            .wtaPressScale(interactionSource),
+    WtaButton(
+        onClick = onClick,
+        modifier = modifier,
+        variant = WtaButtonVariant.Outlined,
+        size = WtaButtonSize.Medium,
         enabled = enabled,
-        colors = colors,
-        elevation = elevation,
-        border = border ?: BorderStroke(
-            1.dp,
-            MaterialTheme.colorScheme.outline.copy(alpha = if (enabled) 0.55f else 0.2f)
-        ),
         contentPadding = contentPadding,
-        interactionSource = interactionSource,
+        shape = shape,
         content = content
     )
 }

@@ -9,6 +9,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Timer
 import com.webtoapp.core.activation.RemainingDaysNotice
 import com.webtoapp.core.i18n.Strings
+import com.webtoapp.ui.design.WtaButton
+import com.webtoapp.ui.design.WtaButtonSize
+import com.webtoapp.ui.design.WtaButtonVariant
 import com.webtoapp.ui.design.WtaAlertDialog
 
 @Composable
@@ -22,7 +25,7 @@ fun RemainingDaysNoticeDialog(
         title = Strings.remainingDaysOnLaunchTitle,
         text = Strings.remainingDaysOnLaunchMessage(notice.days, notice.hours),
         confirmButton = {
-            TextButton(onClick = onDismiss) {
+            WtaButton(onClick = onDismiss, variant = WtaButtonVariant.Primary, size = WtaButtonSize.Small) {
                 Text(
                     text = Strings.gotIt,
                     fontWeight = FontWeight.SemiBold,

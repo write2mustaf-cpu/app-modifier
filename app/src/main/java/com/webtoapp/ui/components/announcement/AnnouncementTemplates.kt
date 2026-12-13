@@ -18,6 +18,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.outlined.CropSquare
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -49,6 +50,10 @@ import androidx.compose.ui.graphics.toArgb
 import com.webtoapp.core.i18n.Strings
 import com.webtoapp.data.model.Announcement
 import com.webtoapp.data.model.AnnouncementTemplateType
+import com.webtoapp.ui.design.WtaIconButton
+import com.webtoapp.ui.design.WtaButton
+import com.webtoapp.ui.design.WtaButtonSize
+import com.webtoapp.ui.design.WtaButtonVariant
 import com.webtoapp.ui.design.WtaSpacing
 
 enum class AnnouncementTemplate(
@@ -345,13 +350,9 @@ private fun DialogFooter(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         if (onLinkClick != null && linkUrl != null) {
-            OutlinedButton(onClick = { onLinkClick(linkUrl) }, modifier = Modifier.fillMaxWidth()) {
-                Text(linkText ?: Strings.viewDetails)
-            }
+            WtaButton(onClick = { onLinkClick(linkUrl) }, text = linkText ?: Strings.viewDetails, variant = WtaButtonVariant.Outlined, size = WtaButtonSize.Medium, modifier = Modifier.fillMaxWidth())
         }
-        Button(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) {
-            Text(confirmText)
-        }
+        WtaButton(onClick = onDismiss, text = confirmText, variant = WtaButtonVariant.Primary, size = WtaButtonSize.Medium, modifier = Modifier.fillMaxWidth())
     }
 }
 
@@ -389,9 +390,7 @@ private fun SimpleDialog(
                         overflow = TextOverflow.Ellipsis
                     )
                 }
-                IconButton(onClick = onDismiss) {
-                    Icon(Icons.Filled.Close, contentDescription = Strings.close, tint = styleBodyColor(style))
-                }
+                WtaIconButton(onClick = onDismiss, icon = Icons.Filled.Close, contentDescription = Strings.close, colors = IconButtonDefaults.iconButtonColors(contentColor = styleBodyColor(style)))
             }
             HorizontalDivider(color = styleAccentColor(style).copy(alpha = 0.10f))
             AnnouncementContent(
@@ -437,9 +436,7 @@ private fun DarkDialog(
                         color = Color.White
                     )
                 }
-                IconButton(onClick = onDismiss) {
-                    Icon(Icons.Filled.Close, contentDescription = Strings.close, tint = Color.White)
-                }
+                WtaIconButton(onClick = onDismiss, icon = Icons.Filled.Close, contentDescription = Strings.close, colors = IconButtonDefaults.iconButtonColors(contentColor = Color.White))
             }
             AnnouncementContent(
                 announcement = config.announcement,

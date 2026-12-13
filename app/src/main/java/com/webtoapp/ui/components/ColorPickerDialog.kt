@@ -22,6 +22,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import com.webtoapp.core.i18n.Strings
+import com.webtoapp.ui.design.WtaButton
+import com.webtoapp.ui.design.WtaButtonSize
+import com.webtoapp.ui.design.WtaButtonVariant
 
 data class PresetColor(
     val hex: String,
@@ -159,19 +162,13 @@ fun ColorPickerDialog(
             }
         },
         confirmButton = {
-            TextButton(
-                onClick = {
+            WtaButton(onClick = {
                     onColorSelected(selectedColor)
                     onDismiss()
-                }
-            ) {
-                Text(Strings.btnOk)
-            }
+                }, text = Strings.btnOk, variant = WtaButtonVariant.Primary, size = WtaButtonSize.Small)
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(Strings.btnCancel)
-            }
+            WtaButton(onClick = onDismiss, text = Strings.btnCancel, variant = WtaButtonVariant.Text, size = WtaButtonSize.Small)
         }
     )
 }

@@ -48,6 +48,10 @@ import com.webtoapp.core.iconeditor.MaterialSymbolCatalog
 import com.webtoapp.core.iconeditor.MaterialSymbolOutline
 import com.webtoapp.core.iconeditor.render
 import com.webtoapp.core.logging.AppLogger
+import com.webtoapp.ui.design.WtaIconButton
+import com.webtoapp.ui.design.WtaButton
+import com.webtoapp.ui.design.WtaButtonSize
+import com.webtoapp.ui.design.WtaButtonVariant
 import com.webtoapp.ui.design.WtaChoiceRow
 import com.webtoapp.ui.design.WtaLoadingIndicator
 import com.webtoapp.ui.design.WtaSectionDivider
@@ -125,9 +129,7 @@ internal fun MaterialIconEditorDialog(
                 TopAppBar(
                     title = { Text(Strings.createLibraryIcon) },
                     navigationIcon = {
-                        IconButton(onClick = onBack, enabled = !saving) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, Strings.back)
-                        }
+                        WtaIconButton(onClick = onBack, enabled = !saving, icon = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = Strings.back)
                     }
                 )
 
@@ -179,8 +181,7 @@ internal fun MaterialIconEditorDialog(
                         modifier = Modifier.fillMaxWidth().padding(horizontal = WtaSpacing.RowHorizontal, vertical = 8.dp),
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        FilledTonalButton(
-                            enabled = !saving,
+                        WtaButton(enabled = !saving,
                             onClick = {
                                 keyboard?.hide()
                                 val symbol = catalog.suggested.filterNot { it == selected }.randomOrNull() ?: selected
@@ -190,14 +191,12 @@ internal fun MaterialIconEditorDialog(
                                 draft = artwork.copy(codepoint = symbol.codepoint, foreground = foreground, background = background)
                                 query = ""
                             },
-                            modifier = Modifier.weight(1f)
-                        ) {
+                            modifier = Modifier.weight(1f), variant = WtaButtonVariant.Tonal, size = WtaButtonSize.Medium) {
                             Icon(Icons.Outlined.Shuffle, null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
                             Text(Strings.iconEditorRandom)
                         }
-                        Button(
-                            enabled = !saving,
+                        WtaButton(enabled = !saving,
                             onClick = {
                                 keyboard?.hide()
                                 saving = true
@@ -223,8 +222,7 @@ internal fun MaterialIconEditorDialog(
                                     }
                                 }
                             },
-                            modifier = Modifier.weight(1f)
-                        ) {
+                            modifier = Modifier.weight(1f), variant = WtaButtonVariant.Primary, size = WtaButtonSize.Medium) {
                             if (saving) WtaLoadingIndicator(size = 18.dp) else Text(Strings.iconEditorSave)
                         }
                     }
@@ -239,7 +237,7 @@ internal fun MaterialIconEditorDialog(
                                 modifier = Modifier.padding(WtaSpacing.RowHorizontal)
                             ) {
                                 Text(Strings.iconEditorLoadFailed, color = MaterialTheme.colorScheme.error)
-                                TextButton(onClick = { loadAttempt++ }) { Text(Strings.btnRetry) }
+                                WtaButton(onClick = { loadAttempt++ }, text = Strings.btnRetry, variant = WtaButtonVariant.Text, size = WtaButtonSize.Small)
                             }
                         }
                     }
@@ -279,7 +277,7 @@ private fun IconArtworkPreviews(artwork: MaterialIconArtwork, catalog: MaterialS
                 contentDescription = null,
                 modifier = Modifier.size(76.dp).background(MaterialTheme.colorScheme.surfaceContainer)
             )
-            Text(Strings.iconEditorOriginal, style = MaterialTheme.typography.labelMedium)
+            Text(Strings.iconEditorOriginal)
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Image(
@@ -287,7 +285,7 @@ private fun IconArtworkPreviews(artwork: MaterialIconArtwork, catalog: MaterialS
                 contentDescription = null,
                 modifier = Modifier.size(76.dp).clip(CircleShape).background(plate)
             )
-            Text(Strings.adaptiveAppIcon, style = MaterialTheme.typography.labelMedium)
+            Text(Strings.adaptiveAppIcon)
         }
     }
 }
@@ -422,7 +420,7 @@ private fun IconArtworkSlider(
     Column {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-            Text("${(value * 100).roundToInt()}%", style = MaterialTheme.typography.labelMedium)
+            Text("${(value * 100).roundToInt()}%")
         }
         Slider(
             value = value,

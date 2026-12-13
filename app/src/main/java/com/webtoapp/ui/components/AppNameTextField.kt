@@ -5,6 +5,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Badge
 import androidx.compose.material.icons.outlined.Casino
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -14,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
 import com.webtoapp.core.i18n.RandomAppNameGenerator
 import com.webtoapp.core.i18n.Strings
+import com.webtoapp.ui.design.WtaIconButton
 
 /**
  * App-name input styled as an outlined field so it matches the website-URL field
@@ -35,15 +37,7 @@ fun AppNameTextField(
         placeholder = { Text(placeholder ?: Strings.inputAppName) },
         leadingIcon = { Icon(Icons.Outlined.Badge, null) },
         trailingIcon = {
-            IconButton(
-                onClick = { onValueChange(RandomAppNameGenerator.generate()) }
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.Casino,
-                    contentDescription = Strings.randomNameTooltip,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
+            WtaIconButton(onClick = { onValueChange(RandomAppNameGenerator.generate()) }, icon = Icons.Outlined.Casino, contentDescription = Strings.randomNameTooltip, colors = IconButtonDefaults.iconButtonColors(contentColor = MaterialTheme.colorScheme.onSurfaceVariant))
         },
         singleLine = true,
         keyboardOptions = KeyboardOptions(imeAction = imeAction)
@@ -65,15 +59,7 @@ fun AppNameTextFieldSimple(
         placeholder = { Text(placeholder ?: Strings.inputAppName) },
         leadingIcon = { Icon(Icons.Outlined.Badge, null) },
         trailingIcon = {
-            IconButton(
-                onClick = { onValueChange(RandomAppNameGenerator.generate()) }
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.Casino,
-                    contentDescription = Strings.randomNameTooltip,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
+            WtaIconButton(onClick = { onValueChange(RandomAppNameGenerator.generate()) }, icon = Icons.Outlined.Casino, contentDescription = Strings.randomNameTooltip, colors = IconButtonDefaults.iconButtonColors(contentColor = MaterialTheme.colorScheme.onSurfaceVariant))
         },
         singleLine = true
     )

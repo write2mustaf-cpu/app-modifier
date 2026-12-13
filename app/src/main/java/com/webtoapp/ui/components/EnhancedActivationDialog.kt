@@ -28,6 +28,9 @@ import com.webtoapp.core.activation.ActivationResult
 import com.webtoapp.core.activation.ActivationCodeType
 import com.webtoapp.core.activation.ActivationStatus
 import com.webtoapp.core.i18n.Strings
+import com.webtoapp.ui.design.WtaButton
+import com.webtoapp.ui.design.WtaButtonSize
+import com.webtoapp.ui.design.WtaButtonVariant
 import com.webtoapp.ui.design.WtaAlertDialog
 import com.webtoapp.ui.design.WtaExpandIn
 import com.webtoapp.ui.design.WtaFadeIn
@@ -154,9 +157,7 @@ fun EnhancedActivationDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(Strings.btnCancel)
-            }
+            WtaButton(onClick = onDismiss, text = Strings.btnCancel, variant = WtaButtonVariant.Text, size = WtaButtonSize.Small)
         }
     )
 

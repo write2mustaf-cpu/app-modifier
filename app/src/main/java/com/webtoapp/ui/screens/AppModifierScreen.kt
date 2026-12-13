@@ -103,6 +103,7 @@ import com.webtoapp.core.appmodifier.inject.InjectionPlanEntry
 import com.webtoapp.core.appmodifier.inject.TargetActivity
 import com.webtoapp.ui.components.AppNameTextFieldSimple
 import com.webtoapp.ui.components.IconPickerWithLibrary
+import com.webtoapp.ui.design.WtaIconButton
 import com.webtoapp.ui.design.WtaAlertDialog
 import com.webtoapp.ui.design.WtaButton
 import com.webtoapp.ui.design.WtaButtonSize
@@ -217,16 +218,8 @@ fun AppModifierScreen(
         snackbarHostState = historySnackbar,
         onBack = onBack,
         actions = {
-            IconButton(
-                onClick = { scope.launch { reload() } },
-                enabled = !isLoading
-            ) {
-                if (isLoading) {
-                    WtaLoadingIndicator(size = 18.dp)
-                } else {
-                    Icon(Icons.Outlined.Refresh, contentDescription = Strings.refresh)
-                }
-            }
+            WtaIconButton(onClick = { scope.launch { reload() } },
+                enabled = !isLoading, icon = Icons.Outlined.Refresh, contentDescription = Strings.refresh)
         }
     ) {
         when {
@@ -307,9 +300,7 @@ fun AppModifierScreen(
                             singleLine = true,
                             trailingIcon = if (searchQuery.isNotEmpty()) {
                                 {
-                                    IconButton(onClick = { searchQuery = "" }) {
-                                        Icon(Icons.Outlined.Clear, contentDescription = Strings.clear)
-                                    }
+                                    WtaIconButton(onClick = { searchQuery = "" }, icon = Icons.Outlined.Clear, contentDescription = Strings.clear)
                                 }
                             } else null
                         )
@@ -645,7 +636,7 @@ fun AppModifyFullScreen(
             },
             icon = Icons.Outlined.Warning,
             confirmButton = {
-                TextButton(onClick = {
+                WtaButton(onClick = {
                     val path = pendingInstallPath
                     if (path == null) {
                         pendingInstallPath = null
@@ -655,13 +646,13 @@ fun AppModifyFullScreen(
                     } else {
                         runInstall(path)
                     }
-                }) {
+                }, variant = WtaButtonVariant.Primary, size = WtaButtonSize.Small) {
                     Text(if (permissionBlocked) Strings.installOpenSettings else Strings.installRetry)
                 }
             },
             dismissButton = {
                 Row {
-                    TextButton(onClick = {
+                    WtaButton(onClick = {
                         val path = pendingInstallPath
                         val shared = path != null && ApkInstaller.shareApk(context, File(path))
                         if (shared) {
@@ -672,11 +663,11 @@ fun AppModifyFullScreen(
                                 snackbarHostState.showSnackbar(Strings.installNoInstaller)
                             }
                         }
-                    }) { Text(Strings.appModifierActionShare) }
-                    TextButton(onClick = {
+                    }, text = Strings.appModifierActionShare, variant = WtaButtonVariant.Text, size = WtaButtonSize.Small)
+                    WtaButton(onClick = {
                         pendingInstallPath = null
                         installFailure = null
-                    }) { Text(Strings.close) }
+                    }, text = Strings.close, variant = WtaButtonVariant.Text, size = WtaButtonSize.Small)
                 }
             }
         )
@@ -1289,12 +1280,8 @@ private fun ModifierPresetCard(
                 )
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = onExport, modifier = Modifier.weight(1f)) {
-                    Text(StringsF.presetExport)
-                }
-                OutlinedButton(onClick = onImport, modifier = Modifier.weight(1f)) {
-                    Text(StringsF.presetImport)
-                }
+                WtaButton(onClick = onExport, text = StringsF.presetExport, variant = WtaButtonVariant.Outlined, size = WtaButtonSize.Medium, modifier = Modifier.weight(1f))
+                WtaButton(onClick = onImport, text = StringsF.presetImport, variant = WtaButtonVariant.Outlined, size = WtaButtonSize.Medium, modifier = Modifier.weight(1f))
             }
             if (status != null) {
                 Text(
@@ -1494,13 +1481,11 @@ private fun BasicInfoCard(
             )
 
             if (editState.newIconPath != null) {
-                TextButton(
-                    onClick = onResetIcon,
-                    contentPadding = PaddingValues(0.dp)
-                ) {
+                WtaButton(onClick = onResetIcon,
+                    contentPadding = PaddingValues(0.dp), variant = WtaButtonVariant.Text, size = WtaButtonSize.Small) {
                     Icon(Icons.Outlined.Refresh, null, Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text(Strings.useOriginalIcon, style = MaterialTheme.typography.labelMedium)
+                    Text(Strings.useOriginalIcon)
                 }
             }
 
