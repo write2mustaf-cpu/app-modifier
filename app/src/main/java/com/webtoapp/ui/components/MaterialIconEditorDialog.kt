@@ -48,6 +48,7 @@ import com.webtoapp.core.iconeditor.MaterialSymbolCatalog
 import com.webtoapp.core.iconeditor.MaterialSymbolOutline
 import com.webtoapp.core.iconeditor.render
 import com.webtoapp.core.logging.AppLogger
+import com.webtoapp.ui.design.WtaTextField
 import com.webtoapp.ui.design.WtaIconButton
 import com.webtoapp.ui.design.WtaButton
 import com.webtoapp.ui.design.WtaButtonSize
@@ -303,7 +304,7 @@ private fun MaterialSymbolGrid(
     val symbols = remember(catalog, query) { catalog.search(query) }
     val gridState = rememberLazyGridState()
     Column(modifier.padding(horizontal = WtaSpacing.RowHorizontal)) {
-        PremiumTextField(
+        WtaTextField(
             value = query,
             onValueChange = onQueryChange,
             enabled = enabled,

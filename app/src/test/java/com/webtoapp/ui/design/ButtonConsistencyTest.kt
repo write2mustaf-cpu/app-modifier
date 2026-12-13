@@ -8,14 +8,18 @@ class ButtonConsistencyTest {
 
     private val uiRoot = File("src/main/java/com/webtoapp/ui")
 
-    private val rawButtons = listOf(
+    private val rawControls = listOf(
         "Button(",
         "TextButton(",
         "OutlinedButton(",
         "FilledTonalButton(",
         "ElevatedButton(",
-        "IconButton("
+        "IconButton(",
+        "OutlinedTextField(",
+        "TextField("
     )
+
+    private val retiredNames = listOf("PremiumTextField", "PremiumOutlinedButtonImpl")
 
     private fun sources(): List<File> =
         uiRoot.walkTopDown()
@@ -36,7 +40,7 @@ class ButtonConsistencyTest {
             file.readLines().forEachIndexed { index, line ->
                 val trimmed = line.trimStart()
                 if (trimmed.startsWith("//")) return@forEachIndexed
-                rawButtons.forEach { raw ->
+                rawControls.forEach { raw ->
                     if (trimmed.startsWith(raw)) {
                         offenders += "${file.relativeTo(uiRoot)}:${index + 1} $raw"
                     }
@@ -45,10 +49,25 @@ class ButtonConsistencyTest {
         }
 
         assertTrue(
-            "buttons must come from WtaButton / WtaIconButton / WtaDialogActions so every screen shares " +
-                "one height, padding, shape and label style. Offenders:\n" + offenders.joinToString("\n"),
+            "controls must come from WtaButton / WtaIconButton / WtaDialogActions / WtaTextField so every " +
+                "screen shares one height, padding, shape and label style. Offenders:\n" + offenders.joinToString("\n"),
             offenders.isEmpty()
         )
+    }
+
+    @Test
+    fun theRetiredControlNamesStayRetired() {
+        val offenders = mutableListOf<String>()
+        uiRoot.walkTopDown()
+            .filter { it.isFile && it.extension == "kt" }
+            .forEach { file ->
+                val text = file.readText()
+                retiredNames.forEach { name ->
+                    if (text.contains(name)) offenders += "${file.relativeTo(uiRoot)} still mentions $name"
+                }
+            }
+
+        assertTrue(offenders.joinToString("\n"), offenders.isEmpty())
     }
 
     @Test

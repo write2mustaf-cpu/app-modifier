@@ -32,6 +32,7 @@ import com.webtoapp.core.i18n.StringsF
 import com.webtoapp.ui.theme.ifDescriptionsShown
 import com.webtoapp.data.model.*
 import com.webtoapp.ui.components.*
+import com.webtoapp.ui.design.WtaTextField
 import com.webtoapp.ui.design.WtaButton
 import com.webtoapp.ui.design.WtaButtonSize
 import com.webtoapp.ui.design.WtaButtonVariant
@@ -472,7 +473,7 @@ private fun SplashStyleSection(
             }
         }
 
-        PremiumTextField(
+        WtaTextField(
             value = config.captionText,
             onValueChange = onCaptionChange,
             modifier = Modifier.fillMaxWidth(),
@@ -482,7 +483,7 @@ private fun SplashStyleSection(
         )
 
         if (config.clickToSkip) {
-            PremiumTextField(
+            WtaTextField(
                 value = config.skipText,
                 onValueChange = onSkipTextChange,
                 modifier = Modifier.fillMaxWidth(),

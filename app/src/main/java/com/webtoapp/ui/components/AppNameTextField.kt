@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
 import com.webtoapp.core.i18n.RandomAppNameGenerator
 import com.webtoapp.core.i18n.Strings
+import com.webtoapp.ui.design.WtaTextField
 import com.webtoapp.ui.design.WtaIconButton
 
 /**
@@ -29,7 +30,7 @@ fun AppNameTextField(
     placeholder: String? = null,
     imeAction: ImeAction = ImeAction.Next
 ) {
-    PremiumTextField(
+    WtaTextField(
         value = value,
         onValueChange = onValueChange,
         modifier = modifier.fillMaxWidth(),
@@ -51,7 +52,7 @@ fun AppNameTextFieldSimple(
     modifier: Modifier = Modifier,
     placeholder: String? = null
 ) {
-    PremiumTextField(
+    WtaTextField(
         value = value,
         onValueChange = onValueChange,
         modifier = modifier.fillMaxWidth(),

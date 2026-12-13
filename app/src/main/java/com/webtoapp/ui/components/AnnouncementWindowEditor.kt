@@ -49,13 +49,13 @@ import com.webtoapp.data.model.WindowButtonSpec
 import com.webtoapp.data.model.WindowButtonStyle
 import com.webtoapp.data.model.WindowIconPosition
 import com.webtoapp.data.model.WindowTheme
+import com.webtoapp.ui.design.WtaLabeledTextField
 import com.webtoapp.ui.design.WtaButton
 import com.webtoapp.ui.design.WtaButtonSize
 import com.webtoapp.ui.design.WtaButtonVariant
 import com.webtoapp.ui.design.WtaSegmentedRow
 import com.webtoapp.ui.design.WtaSelectableRow
 import com.webtoapp.ui.design.WtaSpacing
-import com.webtoapp.ui.design.WtaTextField
 import com.webtoapp.ui.design.WtaToggleRow
 import com.webtoapp.ui.theme.LocalShowDescriptions
 import java.util.Calendar
@@ -208,7 +208,7 @@ fun AnnouncementRunSettingsGroup(
         }
 
         Row(horizontalArrangement = Arrangement.spacedBy(WtaSpacing.Small)) {
-            WtaTextField(
+            WtaLabeledTextField(
                 value = minuteToText(schedule.timeStartMinute),
                 onValueChange = {
                     onChange(schedule.copy(timeStartMinute = textToMinute(it)))
@@ -219,7 +219,7 @@ fun AnnouncementRunSettingsGroup(
                 singleLine = true,
                 enabled = enabled
             )
-            WtaTextField(
+            WtaLabeledTextField(
                 value = minuteToText(schedule.timeEndMinute),
                 onValueChange = {
                     onChange(schedule.copy(timeEndMinute = textToMinute(it)))
@@ -233,7 +233,7 @@ fun AnnouncementRunSettingsGroup(
         }
 
         Row(horizontalArrangement = Arrangement.spacedBy(WtaSpacing.Small)) {
-            WtaTextField(
+            WtaLabeledTextField(
                 value = dayToText(schedule.startDay),
                 onValueChange = { onChange(schedule.copy(startDay = textToDay(it))) },
                 label = Strings.appModifierScheduleDateRange,
@@ -242,7 +242,7 @@ fun AnnouncementRunSettingsGroup(
                 singleLine = true,
                 enabled = enabled
             )
-            WtaTextField(
+            WtaLabeledTextField(
                 value = dayToText(schedule.endDay),
                 onValueChange = { onChange(schedule.copy(endDay = textToDay(it))) },
                 label = "—",
@@ -472,7 +472,7 @@ fun AnnouncementWindowButtonsEditor(
 
         window.buttons.forEachIndexed { index, button ->
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                WtaTextField(
+                WtaLabeledTextField(
                     value = button.text,
                     onValueChange = { text ->
                         onWindowChange(
@@ -514,7 +514,7 @@ fun AnnouncementWindowButtonsEditor(
                     button.action == WindowActionType.SHARE ||
                     button.action == WindowActionType.OPEN_PACKAGE
                 ) {
-                    WtaTextField(
+                    WtaLabeledTextField(
                         value = button.value,
                         onValueChange = { value ->
                             onWindowChange(
@@ -545,7 +545,7 @@ fun AnnouncementWindowButtonsEditor(
                     )
                 }
                 if (button.action == WindowActionType.AI_CHAT) {
-                    WtaTextField(
+                    WtaLabeledTextField(
                         value = button.aiEndpoint.orEmpty(),
                         onValueChange = { value ->
                             onWindowChange(
@@ -560,7 +560,7 @@ fun AnnouncementWindowButtonsEditor(
                         singleLine = true,
                         enabled = enabled
                     )
-                    WtaTextField(
+                    WtaLabeledTextField(
                         value = button.aiModel.orEmpty(),
                         onValueChange = { value ->
                             onWindowChange(
@@ -575,7 +575,7 @@ fun AnnouncementWindowButtonsEditor(
                         singleLine = true,
                         enabled = enabled
                     )
-                    WtaTextField(
+                    WtaLabeledTextField(
                         value = button.aiKey.orEmpty(),
                         onValueChange = { value ->
                             onWindowChange(
@@ -590,7 +590,7 @@ fun AnnouncementWindowButtonsEditor(
                         singleLine = true,
                         enabled = enabled
                     )
-                    WtaTextField(
+                    WtaLabeledTextField(
                         value = button.aiPrompt.orEmpty(),
                         onValueChange = { value ->
                             onWindowChange(
@@ -775,7 +775,7 @@ internal fun NumericField(
     enabled: Boolean,
     onChange: (Int) -> Unit
 ) {
-    WtaTextField(
+    WtaLabeledTextField(
         value = value.toString(),
         onValueChange = { text -> onChange(text.filter { it.isDigit() }.toIntOrNull() ?: 0) },
         label = label,

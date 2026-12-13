@@ -550,7 +550,7 @@ fun WtaTextFieldRow(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
-        WtaTextField(
+        WtaLabeledTextField(
             value = value,
             onValueChange = onValueChange,
             modifier = Modifier.fillMaxWidth(),

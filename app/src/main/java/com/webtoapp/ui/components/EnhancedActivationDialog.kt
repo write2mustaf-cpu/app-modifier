@@ -28,6 +28,7 @@ import com.webtoapp.core.activation.ActivationResult
 import com.webtoapp.core.activation.ActivationCodeType
 import com.webtoapp.core.activation.ActivationStatus
 import com.webtoapp.core.i18n.Strings
+import com.webtoapp.ui.design.WtaTextField
 import com.webtoapp.ui.design.WtaButton
 import com.webtoapp.ui.design.WtaButtonSize
 import com.webtoapp.ui.design.WtaButtonVariant
@@ -86,7 +87,7 @@ fun EnhancedActivationDialog(
                     enter = WtaExpandIn,
                     exit = WtaShrinkOut
                 ) {
-                    PremiumTextField(
+                    WtaTextField(
                         value = code,
                         onValueChange = {
                             code = it.filter { c -> c.isLetterOrDigit() }

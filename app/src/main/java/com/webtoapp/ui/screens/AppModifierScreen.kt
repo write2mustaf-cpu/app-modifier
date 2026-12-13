@@ -103,6 +103,7 @@ import com.webtoapp.core.appmodifier.inject.InjectionPlanEntry
 import com.webtoapp.core.appmodifier.inject.TargetActivity
 import com.webtoapp.ui.components.AppNameTextFieldSimple
 import com.webtoapp.ui.components.IconPickerWithLibrary
+import com.webtoapp.ui.design.WtaLabeledTextField
 import com.webtoapp.ui.design.WtaIconButton
 import com.webtoapp.ui.design.WtaAlertDialog
 import com.webtoapp.ui.design.WtaButton
@@ -121,7 +122,6 @@ import com.webtoapp.ui.design.WtaScreen
 import com.webtoapp.ui.design.WtaShrinkOut
 import com.webtoapp.ui.design.WtaStatusBanner
 import com.webtoapp.ui.design.WtaStatusTone
-import com.webtoapp.ui.design.WtaTextField
 import com.webtoapp.ui.screens.create.WtaCreateFlowScaffold
 import com.webtoapp.ui.screens.create.WtaCreateFlowSection
 import com.webtoapp.ui.theme.LocalShowDescriptions
@@ -291,7 +291,7 @@ fun AppModifierScreen(
                     }
 
                     item {
-                        WtaTextField(
+                        WtaLabeledTextField(
                             value = searchQuery,
                             onValueChange = { searchQuery = it },
                             modifier = Modifier.fillMaxWidth(),
@@ -1494,7 +1494,7 @@ private fun BasicInfoCard(
                 onValueChange = onNameChange
             )
 
-            WtaTextField(
+            WtaLabeledTextField(
                     value = editState.newPackageName,
                     onValueChange = onPackageNameChange,
                     modifier = Modifier.fillMaxWidth(),

@@ -52,7 +52,7 @@ import com.webtoapp.core.appmodifier.inject.InjectionPlanEntry
 import com.webtoapp.core.appmodifier.inject.TargetActivity
 import com.webtoapp.core.i18n.Strings
 import com.webtoapp.ui.components.NumericField
-import com.webtoapp.ui.components.PremiumTextField
+import com.webtoapp.ui.design.WtaTextField
 import com.webtoapp.ui.design.WtaButton
 import com.webtoapp.ui.design.WtaDialogActions
 import com.webtoapp.ui.design.WtaButtonSize
@@ -198,7 +198,7 @@ fun ButtonDesignCard(
                     }
                 )
 
-                PremiumTextField(
+                WtaTextField(
                     value = design.text,
                     onValueChange = { onDesignChange(design.copy(text = it.take(24))) },
                     label = { Text(Strings.appModifierInjectButtonText) },
@@ -354,7 +354,7 @@ fun ActivityPickerDialog(
                     modifier = Modifier.padding(horizontal = 16.dp)
                 )
 
-                PremiumTextField(
+                WtaTextField(
                     value = query,
                     onValueChange = { query = it },
                     modifier = Modifier
@@ -544,7 +544,7 @@ private fun ColorField(label: String, value: String, onChange: (String) -> Unit)
                 .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(8.dp))
         )
         Spacer(Modifier.width(10.dp))
-        PremiumTextField(
+        WtaTextField(
             value = value,
             onValueChange = { onChange(it.uppercase().take(9)) },
             modifier = Modifier.weight(1f),

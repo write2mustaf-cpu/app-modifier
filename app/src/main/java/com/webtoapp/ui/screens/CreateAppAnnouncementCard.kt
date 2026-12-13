@@ -28,6 +28,7 @@ import com.webtoapp.ui.components.announcement.AnnouncementTemplateSelector
 import com.webtoapp.ui.components.announcement.AnnouncementTemplate
 import com.webtoapp.ui.components.announcement.toStoredTemplate
 import com.webtoapp.ui.components.announcement.toUiTemplate
+import com.webtoapp.ui.design.WtaTextField
 import com.webtoapp.ui.design.WtaButton
 import com.webtoapp.ui.design.WtaButtonSize
 import com.webtoapp.ui.design.WtaButtonVariant
@@ -199,7 +200,7 @@ fun AnnouncementCard(
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
 
-                    PremiumTextField(
+                    WtaTextField(
                         value = announcement.title,
                         onValueChange = {
                             onAnnouncementChange(announcement.copy(title = it))
@@ -209,7 +210,7 @@ fun AnnouncementCard(
                         modifier = Modifier.fillMaxWidth()
                     )
 
-                    PremiumTextField(
+                    WtaTextField(
                         value = announcement.content,
                         onValueChange = {
                             onAnnouncementChange(announcement.copy(content = it))
@@ -246,7 +247,7 @@ fun AnnouncementCard(
                     modifier = Modifier.padding(horizontal = WtaSpacing.RowHorizontal),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    PremiumTextField(
+                    WtaTextField(
                         value = announcement.linkUrl ?: "",
                         onValueChange = {
                             onAnnouncementChange(announcement.copy(linkUrl = it.ifBlank { null }))
@@ -260,7 +261,7 @@ fun AnnouncementCard(
                     AnimatedVisibility(
                         visible = !announcement.linkUrl.isNullOrBlank()
                     ) {
-                        PremiumTextField(
+                        WtaTextField(
                             value = announcement.linkText ?: "",
                             onValueChange = {
                                 onAnnouncementChange(announcement.copy(linkText = it.ifBlank { null }))

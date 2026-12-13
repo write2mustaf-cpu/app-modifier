@@ -25,6 +25,7 @@ import com.webtoapp.core.i18n.Strings
 import com.webtoapp.ui.design.WtaButton
 import com.webtoapp.ui.design.WtaButtonSize
 import com.webtoapp.ui.design.WtaButtonVariant
+import com.webtoapp.ui.design.WtaTextField
 
 data class PresetColor(
     val hex: String,
@@ -136,7 +137,7 @@ fun ColorPickerDialog(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
-                OutlinedTextField(
+                WtaTextField(
                     value = customColorInput,
                     onValueChange = { input ->
 

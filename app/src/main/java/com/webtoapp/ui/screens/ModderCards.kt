@@ -64,7 +64,7 @@ import com.webtoapp.core.i18n.Strings
 import com.webtoapp.ui.animation.CardCollapseTransition
 import com.webtoapp.ui.animation.CardExpandTransition
 import com.webtoapp.ui.components.NumericField
-import com.webtoapp.ui.components.PremiumTextField
+import com.webtoapp.ui.design.WtaTextField
 import com.webtoapp.ui.design.WtaButton
 import com.webtoapp.ui.design.WtaDialogActions
 import com.webtoapp.ui.design.WtaButtonSize
@@ -265,7 +265,7 @@ fun ButtonLockCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            PremiumTextField(
+            WtaTextField(
                 value = spec.lockPassword,
                 onValueChange = {
                     onChange(spec.copy(lockPassword = it.take(ModderSpec.MAX_LOCK_PASSWORD)))
@@ -493,7 +493,7 @@ private fun ActionPickerBody(
         }
 
         if (type.needsValue) {
-            PremiumTextField(
+            WtaTextField(
                 value = value,
                 onValueChange = { value = it },
                 label = { Text(Strings.appModderActionValue) },
@@ -504,14 +504,14 @@ private fun ActionPickerBody(
             )
         }
         if (askLabel) {
-            PremiumTextField(
+            WtaTextField(
                 value = label,
                 onValueChange = { label = it.take(24) },
                 label = { Text(Strings.appModderMenuLabel) },
                 singleLine = true
             )
         }
-        PremiumTextField(
+        WtaTextField(
             value = delay,
             onValueChange = { delay = it.filter { char -> char.isDigit() }.take(4) },
             label = { Text(Strings.appModderActionDelay) },
